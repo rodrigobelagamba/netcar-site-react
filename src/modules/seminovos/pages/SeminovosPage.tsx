@@ -35,9 +35,6 @@ import {
 import { SeminovosWhatsAppHelpPanel } from "../components/SeminovosWhatsAppHelpPanel";
 import { StockSearchField } from "../components/StockSearchField";
 import { StockFilterNotice } from "../components/StockFilterNotice";
-import { BlackFridayStockIntro } from "@/features/black-friday/CampaignSurfaces";
-import { useBlackFridayCampaign } from "@/features/black-friday/CampaignProvider";
-import "@/features/black-friday/stock-theme.css";
 
 type StockLayout = {
   compact: boolean;
@@ -188,7 +185,6 @@ function useStockLayout(): StockLayout {
 }
 
 export function SeminovosPage() {
-  const { active: isBlackFriday } = useBlackFridayCampaign();
   const search = useSearch({ from: "/seminovos" });
   const navigate = useNavigate();
   const stockLayout = useStockLayout();
@@ -1043,14 +1039,9 @@ export function SeminovosPage() {
       : "Aplicar filtros";
 
   return (
-    <main
-      className="flex-1 pt-16 sm:pt-0 overflow-x-hidden max-w-full pb-6"
-      data-black-friday={isBlackFriday || undefined}
-      data-black-friday-stock={isBlackFriday || undefined}
-    >
-      <BlackFridayStockIntro />
-      <div data-bf-stock-catalog className="container-main px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-3 sm:py-4">
-        <div data-bf-stock-toolbar className="mb-2.5 flex flex-col gap-2 sm:flex-row sm:items-start">
+    <main className="flex-1 pt-16 sm:pt-0 overflow-x-hidden max-w-full pb-6">
+      <div className="container-main px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 py-3 sm:py-4">
+        <div className="mb-2.5 flex flex-col gap-2 sm:flex-row sm:items-start">
           <StockSearchField
             value={search.busca || ""}
             resetKey={stockFilterSignature(search)}
@@ -1101,19 +1092,10 @@ export function SeminovosPage() {
           className="mb-3 flex items-center gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:overflow-visible sm:pb-0"
         >
           {quickFilterChips.map((chip) => {
-            const activeClass = isBlackFriday
-              ? "border-[#5cc5ca] bg-[#5cc5ca] text-[#052d30] shadow-sm"
-              : "border-[#00283C] bg-[#00283C] text-white shadow-sm";
-            const idleClass = isBlackFriday
-              ? "border-[#5cc5ca]/30 bg-[#122629] text-[#cfeaea] hover:border-[#5cc5ca]/70 hover:bg-[#193539]"
-              : "border-[#00283C]/12 bg-white text-[#00283C] hover:border-[#008C95]/45 hover:bg-[#F3F8F8]";
-            const countClass = chip.active
-              ? isBlackFriday
-                ? "text-[#052d30]/80"
-                : "text-white/80"
-              : isBlackFriday
-                ? "text-[#8acfd2]"
-                : "text-[#627780]";
+            const activeClass = "border-[#00283C] bg-[#00283C] text-white shadow-sm";
+            const idleClass =
+              "border-[#00283C]/12 bg-white text-[#00283C] hover:border-[#008C95]/45 hover:bg-[#F3F8F8]";
+            const countClass = chip.active ? "text-white/80" : "text-[#627780]";
 
             return (
               <button
@@ -1351,7 +1333,7 @@ export function SeminovosPage() {
           </div>
         </div>
 
-        <div data-bf-stock-heading className="mb-2">
+        <div className="mb-2">
           <div className="flex items-center justify-between gap-3">
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-3 gap-y-1">
               <h1 className="min-w-0 text-lg font-bold leading-tight text-fg sm:text-xl">
@@ -1367,7 +1349,7 @@ export function SeminovosPage() {
                   "Atualizando estoque…"
                 ) : (
                   <>
-                    <strong className={isBlackFriday ? "font-bold text-[#9df0f2]" : "font-bold text-[#00283C]"}>
+                    <strong className="font-bold text-[#00283C]">
                       {availableVehicles.length}
                     </strong>{" "}
                     {availableVehicles.length === 1 ? "disponível" : "disponíveis"}
@@ -1449,14 +1431,12 @@ export function SeminovosPage() {
               {Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className={`h-[340px] animate-pulse rounded-[24px] p-4 sm:h-[430px] sm:rounded-[32px] ${
-                    isBlackFriday ? "bg-white/10" : "bg-slate-100"
-                  }`}
+                  className="h-[340px] animate-pulse rounded-[24px] bg-slate-100 p-4 sm:h-[430px] sm:rounded-[32px]"
                 />
               ))}
             </div>
           ) : availableVehicles.length === 0 && soldVehicles.length === 0 ? (
-            <div data-bf-stock-empty className="mx-auto max-w-2xl space-y-4 py-10 text-center">
+            <div className="mx-auto max-w-2xl space-y-4 py-10 text-center">
               <div>
                 <p className="mb-2 text-lg font-semibold text-fg">
                   Nenhum veículo encontrado com essa busca
@@ -1474,7 +1454,7 @@ export function SeminovosPage() {
                   Limpar busca e filtros
                 </button>
               )}
-              <div data-bf-stock-help className="pt-2 text-left">
+              <div className="pt-2 text-left">
                 <SeminovosWhatsAppHelpPanel
                   stockHelpHref={seminovosWhatsAppHref}
                   hasFilters={hasFilterParams}
@@ -1486,7 +1466,7 @@ export function SeminovosPage() {
           ) : (
             <>
               {availableVehicles.length === 0 && soldVehicles.length > 0 && (
-                <div data-bf-stock-empty className="mb-6 rounded-2xl border border-[#5cc5ca]/35 bg-[#122629] p-5 text-center text-white">
+                <div className="mb-6 rounded-2xl border border-[#5cc5ca]/35 bg-[#122629] p-5 text-center text-white">
                   <p className="text-base font-bold">
                     As unidades dessa busca foram vendidas recentemente
                   </p>
@@ -1551,11 +1531,10 @@ export function SeminovosPage() {
                       whatsAppSource="seminovos_grid"
                       whatsAppNumber={whatsAppNumber}
                       compact={stockLayout.compact}
-                      blackFriday={isBlackFriday}
                       preserveShowroomPosition
                     />
                     {showMidGridBanner && index + 1 === midGridBreak && (
-                      <div data-bf-stock-help className="col-span-full my-2 md:my-0">
+                      <div className="col-span-full my-2 md:my-0">
                         <SeminovosWhatsAppHelpPanel
                           stockHelpHref={seminovosWhatsAppHref}
                           hasFilters={hasFilterParams}

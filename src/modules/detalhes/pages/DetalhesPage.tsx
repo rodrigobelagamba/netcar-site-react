@@ -115,10 +115,6 @@ import { CustomerDeliveriesCallout } from "../components/CustomerDeliveriesCallo
 import { selectVehicleInstagramVideo } from "../lib/vehicleInstagramVideos";
 import { useVehicleVideosQuery } from "../queries/useVehicleVideosQuery";
 import { vehicleVideosForDisplay } from "../lib/vehicleVideosResponse";
-import { BlackFridayVehicleOffer, BlackFridayVehicleRibbon } from "@/features/black-friday/CampaignSurfaces";
-import { useBlackFridayCampaign } from "@/features/black-friday/CampaignProvider";
-import { BLACK_FRIDAY_END_SHORT_LABEL } from "@/features/black-friday/campaign";
-import "@/features/black-friday/vehicle-photo-theme.css";
 
 // Constantes de animação
 const ANIMATION_EASING = [0.25, 0.1, 0.25, 1] as const;
@@ -620,7 +616,6 @@ function ContactButton({
   onIntentContextChange,
 }: ContactButtonProps) {
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isBlackFriday } = useBlackFridayCampaign();
   const label = vehicleLabel || modeloCompleto || "veículo";
   const presets = useMemo(() => buildDownPaymentPresets(vehiclePrice), [vehiclePrice]);
 
@@ -642,10 +637,12 @@ function ContactButton({
         downPayment > 0
           ? `entrada de ${formatShortBRL(downPayment)}`
           : "sem entrada";
-      const bfPrefix = isBlackFriday
-        ? `quero consultar o valor real da parcela nos bancos parceiros para o ${label} nas condições Black Friday, com ${entradaText} em ${months}x.`
-        : `quero consultar o valor real da parcela nos bancos parceiros para o ${label}, com ${entradaText} em ${months}x.`;
-      return withVehicleRef(siteWhatsAppMessage(bfPrefix), waRef);
+      return withVehicleRef(
+        siteWhatsAppMessage(
+          `quero consultar o valor real da parcela nos bancos parceiros para o ${label}, com ${entradaText} em ${months}x.`,
+        ),
+        waRef,
+      );
     }
 
     if (activeTab === "troca") {
@@ -762,9 +759,7 @@ function ContactButton({
 
   const ctaLabel =
     activeTab === "financiar"
-      ? isBlackFriday
-        ? "Simular parcela Black Friday no WhatsApp"
-        : "Consultar parcela nos bancos no WhatsApp"
+      ? "Consultar parcela nos bancos no WhatsApp"
       : activeTab === "troca"
         ? "Avaliar meu usado no WhatsApp"
         : visitOption === "video"
@@ -860,9 +855,7 @@ function ContactButton({
                 })}
               </div>
               <span className="text-[10px] font-medium text-[#526974]">
-                {isBlackFriday
-                  ? "Entrada até 10x s/ juros no cartão"
-                  : "Entrada em até 21x no cartão"}
+                Entrada em até 21x no cartão
               </span>
             </div>
 
@@ -1018,7 +1011,6 @@ function DetalheFloatingWhatsApp({
   waRef,
 }: DetalheFloatingWhatsAppProps) {
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isBlackFriday } = useBlackFridayCampaign();
   const label = vehicleLabel || modeloCompleto || "veículo";
   const messages = vehicleWhatsAppMessages(label, modeloCompleto, waRef);
   const ready = Boolean(whatsapp?.numero);
@@ -1069,13 +1061,7 @@ function DetalheFloatingWhatsApp({
 
   if (!ready || vehicleId == null || !priceLabel) return null;
 
-  const inquiryMessage = isBlackFriday
-    ? withVehicleRef(
-        siteWhatsAppMessage(`quero conhecer as condições da Black Friday para o ${label}.`),
-        waRef,
-      )
-    : messages.info;
-  const href = buildWhatsAppUrl(whatsapp!.numero, inquiryMessage);
+  const href = buildWhatsAppUrl(whatsapp!.numero, messages.info);
   const tradeHref = buildWhatsAppUrl(whatsapp!.numero, messages.trade);
   const cardImage = image || "/images/semcapa.webp";
 
@@ -1097,7 +1083,6 @@ function DetalheFloatingWhatsApp({
             tradeHref={tradeHref}
             tradeSource="detalhe_sticky_trade"
             eyebrow="Este carro"
-            ctaLabel={isBlackFriday ? "Condições Black Friday" : undefined}
             tradeCtaLabel="Avaliar troca"
             compact
           />
@@ -1662,13 +1647,11 @@ function MobileGalleryCarousel({
   altBase,
   onOpen,
   isSold = false,
-  campaignActive = false,
 }: {
   slides: HeroGallerySlide[];
   altBase: string;
   onOpen: (index: number) => void;
   isSold?: boolean;
-  campaignActive?: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -1716,12 +1699,8 @@ function MobileGalleryCarousel({
                 type="button"
                 onClick={() => onOpen(index)}
                 aria-label={`Abrir foto ${index + 1} de ${slides.length}`}
-                data-black-friday-photo={campaignActive && !isSold && slide.isCover || undefined}
                 className={`relative block aspect-[1920/1441] max-h-[55svh] w-full overflow-hidden ${slide.isCover ? "bg-gray-50" : "bg-gray-200"}`}
               >
-                {campaignActive && !isSold && slide.isCover && (
-                  <img className="bf-photo-arc" src="/images/campaigns/black-friday-2026/ribbon-black.png" width={1080} height={406} alt="" aria-hidden="true" />
-                )}
                 {isSold && (
                   <span aria-hidden="true" className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center">
                     <span className="-rotate-[18deg] rounded-2xl border-[7px] border-[#E10600]/70 bg-white/40 px-8 py-3 text-5xl font-black uppercase tracking-[0.1em] text-[#E10600]/80 shadow-[0_10px_32px_rgba(0,0,0,0.14)] sm:rounded-[1.25rem] sm:border-[8px] sm:px-10 sm:py-4 sm:text-6xl">
@@ -2136,7 +2115,6 @@ function LoadingVehicleDetail({ slug }: { slug: string }) {
 }
 
 export function DetalhesPage() {
-  const { active: isBlackFriday } = useBlackFridayCampaign();
   const { slug: paramSlug } = useParams({ from: "/veiculo/$slug" });
   const location = useLocation();
   const navigate = useNavigate();
@@ -2724,10 +2702,7 @@ export function DetalhesPage() {
         ]
   ).slice(0, 4);
   return (
-    <main
-      className="max-w-full min-w-0 overflow-x-clip pt-16 md:pt-0"
-      data-black-friday={(isBlackFriday && !isSold) || undefined}
-    >
+    <main className="max-w-full min-w-0 overflow-x-clip pt-16 md:pt-0">
       {vehicle && (
         <VehicleSchemaOrg
           marca={marca}
@@ -2744,7 +2719,6 @@ export function DetalhesPage() {
           brandLandingSlug={brandLanding?.slug}
         />
       )}
-      {!isSold && <BlackFridayVehicleRibbon />}
       <nav
         aria-label="Navegação estrutural"
         className="border-b border-slate-100 bg-white"
@@ -2814,7 +2788,7 @@ export function DetalhesPage() {
         </ol>
       </nav>
       {/* Hero Section */}
-      <section ref={heroRef} className={`relative w-full max-w-full overflow-hidden py-0 pb-5 pt-0 lg:min-h-[var(--hero-media-min-height,0px)] lg:pb-8 lg:pt-0${isBlackFriday && !isSold ? " bf-detail-hero" : ""}`}>
+      <section ref={heroRef} className="relative w-full max-w-full overflow-hidden py-0 pb-5 pt-0 lg:min-h-[var(--hero-media-min-height,0px)] lg:pb-8 lg:pt-0">
         {/* Mobile starts with the same cover and continues through the existing photos. */}
         <div
           ref={heroMediaRef}
@@ -2832,7 +2806,6 @@ export function DetalhesPage() {
               slides={heroGallery}
               altBase={`${marca} ${modeloCompleto} ${vehicle.year || ""}`.trim()}
               isSold={isSold}
-              campaignActive={isBlackFriday}
               onOpen={(index) => {
                 setLightboxOrigin("hero");
                 setLightboxIndex(index);
@@ -2841,10 +2814,7 @@ export function DetalhesPage() {
             />
           </div>
           {mainImage && (
-            <div data-black-friday-photo={isBlackFriday && !isSold || undefined} className="bf-desktop-photo w-full h-[240px] sm:h-[400px] lg:h-auto hidden items-center lg:flex lg:items-start justify-center bg-gray-50 lg:bg-transparent relative overflow-visible p-2 sm:p-5 lg:p-0">
-              {isBlackFriday && !isSold && (
-                <img className="bf-photo-arc" src="/images/campaigns/black-friday-2026/ribbon-black.png" width={1080} height={406} alt="" aria-hidden="true" />
-              )}
+            <div className="w-full h-[240px] sm:h-[400px] lg:h-auto hidden items-center lg:flex lg:items-start justify-center bg-gray-50 lg:bg-transparent relative overflow-visible p-2 sm:p-5 lg:p-0">
               {isSold && (
                 <div
                   aria-hidden="true"
@@ -3184,12 +3154,6 @@ export function DetalhesPage() {
                   </div>
 
                   <div className="flex w-full flex-col items-start gap-1.5">
-                    {isBlackFriday && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-[#23747C]/25 bg-[#E6F5F6] px-2.5 py-0.5 text-[11px] font-bold text-[#064B50]">
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#087A37]" aria-hidden="true" />
-                        Black Friday Netcar · Até {BLACK_FRIDAY_END_SHORT_LABEL}
-                      </span>
-                    )}
                     <VehiclePrice
                       price={fipeOffer && vehicle ? formatPrice(vehicle.price) : price}
                       previousPrice={previousPrice}
@@ -3228,14 +3192,6 @@ export function DetalhesPage() {
           </motion.div>
         </div>
       </section>
-
-      {!isSold && (
-        <BlackFridayVehicleOffer
-          vehicleLabel={vehicleLabel}
-          vehicleId={vehicle.id}
-          waRef={waRef}
-        />
-      )}
 
       {/* One media gallery: the verified video stays available without photos. */}
       {(instagramVideo || avifImages.length > 0) && (
