@@ -1849,6 +1849,56 @@
           ]
         }
       ]
+    },
+    {
+      "recordId": "reviewed-v2-20261130-20176-powertrain",
+      "status": "approved",
+      "reviewedAt": "2026-11-30",
+      "vehicle": {
+        "vehicleId": "20176",
+        "brand": "CHERY",
+        "modelVersion": "TIGGO 5X PRO TURBO",
+        "manufactureYear": 2024,
+        "modelYear": 2025
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee",
+        "engine": "1.5",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "powertrain",
+      "termYears": 5,
+      "usage": "private",
+      "reviewedMileageKm": 66340,
+      "mileage": {
+        "kind": "unlimited"
+      },
+      "powertrainReview": {
+        "coverageSubtype": "engine-and-transmission",
+        "usageAttestationId": "netcar-private-stock-20261010",
+        "displayLabel": "Motor e câmbio",
+        "displayOriginalTerm": "first-retail-delivery-unlimited"
+      },
+      "sources": [
+        {
+          "sourceId": "caoa-20260813-tiggo5x-pro-my2025",
+          "label": "CAOA Chery: garantia de motor e câmbio",
+          "url": "https://www.reclameaqui.com.br/chery-brasil/falha-na-conexao-do-android-auto-e-erro-ao-atualizar-central-multimidia-do-veiculo_ANISpFFkSakc_loF/",
+          "locator": "Resposta pública da CAOA Chery ao caso Tiggo 5X PRO 2024/2025: cinco anos para motor e câmbio desde a primeira entrega, conforme condições e manutenções. Vigência e ausência de limite de km da unidade confirmadas pelo responsável da Netcar em 30/11/2026, não pela montadora.",
+          "revision": "CAOA-20260813; manifestação da fabricante em 13/08/2026, 15h19, Tiggo 5X PRO Brasil 2024/2025.",
+          "verification": {
+            "status": "verified",
+            "documentCode": "CAOA-20260813",
+            "modelYear": 2025,
+            "reviewId": "warranty-20176-20261130",
+            "reviewedAt": "2026-11-30"
+          }
+        }
+      ],
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261130-20176-powertrain\",\"reviewedAt\":\"2026-11-30\",\"vehicle\":{\"vehicleId\":\"20176\",\"manufactureYear\":2024,\"modelYear\":2025,\"brand\":\"CHERY\",\"modelVersion\":\"TIGGO 5X PRO TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee\",\"engine\":\"1.5\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"powertrain\",\"powertrainReview\":{\"coverageSubtype\":\"engine-and-transmission\",\"usageAttestationId\":\"netcar-private-stock-20261010\",\"displayLabel\":\"Motor e câmbio\",\"displayOriginalTerm\":\"first-retail-delivery-unlimited\"},\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":66340,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"caoa-20260813-tiggo5x-pro-my2025\",\"label\":\"CAOA Chery: garantia de motor e câmbio\",\"url\":\"https://www.reclameaqui.com.br/chery-brasil/falha-na-conexao-do-android-auto-e-erro-ao-atualizar-central-multimidia-do-veiculo_ANISpFFkSakc_loF/\",\"locator\":\"Resposta pública da CAOA Chery ao caso Tiggo 5X PRO 2024/2025: cinco anos para motor e câmbio desde a primeira entrega, conforme condições e manutenções. Vigência e ausência de limite de km da unidade confirmadas pelo responsável da Netcar em 30/11/2026, não pela montadora.\",\"revision\":\"CAOA-20260813; manifestação da fabricante em 13/08/2026, 15h19, Tiggo 5X PRO Brasil 2024/2025.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"CAOA-20260813\",\"modelYear\":2025,\"reviewId\":\"warranty-20176-20261130\",\"reviewedAt\":\"2026-11-30\"}}]}"
     }
   ],
   "requireUnitBinding": true,

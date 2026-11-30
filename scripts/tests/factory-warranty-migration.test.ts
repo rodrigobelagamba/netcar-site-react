@@ -39,6 +39,7 @@ const tiggo7CurrentAudit = read("../../docs/audits/factory-warranty-tiggo7-20100
 const novemberUnitsAudit = read("../../docs/audits/factory-warranty-nivus-creta-2026-11-03.json");
 const fastbackAudit = read("../../docs/audits/factory-warranty-fastback-20050-2026-11-04.json");
 const c3XtrAudit = read("../../docs/audits/factory-warranty-c3-xtr-20153-2026-11-19.json");
+const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
 const fastback20137Audit = read("../../docs/audits/factory-warranty-fastback-20137-2026-11-12.json");
 const peugeot208Audit = read("../../docs/audits/factory-warranty-peugeot-208-20119-2026-11-10.json");
@@ -365,7 +366,8 @@ const oldRecord = (id: string) =>
 const currentRecord = (id: string) =>
   current.records.find((record) => record.vehicle.vehicleId === id)!;
 const observed = (id: string) => {
-  const vehicle = (id === "20149" ? havalPhevAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
+  const vehicle = (id === "20176" ? tiggo20176Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20149" ? havalPhevAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20153" ? c3XtrAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20138" ? tracker20138Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20137" ? fastback20137Audit.publicVehicle as WarrantyCatalogVehicle : undefined)

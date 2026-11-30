@@ -80,6 +80,7 @@ export interface FactoryWarrantyRecord {
     coverageSubtype: "engine-and-transmission";
     usageAttestationId: string;
     displayLabel: "Motor e câmbio";
+    displayOriginalTerm?: "first-retail-delivery-unlimited";
   };
   termYears: number;
   /** Actual use stays unknown when a documented commonPolicy is sufficient. */
@@ -477,7 +478,10 @@ function resolveFactoryWarrantyCoverage(
     (record.powertrainReview?.coverageSubtype !== "engine-and-transmission" ||
       record.powertrainReview?.displayLabel !== "Motor e câmbio" ||
       !nonempty(record.powertrainReview?.usageAttestationId) ||
-      unresolvedText(record.powertrainReview.usageAttestationId))
+      unresolvedText(record.powertrainReview.usageAttestationId) ||
+      (record.powertrainReview.displayOriginalTerm !== undefined &&
+        (record.powertrainReview.displayOriginalTerm !== "first-retail-delivery-unlimited" ||
+          !record.unitBinding || record.mileage?.kind !== "unlimited")))
   )
     return undefined;
   if (
@@ -642,6 +646,9 @@ export function resolveFactoryPowertrainWarranty(
       ...stamp,
       scope: "powertrain" as const,
       termYears: record.termYears,
+      ...(record.powertrainReview?.displayOriginalTerm === "first-retail-delivery-unlimited"
+        ? { originalPowertrainTerm: { years: record.termYears } }
+        : {}),
       sourceUrl: source.url,
       sourceLabel: source.label || `Manual ${source.verification.documentCode}`,
       sourceDescription: `${source.revision} ${source.locator}`,

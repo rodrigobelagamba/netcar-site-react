@@ -213,3 +213,38 @@ test("adding optional current confirmation does not change earlier published fin
   for (const record of previousRecords)
     assert.equal(factoryWarrantyReviewFingerprint(record), record.approvedFingerprint, record.recordId);
 });
+
+test("Tiggo 20176 displays the original five-year term without declaring an expiry", async () => {
+  const authority = JSON.parse(readFileSync(new URL("../../src/data/factoryWarrantyMatrix.json", import.meta.url), "utf8")) as FactoryWarrantyMatrix;
+  const record = authority.records.find((entry) => entry.vehicle.vehicleId === "20176")!;
+  assert.ok(record);
+  const exact = {
+    ...vehicle, id: "20176", unitKey: record.unitBinding!.unitKey,
+    marca: "CHERY", modelo: "TIGGO 5X PRO TURBO", motor: "1.5",
+    anoFabricacao: 2024, year: 2025, km: 66340,
+  };
+  const today = "2026-11-30";
+  const stamp = resolveFactoryPowertrainWarranty(exact, authority, today)!;
+  assert.deepEqual(stamp.originalPowertrainTerm, { years: 5 });
+  assert.equal(record.mileage.kind, "unlimited");
+  assert.equal(resolveFactoryWarranty(exact, authority, today), undefined);
+  assert.equal(resolveFactoryPowertrainWarranty({ ...exact, diferenciais: [] }, authority, today), undefined);
+  assert.equal(resolveFactoryPowertrainWarranty({ ...exact, unitKey: UNIT_KEY }, authority, today), undefined);
+  assert.equal(resolveFactoryPowertrainWarranty(exact, authority, "2029-01-01"), undefined);
+  assert.equal(reconcileFactoryWarrantyVehicle(exact, authority, today).status, "eligible");
+  const { createElement } = await import("react");
+  const { renderToStaticMarkup } = await import("react-dom/server");
+  const { FactoryWarrantyBadge, FactoryWarrantyNote } = await import("../../src/design-system/components/patterns/FactoryWarrantyBadge");
+  const badge = renderToStaticMarkup(createElement(FactoryWarrantyBadge, { ...stamp, variant: "hero" }));
+  assert.match(badge, /5 ANOS/);
+  assert.match(badge, /SEM LIMITE DE KM/);
+  assert.doesNotMatch(badge, /2029|ATÉ/);
+  const note = renderToStaticMarkup(createElement(FactoryWarrantyNote, { powertrain: stamp }));
+  assert.match(note, /a partir da primeira compra como zero km, sem limite de km/);
+  const original = review();
+  assert.equal(resolve(original)?.originalPowertrainTerm, undefined);
+  const bad = structuredClone(record);
+  bad.mileage = { kind: "limited", limitKm: 100000 };
+  bad.approvedFingerprint = factoryWarrantyReviewFingerprint(bad);
+  assert.equal(resolveFactoryPowertrainWarranty(exact, matrix(bad), today), undefined);
+});

@@ -1,0 +1,32 @@
+{
+  "vehicleId": "20176",
+  "reviewedAt": "2026-11-30",
+  "sources": {
+    "catalog": "https://www.netcarmultimarcas.com.br/api/v1/veiculos/id/20176",
+    "manufacturerScopeAndTerm": "CAOA-20260813",
+    "ownerConfirmed": [
+      "vigência",
+      "sem limite de km",
+      "publicação"
+    ]
+  },
+  "publicVehicle": {
+    "id": "20176",
+    "marca": "CHERY",
+    "modelo": "TIGGO 5X PRO TURBO",
+    "motor": "1.5",
+    "cambio": "AUTOMATICO",
+    "year": 2025,
+    "anoFabricacao": 2024,
+    "km": 66340,
+    "price": 121900,
+    "unitKey": "plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica",
+        "descricao": ""
+      }
+    ]
+  },
+  "boundary": "Garantia de motor e câmbio de cinco anos desde a primeira compra como zero km; sem vencimento exato divulgado, sem regra automática para outras unidades."
+}

@@ -1,5 +1,13 @@
 # Carimbo de garantia de fábrica
 
+> Em 30/11/2026, o responsável confirmou a vigência e a ausência de limite de
+> km do Tiggo 5X Pro Turbo 20176 (FAB 2024/MY 2025) e autorizou a publicação.
+> A resposta da CAOA para o mesmo modelo/ano documenta cinco anos para motor
+> e câmbio a partir da primeira entrega ao consumidor. O carimbo exibe o
+> prazo original e a condição de km, não um ano de vencimento inventado.
+> A elegibilidade mantém o corte conservador no ano final sem vencimento
+> confirmado. Essa revisão individual não é modelo para outras unidades.
+
 > Revisão individual de 12/11/2026: Fastback Impetus Turbo 20137, fabricação
 > 2024/modelo 2025, Hybrid 1.0 automático, aprovado para garantia geral de três
 > anos e quilometragem ilimitada para uso particular. O responsável confirmou
