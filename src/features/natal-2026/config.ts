@@ -19,7 +19,7 @@ export const NATAL_2026_PREVIEW_STORAGE_KEY = "netcar_natal_2026_preview";
 export const DEFAULT_NATAL_2026_CONFIG: NatalCampaignConfig = {
   id: "natal-2026",
   enabled: true,
-  startsAt: "2026-11-30T00:00:00-03:00",
+  startsAt: "2026-12-01T00:00:00-03:00",
   endsAt: "2026-12-26T00:00:00-03:00",
   timezone: "America/Sao_Paulo",
   title: "Natal Netcar 2026",
