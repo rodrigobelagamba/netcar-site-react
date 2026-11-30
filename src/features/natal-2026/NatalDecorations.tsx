@@ -2,7 +2,7 @@ import santaHatNetcar from "@/assets/images/natal-santa-hat.webp";
 import { useNatalCampaign } from "./NatalContext";
 
 interface NatalLightsGarlandProps {
-  /** "header": festão de pinheiro com pisca-pisca de alto contraste sob o topo. "card": topo dos painéis escuros. */
+  /** "header": fio fino dourado com micro-luzes champanhe sob o topo. "card": topo dos painéis escuros. */
   variant?: "header" | "card";
   className?: string;
 }
@@ -11,7 +11,7 @@ type FairyLightBulb = {
   x: number;
   y: number;
   angle: number;
-  /** Cor rica para fundos claros (Header) */
+  /** Cor elegante para fundos claros (Header) */
   lightSurfaceColor: string;
   /** Cor luminosa para fundos escuros (#00283C) */
   darkSurfaceColor: string;
@@ -20,32 +20,20 @@ type FairyLightBulb = {
 };
 
 /**
- * Módulo contínuo de 240px (dois arcos suaves de 120px):
- * Festão de pinheiro verde-escuro com agulhas + micro-frutinhas de azevinho +
- * 10 mini-lâmpadas cônicas pontiagudas de pisca-pisca de árvore de Natal.
+ * Módulo amplo e arejado de 260px (1 curva catenária suave):
+ * Fio fino metálico champanhe + 6 micro-luzes delicadas de árvore de Natal
+ * com predominância branco-quente/dourado e toques discretos de rubi e verde Netcar.
  */
 const TREE_LIGHT_SEGMENT: FairyLightBulb[] = [
-  { x: 14, y: 10.5, angle: -22, lightSurfaceColor: "#DC2626", darkSurfaceColor: "#FF3B30", channel: 1, delay: "0s" },
-  { x: 38, y: 13.8, angle: 18, lightSurfaceColor: "#D97706", darkSurfaceColor: "#FFD60A", channel: 2, delay: "0.25s" },
-  { x: 60, y: 14.8, angle: -10, lightSurfaceColor: "#059669", darkSurfaceColor: "#22C55E", channel: 3, delay: "0.55s" },
-  { x: 84, y: 13.6, angle: 22, lightSurfaceColor: "#0284C7", darkSurfaceColor: "#38BDF8", channel: 4, delay: "0.15s" },
-  { x: 108, y: 10.2, angle: -20, lightSurfaceColor: "#E11D48", darkSurfaceColor: "#FFE8A3", channel: 1, delay: "0.75s" },
-  { x: 134, y: 10.5, angle: 22, lightSurfaceColor: "#DC2626", darkSurfaceColor: "#FF3B30", channel: 2, delay: "0.4s" },
-  { x: 158, y: 13.8, angle: -18, lightSurfaceColor: "#CA8A04", darkSurfaceColor: "#FFD60A", channel: 3, delay: "0.9s" },
-  { x: 180, y: 14.8, angle: 12, lightSurfaceColor: "#0284C7", darkSurfaceColor: "#38BDF8", channel: 4, delay: "0.3s" },
-  { x: 204, y: 13.6, angle: -22, lightSurfaceColor: "#059669", darkSurfaceColor: "#22C55E", channel: 1, delay: "0.65s" },
-  { x: 228, y: 10.2, angle: 20, lightSurfaceColor: "#EA580C", darkSurfaceColor: "#FB923C", channel: 2, delay: "0.1s" },
+  { x: 22, y: 4.5, angle: -10, lightSurfaceColor: "#D49B1A", darkSurfaceColor: "#FDE68A", channel: 1, delay: "0s" },
+  { x: 66, y: 7.4, angle: 6, lightSurfaceColor: "#C81E2B", darkSurfaceColor: "#FB7185", channel: 2, delay: "0.45s" },
+  { x: 110, y: 8.8, angle: -5, lightSurfaceColor: "#E2A822", darkSurfaceColor: "#FEF08A", channel: 3, delay: "0.9s" },
+  { x: 152, y: 8.8, angle: 5, lightSurfaceColor: "#D49B1A", darkSurfaceColor: "#FDE68A", channel: 4, delay: "0.25s" },
+  { x: 196, y: 7.4, angle: -6, lightSurfaceColor: "#0D9488", darkSurfaceColor: "#5EEAD4", channel: 1, delay: "0.7s" },
+  { x: 238, y: 4.5, angle: 10, lightSurfaceColor: "#E2A822", darkSurfaceColor: "#FEF08A", channel: 2, delay: "1.15s" },
 ];
 
-const PINE_CLUSTERS = [8, 24, 40, 56, 72, 88, 104, 120, 136, 152, 168, 184, 200, 216, 232];
-const HOLLY_BERRIES = [28, 92, 148, 212];
-const SEGMENT_COUNT = 10;
-
-function pineArcY(x: number): number {
-  const local = x % 120;
-  const t = local / 120;
-  return 6 + 4 * t * (1 - t) * 7.5;
-}
+const SEGMENT_COUNT = 9;
 
 function FairyLightSegmentSvg({
   segmentIndex,
@@ -54,126 +42,74 @@ function FairyLightSegmentSvg({
   segmentIndex: number;
   isDarkSurface: boolean;
 }) {
-  const darkPine = isDarkSurface ? "#114B2D" : "#0B3B22";
-  const midPine = isDarkSurface ? "#1A6B40" : "#14532D";
-  const brightPine = isDarkSurface ? "#258752" : "#1E6F43";
+  const wireColor = isDarkSurface ? "rgba(245, 208, 97, 0.5)" : "rgba(180, 140, 56, 0.52)";
+  const socketColor = isDarkSurface ? "#D4AF37" : "#9A7B2C";
 
   return (
     <svg
-      width="240"
-      height="36"
-      viewBox="0 0 240 36"
+      width="260"
+      height="24"
+      viewBox="0 0 260 24"
       preserveAspectRatio="none"
       fill="none"
-      className="h-[36px] w-[240px] shrink-0 overflow-visible"
+      className="h-[24px] w-[260px] shrink-0 overflow-visible"
     >
-      {/* Festão contínuo de pinheiro de árvore de Natal (dá contraste natural às luzinhas!) */}
+      {/* Fio ultrafino metálico em catenária suave */}
       <path
-        d="M0,6 Q60,21 120,6 Q180,21 240,6"
-        stroke={darkPine}
-        strokeWidth={isDarkSurface ? "4.2" : "5.2"}
-        strokeLinecap="round"
-        opacity={isDarkSurface ? 0.85 : 0.92}
-      />
-      <path
-        d="M0,5.5 Q60,19.5 120,5.5 Q180,19.5 240,5.5"
-        stroke={midPine}
-        strokeWidth="2.4"
+        d="M0,2 Q130,16 260,2"
+        stroke={wireColor}
+        strokeWidth="1.05"
         strokeLinecap="round"
       />
 
-      {/* Agulhas de pinheiro estilizadas ao longo de todo o festão */}
-      {PINE_CLUSTERS.map((px, idx) => {
-        const py = pineArcY(px);
-        const flip = idx % 2 === 0 ? 1 : -1;
-        return (
-          <g key={px} transform={`translate(${px}, ${py.toFixed(1)})`}>
-            <path
-              d={`M0,0 l-5.5,-3.2 M0,0 l5.5,-3 M0,0 l-4.5,3.8 M0,0 l4.5,3.6 M0,0 l${flip * 2},-4.8`}
-              stroke={idx % 3 === 0 ? brightPine : midPine}
-              strokeWidth="1.25"
-              strokeLinecap="round"
-              opacity={isDarkSurface ? 0.85 : 0.9}
-            />
-          </g>
-        );
-      })}
-
-      {/* Fio dourado delicado enrolado no festão + micro-frutinhas de azevinho */}
-      <path
-        d="M0,7.5 Q30,15 60,13.5 T120,7.5 Q150,15 180,13.5 T240,7.5"
-        stroke="#EAB308"
-        strokeWidth="0.9"
-        strokeDasharray="3 4"
-        opacity={isDarkSurface ? 0.72 : 0.78}
-      />
-      {HOLLY_BERRIES.map((bx) => {
-        const by = pineArcY(bx);
-        return (
-          <g key={bx} transform={`translate(${bx}, ${by.toFixed(1)})`}>
-            <circle cx="-1.5" cy="-1.2" r="1.45" fill="#B91C1C" />
-            <circle cx="1.6" cy="-0.4" r="1.35" fill="#DC2626" />
-            <circle cx="-1.8" cy="-1.6" r="0.45" fill="#FCA5A5" />
-          </g>
-        );
-      })}
-
-      {/* Mini-lâmpadas cônicas pontiagudas clássicas de pisca-pisca de árvore de Natal */}
+      {/* Micro-luzes cônicas delicadas ("fairy lights" de árvore de Natal) */}
       {TREE_LIGHT_SEGMENT.map((bulb, index) => {
         const color = isDarkSurface ? bulb.darkSurfaceColor : bulb.lightSurfaceColor;
-        const shiftDelay = `${(parseFloat(bulb.delay) + (segmentIndex % 3) * 0.22).toFixed(2)}s`;
+        const shiftDelay = `${(parseFloat(bulb.delay) + (segmentIndex % 3) * 0.35).toFixed(2)}s`;
         return (
           <g
             key={index}
             transform={`translate(${bulb.x}, ${bulb.y}) rotate(${bulb.angle})`}
           >
-            {/* Soquetezinho estreito verde-escuro do pisca-pisca */}
+            {/* Micro-soquete metálico dourado */}
             <rect
-              x="-1.7"
-              y="-1.2"
-              width="3.4"
-              height="4.6"
-              rx="0.8"
-              fill="#0B3B22"
-            />
-            <rect
-              x="-2.2"
-              y="2.7"
-              width="4.4"
-              height="1.4"
+              x="-1.1"
+              y="-0.6"
+              width="2.2"
+              height="2.6"
               rx="0.5"
-              fill="#14532D"
+              fill={socketColor}
             />
 
-            {/* Mini bulbo cônico pontiagudo + glow + estrelinha de 4 pontas */}
+            {/* Mini-lâmpada cônica refinada com brilho cintilante suave */}
             <g
               style={{ color, animationDelay: shiftDelay }}
               className={`natal-bulb-${bulb.channel}`}
             >
-              {/* Halo luminoso */}
+              {/* Aura suave e contida */}
               <circle
                 cx="0"
-                cy="9.5"
-                r={isDarkSurface ? 6.8 : 6.4}
+                cy="6.2"
+                r={isDarkSurface ? 4.4 : 3.8}
                 fill={color}
-                opacity={isDarkSurface ? 0.3 : 0.26}
+                opacity={isDarkSurface ? 0.22 : 0.16}
               />
-              {/* Corpo cônico pontiagudo típico de luzinha de árvore de Natal */}
+              {/* Corpo cônico fino de micro-luzinha de árvore */}
               <path
-                d="M-2.5 4.0 C-2.7 7.4 -1.7 11.8 0 14.2 C1.7 11.8 2.7 7.4 2.5 4.0 Z"
+                d="M-1.7 2.0 C-1.8 4.4 -1.1 7.2 0 9.0 C1.1 7.2 1.8 4.4 1.7 2.0 Z"
                 fill={color}
               />
-              {/* Filamento/núcleo incandescente */}
+              {/* Núcleo quente translúcido */}
               <path
-                d="M-1.0 5.1 C-1.1 7.3 -0.6 9.9 0 11.5 C0.6 9.9 1.1 7.3 1.0 5.1 Z"
+                d="M-0.7 2.8 C-0.75 4.4 -0.4 6.1 0 7.2 C0.4 6.1 0.75 4.4 0.7 2.8 Z"
                 fill="#FFFFFF"
-                opacity={isDarkSurface ? 0.9 : 0.8}
+                opacity={isDarkSurface ? 0.92 : 0.85}
               />
-              {/* Brilho estrelado de 4 pontas (pisca-pisca natalino) */}
+              {/* Micro-cintilação de 4 pontas */}
               <path
-                d="M0 4.6 L0.8 8.8 L4.8 9.6 L0.8 10.4 L0 14.6 L-0.8 10.4 L-4.8 9.6 L-0.8 8.8 Z"
-                fill={isDarkSurface ? "#FFFFFF" : "#FFFBEB"}
-                opacity={isDarkSurface ? 0.88 : 0.85}
+                d="M0 3.0 L0.45 5.6 L2.9 6.0 L0.45 6.4 L0 9.0 L-0.45 6.4 L-2.9 6.0 L-0.45 5.6 Z"
+                fill="#FFFDF5"
+                opacity={isDarkSurface ? 0.82 : 0.75}
                 style={{ animationDelay: shiftDelay }}
                 className="natal-flare"
               />
@@ -186,8 +122,7 @@ function FairyLightSegmentSvg({
 }
 
 /**
- * Cordão autêntico de festão de pinheiro + pisca-pisca de árvore de Natal
- * com alto contraste tanto no Header claro quanto nos painéis escuros #00283C.
+ * Cordão fino e elegante de micro-luzes champanhe de árvore de Natal.
  */
 export function NatalLightsGarland({
   variant = "header",

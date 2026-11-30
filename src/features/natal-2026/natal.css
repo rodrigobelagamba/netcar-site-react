@@ -3,83 +3,71 @@
    Todas as animações param automaticamente em prefers-reduced-motion e print.
    ========================================================================== */
 
-/* Pisca-pisca de árvore de Natal — 4 canais com flash quente + estrelinha */
+/* Micro-luzes champanhe de árvore de Natal — cintilação suave e elegante */
 @keyframes natal-tree-light-1 {
   0%, 100% {
     opacity: 1;
-    filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor);
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4.5px currentColor);
   }
-  42% {
-    opacity: 0.28;
+  50% {
+    opacity: 0.45;
     filter: drop-shadow(0 0 1px currentColor);
-  }
-  58% {
-    opacity: 0.25;
-    filter: none;
-  }
-  78% {
-    opacity: 1;
-    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
   }
 }
 
 @keyframes natal-tree-light-2 {
-  0%, 20% {
-    opacity: 0.26;
-    filter: none;
+  0%, 15% {
+    opacity: 0.48;
+    filter: drop-shadow(0 0 1px currentColor);
   }
-  50% {
+  55% {
     opacity: 1;
-    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
   }
-  85%, 100% {
-    opacity: 0.3;
+  100% {
+    opacity: 0.5;
     filter: drop-shadow(0 0 1px currentColor);
   }
 }
 
 @keyframes natal-tree-light-3 {
   0%, 100% {
-    opacity: 0.32;
+    opacity: 0.52;
     filter: drop-shadow(0 0 1px currentColor);
   }
-  30% {
+  38% {
     opacity: 1;
-    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 8px currentColor);
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4.5px currentColor);
   }
-  65% {
-    opacity: 0.24;
+  72% {
+    opacity: 0.45;
     filter: none;
-  }
-  88% {
-    opacity: 0.95;
-    filter: drop-shadow(0 0 3px currentColor) drop-shadow(0 0 7px currentColor);
   }
 }
 
 @keyframes natal-tree-light-4 {
-  0%, 35% {
-    opacity: 0.25;
+  0%, 30% {
+    opacity: 0.48;
     filter: none;
   }
-  70% {
+  68% {
     opacity: 1;
-    filter: drop-shadow(0 0 4px currentColor) drop-shadow(0 0 9px currentColor);
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
   }
   100% {
-    opacity: 0.3;
+    opacity: 0.5;
     filter: drop-shadow(0 0 1px currentColor);
   }
 }
 
 @keyframes natal-flare-twinkle {
   0%, 100% {
-    opacity: 0.15;
-    transform: scale(0.55) rotate(0deg);
+    opacity: 0.2;
+    transform: scale(0.65) rotate(0deg);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.15) rotate(22deg);
+    opacity: 0.92;
+    transform: scale(1.05) rotate(18deg);
   }
 }
 
@@ -121,25 +109,25 @@
 }
 
 .natal-bulb-1 {
-  animation: natal-tree-light-1 1.9s ease-in-out infinite;
+  animation: natal-tree-light-1 2.9s ease-in-out infinite;
 }
 
 .natal-bulb-2 {
-  animation: natal-tree-light-2 2.2s ease-in-out infinite;
+  animation: natal-tree-light-2 3.3s ease-in-out infinite;
 }
 
 .natal-bulb-3 {
-  animation: natal-tree-light-3 2.5s ease-in-out infinite;
+  animation: natal-tree-light-3 3.7s ease-in-out infinite;
 }
 
 .natal-bulb-4 {
-  animation: natal-tree-light-4 2.1s ease-in-out infinite;
+  animation: natal-tree-light-4 3.1s ease-in-out infinite;
 }
 
 .natal-flare {
   transform-box: fill-box;
   transform-origin: center;
-  animation: natal-flare-twinkle 2.1s ease-in-out infinite;
+  animation: natal-flare-twinkle 3.2s ease-in-out infinite;
 }
 
 .natal-snow-flake {
