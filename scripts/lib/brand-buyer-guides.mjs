@@ -1,6 +1,20 @@
 // Permanent brand entry pages lead to model selections and the current listings.
 // The stock, rather than editorial copy, defines which vehicles are available.
 export const BRAND_BUYER_GUIDES = {
+  "MERCEDES BENZ": {
+    "name": "Mercedes-Benz",
+    "intro": "Escolha um Mercedes-Benz no estoque da Netcar em Esteio. Cada anúncio traz as fotos, o ano e o preço do carro à venda.",
+    "guideTitle": "Qual Mercedes-Benz você quer conhecer?",
+    "paragraphs": [
+      "Se o GLB está na sua lista, abra a seleção do modelo. Para conhecer outro Mercedes-Benz anunciado, escolha o carro nesta página e fale com a equipe pelo WhatsApp da ficha."
+    ],
+    "faq": [
+      {
+        "q": "Onde posso visitar um Mercedes-Benz anunciado pela Netcar?",
+        "a": "A loja fica em Esteio, na Região Metropolitana de Porto Alegre. Pelo WhatsApp do anúncio, confirme a unidade e combine a visita."
+      }
+    ]
+  },
   "GWM": {
     "name": "GWM",
     "intro": "Veja os veículos GWM anunciados pela Netcar, em Esteio, e abra a ficha do modelo que você procura.",
