@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo } from "react";
+import { createPortal } from "react-dom";
 import {
   Link,
   useNavigate,
@@ -555,14 +556,17 @@ export function Header() {
           </button>
         </div>
 
-        {/* Cordão de luzinhas piscando sob o header quando Natal 2026 está ativo */}
-        {isNatalActive && !isMobileMenuOpen ? (
-          <NatalLightsGarland
-            variant="header"
-            className="absolute inset-x-0 top-full -mt-0.5 z-10"
-          />
-        ) : null}
       </header>
+      {/* Fora do header: overflow-x-clip recorta o festão quando a página rola. */}
+      {isNatalActive && !isMobileMenuOpen && typeof document !== "undefined"
+        ? createPortal(
+            <NatalLightsGarland
+              variant="header"
+              className="fixed inset-x-0 top-16 z-50 -mt-0.5"
+            />,
+            document.body,
+          )
+        : null}
 
       {/* Menu Mobile Overlay */}
       {isMobileMenuOpen && (
