@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo } from "react";
-import { createPortal } from "react-dom";
 import {
   Link,
   useNavigate,
@@ -557,16 +556,13 @@ export function Header() {
         </div>
 
       </header>
-      {/* No body, acima do carrossel: dentro do header o overflow recorta e o slider cobre o fio no scroll. */}
-      {isNatalActive && !isMobileMenuOpen && typeof document !== "undefined"
-        ? createPortal(
-            <NatalLightsGarland
-              variant="header"
-              className="pointer-events-none fixed inset-x-0 top-16 z-[51] -mt-0.5"
-            />,
-            document.body,
-          )
-        : null}
+      {/* Fora do header: o overflow recorta o fio e o carrossel cobre o que vaza no scroll. */}
+      {isNatalActive && !isMobileMenuOpen ? (
+        <NatalLightsGarland
+          variant="header"
+          className="pointer-events-none fixed inset-x-0 top-16 z-[51] -mt-0.5"
+        />
+      ) : null}
 
       {/* Menu Mobile Overlay */}
       {isMobileMenuOpen && (
