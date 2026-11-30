@@ -557,12 +557,12 @@ export function Header() {
         </div>
 
       </header>
-      {/* Fora do header: overflow-x-clip recorta o festão quando a página rola. */}
+      {/* No body, acima do carrossel: dentro do header o overflow recorta e o slider cobre o fio no scroll. */}
       {isNatalActive && !isMobileMenuOpen && typeof document !== "undefined"
         ? createPortal(
             <NatalLightsGarland
               variant="header"
-              className="fixed inset-x-0 top-16 z-50 -mt-0.5"
+              className="pointer-events-none fixed inset-x-0 top-16 z-[51] -mt-0.5"
             />,
             document.body,
           )
