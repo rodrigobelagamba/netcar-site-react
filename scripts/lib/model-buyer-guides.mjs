@@ -1,6 +1,22 @@
 // Permanent model entry pages lead to live stock, the exact vehicle listing and contact.
 // Titles and metadata are independent of the offers available on a particular day.
 export const MODEL_BUYER_GUIDES = {
+  "mercedes-benz-glb": {
+    "title": "Mercedes-Benz GLB seminovo na Grande Porto Alegre | Netcar",
+    "description": "Veja os Mercedes-Benz GLB usados e seminovos anunciados pela Netcar em Esteio. Consulte fotos, versões e preços e combine uma visita.",
+    "intro": "Confira os Mercedes-Benz GLB à venda na Netcar, em Esteio.",
+    "guideTitle": "Veja o interior do Mercedes-Benz GLB",
+    "paragraphs": [
+      "Abra a ficha do GLB para ver as fotos da cabine e do porta-malas. Se quiser conferir o espaço do SUV pessoalmente, fale com a equipe pelo WhatsApp do anúncio e combine uma visita."
+    ],
+    "faq": [
+      {
+        "q": "Posso oferecer meu carro na troca por um GLB?",
+        "a": "Sim. Na ficha do GLB que você escolher, use a opção de avaliar seu usado e envie os dados do seu carro à equipe."
+      }
+    ],
+    "guideLinks": []
+  },
   "ford-fiesta": {
     "title": "Ford Fiesta hatch na Grande Porto Alegre | Netcar",
     "description": "Confira os Fiesta hatch na Netcar em Esteio, na Grande Porto Alegre. Abra a unidade para consultar versão, ano e preço.",
