@@ -16,20 +16,20 @@ import { SITE_WHATSAPP_PREFIX } from "../../src/lib/whatsappMessages";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 
-test("public/campaigns/natal-2026.json matches 01/12 to 26/12 BRT window", () => {
+test("public/campaigns/natal-2026.json matches 30/11 to 26/12 BRT window", () => {
   const raw = JSON.parse(
     readFileSync(resolve(root, "public/campaigns/natal-2026.json"), "utf8"),
   );
   const config = parseNatalCampaignConfig(raw);
   assert.equal(config.id, "natal-2026");
   assert.equal(config.enabled, true);
-  assert.equal(config.startsAt, "2026-12-01T00:00:00-03:00");
+  assert.equal(config.startsAt, "2026-11-30T00:00:00-03:00");
   assert.equal(config.endsAt, "2026-12-26T00:00:00-03:00");
 });
 
-test("campaign activates automatically at 2026-12-01 00:00 BRT and shuts off at 2026-12-26 00:00 BRT", () => {
-  const beforeStart = new Date("2026-11-30T23:59:59-03:00");
-  const atStart = new Date("2026-12-01T00:00:00-03:00");
+test("campaign activates automatically at 2026-11-30 00:00 BRT and shuts off at 2026-12-26 00:00 BRT", () => {
+  const beforeStart = new Date("2026-11-29T23:59:59-03:00");
+  const atStart = new Date("2026-11-30T00:00:00-03:00");
   const christmasNight = new Date("2026-12-25T23:59:59-03:00");
   const afterEnd = new Date("2026-12-26T00:00:00-03:00");
 
