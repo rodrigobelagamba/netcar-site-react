@@ -127,3 +127,9 @@ test('color changes use separate review state and preserve equipment review', as
  assert.ok(!encoded.includes(source.chassi));
  assert.equal(changed.vehicles[0].color?.display,'AZUL');
 });
+
+test('matches redundant model spaces from the public listing and keeps trim-specific records', () => {
+ const source = { ...vehicle, modelo: 'Nivus  Highline' };
+ assert.equal(resolveVehicleColor(source, registry()).display, 'Preto Ninja');
+ assert.equal(resolveVehicleColor({ ...source, modelo: 'Nivus Highline Plus' }, registry()).status, 'blocked');
+});

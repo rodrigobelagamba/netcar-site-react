@@ -2601,6 +2601,76 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261130-20169",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20169",
+        "manufactureYear": 2019,
+        "brand": "TOYOTA",
+        "model": "YARIS SEDAN XL",
+        "modelYear": 2019,
+        "engine": "1.5",
+        "transmission": "MANUAL",
+        "fuel": "Flex",
+        "genericColor": "CINZA",
+        "physicalIdentityKey": "4e535452d57e3d02fc860f4209ef4d4baee95659cfc9f4a35a4f678ca27ffd2f"
+      },
+      "officialName": "Cinza Cosmopolita",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261130-20169",
+        "verifiedAt": "2026-11-30",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "market": "BR",
+          "brand": "TOYOTA",
+          "model": "YARIS SEDAN XL",
+          "modelYear": 2019,
+          "engine": "1.5",
+          "transmission": "MANUAL",
+          "fuel": "Flex",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Branco Polar",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Branco Perolizado",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Cinza Cosmopolita",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Prata Lua Nova",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Prata Premium",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Preto Infinito",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Azul Titã",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://autocatalogarchive.com/wp-content/uploads/2019/05/Toyota-Yaris-Sedan-2018-BR.pdf#page=6"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }

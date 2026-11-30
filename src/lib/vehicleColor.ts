@@ -60,6 +60,7 @@ const text = (value: unknown) =>
   typeof value === "string" ? value : typeof value === "number" && Number.isFinite(value) ? String(value) : "";
 const normalized = (value: unknown) =>
   text(value).trim().normalize("NFC").toLocaleLowerCase("pt-BR");
+const normalizedModel = (value: unknown) => normalized(value).replace(/ {2,}/g, " ");
 const meaningful = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 const safeName = (value: unknown): value is string =>
@@ -110,7 +111,7 @@ export function resolveVehicleColor(vehicle: ColorVehicle, input: unknown = regi
   const generic = typeof vehicle.cor === "string" ? vehicle.cor : "";
   const identity = {
     id: text(vehicle.id), brand: normalized(vehicle.marca),
-    model: normalized(vehicle.modelo), modelYear: year(vehicle.year),
+    model: normalizedModel(vehicle.modelo), modelYear: year(vehicle.year),
     manufactureYear: year(vehicle.anoFabricacao), engine: normalized(vehicle.motor),
     transmission: normalized(vehicle.cambio), fuel: normalized(vehicle.combustivel), genericColor: normalized(generic),
     physicalIdentityKey: vehicle.physicalIdentityKey ?? vehiclePhysicalIdentityKey(vehicle.id, vehicle.placa),
@@ -127,7 +128,8 @@ export function resolveVehicleColor(vehicle: ColorVehicle, input: unknown = regi
       match.physicalIdentityKey !== identity.physicalIdentityKey ||
       identity.modelYear === null || identity.manufactureYear === null ||
       match.modelYear !== identity.modelYear || match.manufactureYear !== identity.manufactureYear ||
-      !(["brand", "model", "engine", "transmission", "fuel", "genericColor"] as const)
+      !identity.model || normalizedModel(match.model) !== identity.model ||
+      !(["brand", "engine", "transmission", "fuel", "genericColor"] as const)
         .every((key) => identity[key] !== "" && normalized(match[key]) === identity[key]) ||
       !meaningful(evidence?.publicReference) ||
       !meaningful(evidence?.verifiedAt) ||
