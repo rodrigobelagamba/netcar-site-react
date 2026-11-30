@@ -112,5 +112,11 @@
     "canonicalModel": "FASTBACK IMPETUS TURBO",
     "rawModel": "FASTBACK IMPETUS",
     "unitKey": "plate-sha256:0ab28e374580f410e92cb024b33e29850e4c29e323ad62e28f587bbaf8f1ae2f"
+  },
+  {
+    "vehicleId": "20176",
+    "canonicalModel": "TIGGO 5X PRO TURBO",
+    "rawModel": "TIGGO 5X PRO",
+    "unitKey": "plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee"
   }
 ]
