@@ -1,4 +1,3 @@
-import { BLACK_FRIDAY_END_SHORT_LABEL } from "@/features/black-friday/campaign";
 import { Camera, MessageCircle } from "lucide-react";
 import { SHOW_CAMPAIGN_STAMP } from "@/config/features";
 import { optimizeStockImage, stockImageSrcSet } from "@/lib/images";
@@ -53,7 +52,6 @@ interface CardsHeroProps {
   whatsAppVehicleName?: string;
   whatsAppSource?: string;
   compact?: boolean;
-  blackFriday?: boolean;
   isSold?: boolean;
   /** Total de fotos: mostra pílula "N fotos" sobre a imagem. */
   photoCount?: number;
@@ -86,7 +84,6 @@ export function CardsHero({
   whatsAppVehicleName,
   whatsAppSource = "home_destaques",
   compact = false,
-  blackFriday = false,
   isSold = false,
   photoCount,
   onOpen,
@@ -295,12 +292,6 @@ export function CardsHero({
               : "gap-2 pt-4 short1600:gap-1.5 short1600:pt-2"
           }`}
         >
-          {blackFriday && !isSold && (
-            <div className="bf-stock-card-badge">
-              <strong>Black Friday</strong>
-              <span>{compact ? `· até ${BLACK_FRIDAY_END_SHORT_LABEL}` : "· 4 benefícios"}</span>
-            </div>
-          )}
           <div
             className={`!border-0 w-full min-w-0 flex items-end ${
               compact

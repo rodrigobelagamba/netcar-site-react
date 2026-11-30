@@ -25,25 +25,6 @@ define('NETCAR_BANNER_CACHE_TTL', 600);   // 10 min — evita bloquear o HTML a 
 define('NETCAR_BANNER_FAIL_TTL', 60);     // não martelar a API quando ela falhar
 define('NETCAR_BANNER_HTTP_TIMEOUT', 0.20); // fail-fast: manifesto de build cobre a imagem se a API demorar
 
-/** Same strict window as the client; never activate an unknown campaign. */
-function netcar_black_friday_config($file)
-{
-    if (!is_readable($file)) return null;
-    $value = json_decode((string) @file_get_contents($file), true);
-    if (!is_array($value)
-        || ($value['id'] ?? null) !== 'black-friday-2026'
-        || !isset($value['enabled']) || !is_bool($value['enabled'])
-        || ($value['startsAt'] ?? null) !== '2026-11-11T00:00:00-03:00'
-        || ($value['endsAt'] ?? null) !== '2026-11-30T18:00:00-03:00') return null;
-    return array_intersect_key($value, array_flip(array('id', 'enabled', 'startsAt', 'endsAt')));
-}
-
-function netcar_black_friday_active($config, $now)
-{
-    return $config !== null && $config['enabled']
-        && $now >= strtotime($config['startsAt']) && $now < strtotime($config['endsAt']);
-}
-
 /**
  * Coloca o preload crítico no início do head, logo após o viewport.
  * Inserir perto de </head> faz o navegador descobrir a imagem somente depois
@@ -642,7 +623,8 @@ function netcar_is_retired_banner_image($url)
     }
     $normalized = str_replace('\\', '/', trim($url));
     return stripos($normalized, 'NetCar-Banner-0109.jpg') !== false
-        || stripos($normalized, '/images/campaigns/acelerou-levou/') !== false;
+        || stripos($normalized, '/images/campaigns/acelerou-levou/') !== false
+        || stripos($normalized, '/images/campaigns/black-friday-2026/') !== false;
 }
 
 function netcar_fetch_banner_url()
@@ -926,11 +908,6 @@ if ($path === '/entregas') {
 }
 $html = netcar_apply_route_meta($html, $routeMeta);
 $isHome = $path === '/';
-$blackFridayConfig = netcar_black_friday_config(__DIR__ . '/campaigns/black-friday-2026.json');
-$blackFridayActive = netcar_black_friday_active($blackFridayConfig, time());
-$html = str_replace('</head>', '<script>window.__NETCAR_BLACK_FRIDAY__='
-    . json_encode($blackFridayConfig, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT)
-    . ';</script></head>', $html);
 
 $modulePreloads = netcar_route_modulepreloads($path);
 $stockBootstrapScript = netcar_route_uses_stock_bootstrap($path)
@@ -961,11 +938,7 @@ if ($stockInitialLcp !== '') {
     $html = str_replace('<div id="netcar-initial-lcp"></div>', '<div id="netcar-initial-lcp">' . $stockInitialLcp . '</div>', $html);
 }
 
-if ($isHome && $blackFridayActive) {
-    // Do not fetch/preload the stock hero that the campaign replaces.
-    $html = netcar_prepend_critical_head_markup($html,
-        '<link rel="preload" as="image" href="/images/campaigns/black-friday-2026/title-v2.webp" fetchpriority="high">');
-} elseif ($isHome) {
+if ($isHome) {
     $bannerUrl = netcar_get_active_banner_url();
     $hasActiveBanner = $bannerUrl !== null;
     $buildHomeLcp = netcar_get_build_home_lcp();

@@ -7,6 +7,7 @@ test("retira os dois banners da campanha ainda cadastrados na API", () => {
     "/imagens/banner/666_69632NetCar-Banner-0109.jpg",
     "https://www.netcarmultimarcas.com.br/imagens/banner/667_126976NetCar-Banner-0109.jpg",
     "/images/campaigns/acelerou-levou/banner.jpg",
+    "/images/campaigns/black-friday-2026/poster-v2.webp",
     "/IMAGENS/BANNER/666_69632NETCAR-BANNER-0109.JPG?v=2",
   ];
   assert.deepEqual(images.filter(isActiveSiteBannerImage), []);

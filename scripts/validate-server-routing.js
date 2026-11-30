@@ -48,19 +48,28 @@ expect(
   htaccess.includes("ErrorDocument 410 /410.html"),
   "ErrorDocument 410 ausente",
 );
-const retiredCampaignRule =
-  "RewriteRule ^images/campaigns/acelerou-levou/ - [G,L,NC]";
-expect(
-  htaccess.includes(retiredCampaignRule) &&
-    htaccess.indexOf(retiredCampaignRule) <
-      htaccess.indexOf("RewriteCond %{REQUEST_FILENAME} -f"),
-  "mídias retiradas precisam retornar 410 antes da regra de arquivos existentes",
-);
+const retiredCampaignRules = [
+  "RewriteRule ^images/campaigns/acelerou-levou/ - [G,L,NC]",
+  "RewriteRule ^images/campaigns/black-friday-2026/ - [G,L,NC]",
+  "RewriteRule ^campaigns/black-friday-2026\\.json$ - [G,L,NC]",
+];
+for (const retiredCampaignRule of retiredCampaignRules) {
+  expect(
+    htaccess.includes(retiredCampaignRule) &&
+      htaccess.indexOf(retiredCampaignRule) <
+        htaccess.indexOf("RewriteCond %{REQUEST_FILENAME} -f"),
+    `mídias/config retiradas precisam retornar 410 antes da regra de arquivos existentes (${retiredCampaignRule})`,
+  );
+}
 expect(
   !controller.includes("netcar_september_campaign_active") &&
     !controller.includes("netcar-initial-campaign-shell") &&
-    !initialHtml.includes("netcar-initial-campaign-shell"),
-  "HTML inicial ainda contém a ativação ou apresentação da campanha encerrada",
+    !initialHtml.includes("netcar-initial-campaign-shell") &&
+    !controller.includes("netcar_black_friday_config") &&
+    !controller.includes("netcar_black_friday_active") &&
+    !controller.includes("__NETCAR_BLACK_FRIDAY__") &&
+    !existsSync(join(root, "public/campaigns/black-friday-2026.json")),
+  "HTML inicial ou configuração ainda contém a ativação ou apresentação de campanha encerrada",
 );
 expect(
   /\^noticias\?\\\.\(php\|html\?\)\$ \/blog/.test(htaccess),
