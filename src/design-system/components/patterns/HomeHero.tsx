@@ -3,6 +3,7 @@ import {
   ChevronRight,
   Maximize2,
   MessageCircle,
+  Sparkles,
 } from "lucide-react";
 import { Button } from "@/design-system/components/ui/button";
 import { useRef } from "react";
@@ -23,6 +24,11 @@ import { VehicleWarrantySummary } from "./VehicleWarrantySummary";
 import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import { HERO_PHOTO_FADE_MS, useHomeHeroCarousel } from "./useHomeHeroCarousel";
 import { HomeHeroCarImage } from "./HomeHeroCarImage";
+import {
+  NatalGoldTreeIcon,
+  natalWhatsAppMessages,
+  useNatalCampaign,
+} from "@/features/natal-2026";
 import "./HomeHero.css";
 
 const CAR_COVERED_PLACEHOLDER_URL = "/images/semcapa.webp";
@@ -73,6 +79,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: whatsapp } = useWhatsAppQuery();
+  const { active: isNatalActive, countdownBadge } = useNatalCampaign();
 
   if (!vehicle) {
     return null;
@@ -145,9 +152,14 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
   const heroWhatsAppHref = heroVehicleLabel
     ? buildWhatsAppUrl(
         whatsapp?.numero || DEFAULT_SALES_WHATSAPP,
-        homeWhatsAppMessages({
-          vehicleLabel: heroVehicleLabel,
-        }).vehicleInterest,
+        isNatalActive
+          ? natalWhatsAppMessages({
+              vehicleLabel: heroVehicleLabel,
+              ref: { placa: vehicle.placa },
+            }).vehicleInquiry
+          : homeWhatsAppMessages({
+              vehicleLabel: heroVehicleLabel,
+            }).vehicleInterest,
       )
     : undefined;
 
@@ -183,6 +195,18 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
         aria-hidden="true"
         className="home-hero-spotlight pointer-events-none absolute inset-0"
       />
+      {isNatalActive ? (
+        <>
+          <div
+            aria-hidden="true"
+            className="natal-decorative pointer-events-none absolute -left-24 top-0 h-56 w-56 rounded-full bg-[#B91C1C]/[0.07] blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="natal-decorative pointer-events-none absolute -right-24 top-0 h-56 w-56 rounded-full bg-[#D4AF37]/[0.11] blur-3xl"
+          />
+        </>
+      ) : null}
       {/* Background Typography */}
       <div
         key={vehicle.id}
@@ -199,6 +223,19 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
       </div>
 
       <div className="container-main px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10 flex h-full min-h-0 flex-col items-center w-full">
+        {/* Selo natalino discreto na primeira dobra (0 scroll) */}
+        {isNatalActive ? (
+          <div className="mb-1.5 mt-1 flex shrink-0 items-center justify-center z-20 max-w-full">
+            <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4AF37]/60 bg-[#00283C] px-3 py-1 text-[9.5px] font-extrabold uppercase tracking-[0.09em] text-[#FEF3C7] shadow-sm sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.15em]">
+              <NatalGoldTreeIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>Natal Netcar</span>
+              <span className="text-[#F5D061]" aria-hidden="true">·</span>
+              <span className="text-white">{countdownBadge}</span>
+              <Sparkles className="h-3 w-3 shrink-0 text-[#FDE047]" aria-hidden="true" />
+            </span>
+          </div>
+        ) : null}
+
         {/* Brand Label */}
         <div className="h-8 md:h-6 mb-1 shrink-0 overflow-visible relative w-full flex justify-center z-20">
           <div key={`${vehicle.id}-brand`} className="flex items-center gap-3">
@@ -318,7 +355,11 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
         <div className="home-hero-info relative w-full max-w-5xl h-32 md:h-24 shrink-0 mt-1 md:mt-2 z-20">
           <div
             key={`${vehicle.id}-info`}
-            className="absolute inset-0 grid grid-cols-2 grid-rows-2 md:grid-cols-3 md:grid-rows-1 w-full bg-white/70 backdrop-blur-2xl rounded-2xl overflow-hidden border border-white/50 shadow-lg"
+            className={`absolute inset-0 grid grid-cols-2 grid-rows-2 md:grid-cols-3 md:grid-rows-1 w-full bg-white/80 backdrop-blur-2xl rounded-2xl overflow-hidden shadow-lg ${
+              isNatalActive
+                ? "border-2 border-[#D4AF37]/50 shadow-[0_14px_34px_rgba(0,40,60,0.14)]"
+                : "border border-white/50"
+            }`}
           >
             <div
               className="col-span-2 md:col-span-1 px-3 py-2 md:px-4 flex justify-between items-center gap-2 md:flex-col md:justify-center md:gap-0 lg:flex-row lg:justify-between lg:gap-2 text-white h-full"
@@ -392,7 +433,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
               </span>
             </button>
 
-            <div className="p-1 md:p-2 flex flex-col justify-center items-center hover:bg-white/40 transition-colors group h-full">
+            <div className="p-1.5 md:p-2.5 flex flex-col justify-center items-center hover:bg-white/40 transition-colors group h-full">
               <div className="flex items-center gap-1.5 mb-0.5 justify-center">
                 <div
                   className="w-2.5 h-2.5 md:w-3 md:h-3 rounded-full flex items-center justify-center shrink-0"
@@ -419,10 +460,14 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
                   data-wa-intent="vehicle_interest"
                   data-wa-vehicle-id={vehicle.id}
                   data-wa-vehicle-name={heroVehicleLabel}
-                  className="inline-flex min-h-11 w-full justify-center items-center gap-1 font-black text-xs md:text-sm whitespace-nowrap text-[#087A37] hover:text-[#075E54]"
+                  className={
+                    isNatalActive
+                      ? "mt-0.5 inline-flex min-h-10 w-full max-w-[230px] justify-center items-center gap-1.5 rounded-xl bg-[#16A34A] px-3 py-1.5 font-black text-[11px] md:text-xs whitespace-nowrap text-white shadow-[0_6px_16px_rgba(22,163,74,0.34)] transition-all hover:bg-[#15803D]"
+                      : "inline-flex min-h-11 w-full justify-center items-center gap-1 font-black text-xs md:text-sm whitespace-nowrap text-[#087A37] hover:text-[#075E54]"
+                  }
                 >
-                  <MessageCircle className="h-4 w-4" />
-                  TENHO INTERESSE
+                  <MessageCircle className="h-4 w-4 shrink-0" />
+                  {isNatalActive ? "FALAR COM O IAN" : "TENHO INTERESSE"}
                 </a>
               ) : (
                 <Button
