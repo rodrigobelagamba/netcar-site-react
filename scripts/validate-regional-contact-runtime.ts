@@ -115,6 +115,12 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
       optimizeStockImage: (url: string) => url,
       stockImageSrcSet: () => "",
     },
+    "@/features/natal-2026": {
+      NatalLogo: () => "logo-test",
+      NatalLightsGarland: () => null,
+      natalWhatsAppMessages: () => ({ homeIan: "Natal Netcar" }),
+      useNatalCampaign: () => ({ active: false }),
+    },
     "@/assets/images/logo-netcar.png": "logo-test.png",
   };
   const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");

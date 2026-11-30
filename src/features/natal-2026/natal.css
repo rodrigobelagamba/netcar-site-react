@@ -1,0 +1,174 @@
+/* ==========================================================================
+   Campanha Natal Netcar 2026 — Animações leves em GPU e estilos isolados
+   Todas as animações param automaticamente em prefers-reduced-motion e print.
+   ========================================================================== */
+
+/* Micro-luzes champanhe de árvore de Natal — cintilação suave e elegante */
+@keyframes natal-tree-light-1 {
+  0%, 100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4.5px currentColor);
+  }
+  50% {
+    opacity: 0.45;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+}
+
+@keyframes natal-tree-light-2 {
+  0%, 15% {
+    opacity: 0.48;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+  55% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
+  }
+  100% {
+    opacity: 0.5;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+}
+
+@keyframes natal-tree-light-3 {
+  0%, 100% {
+    opacity: 0.52;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+  38% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 4.5px currentColor);
+  }
+  72% {
+    opacity: 0.45;
+    filter: none;
+  }
+}
+
+@keyframes natal-tree-light-4 {
+  0%, 30% {
+    opacity: 0.48;
+    filter: none;
+  }
+  68% {
+    opacity: 1;
+    filter: drop-shadow(0 0 2px currentColor) drop-shadow(0 0 5px currentColor);
+  }
+  100% {
+    opacity: 0.5;
+    filter: drop-shadow(0 0 1px currentColor);
+  }
+}
+
+@keyframes natal-flare-twinkle {
+  0%, 100% {
+    opacity: 0.2;
+    transform: scale(0.65) rotate(0deg);
+  }
+  50% {
+    opacity: 0.92;
+    transform: scale(1.05) rotate(18deg);
+  }
+}
+
+@keyframes natal-snow-fall {
+  0% {
+    transform: translate3d(0, -8vh, 0) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--snow-opacity, 0.45);
+  }
+  85% {
+    opacity: var(--snow-opacity, 0.45);
+  }
+  100% {
+    transform: translate3d(var(--snow-drift, 28px), 104vh, 0) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+@keyframes natal-sparkle-pulse {
+  0%, 100% {
+    opacity: 0.6;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+
+@keyframes natal-hat-gentle-bob {
+  0%, 100% {
+    transform: rotate(0deg) translateY(0);
+  }
+  50% {
+    transform: rotate(-3deg) translateY(-1.5px);
+  }
+}
+
+.natal-bulb-1 {
+  animation: natal-tree-light-1 2.9s ease-in-out infinite;
+}
+
+.natal-bulb-2 {
+  animation: natal-tree-light-2 3.3s ease-in-out infinite;
+}
+
+.natal-bulb-3 {
+  animation: natal-tree-light-3 3.7s ease-in-out infinite;
+}
+
+.natal-bulb-4 {
+  animation: natal-tree-light-4 3.1s ease-in-out infinite;
+}
+
+.natal-flare {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: natal-flare-twinkle 3.2s ease-in-out infinite;
+}
+
+.natal-snow-flake {
+  position: absolute;
+  top: -12px;
+  border-radius: 9999px;
+  will-change: transform, opacity;
+  animation-name: natal-snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.natal-sparkle {
+  animation: natal-sparkle-pulse 2.4s ease-in-out infinite;
+}
+
+.natal-logo-link:hover .natal-logo-hat {
+  animation: natal-hat-gentle-bob 0.7s ease-in-out 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .natal-bulb-1,
+  .natal-bulb-2,
+  .natal-bulb-3,
+  .natal-bulb-4,
+  .natal-flare,
+  .natal-sparkle,
+  .natal-logo-hat {
+    animation: none !important;
+    opacity: 0.92 !important;
+    transform: none !important;
+  }
+
+  .natal-snow-layer {
+    display: none !important;
+  }
+}
+
+@media print {
+  .natal-decorative,
+  .natal-snow-layer {
+    display: none !important;
+  }
+}
