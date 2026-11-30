@@ -118,7 +118,12 @@ function createHarness() {
     "@/lib/seminovos-search": seminovosSearch,
     "@/lib/slug": slug,
     "@/lib/formatters": formatters,
-    "@/assets/images/logo-netcar.png": "logo-test.png",
+    "@/features/natal-2026": {
+      NatalLogo: () => "logo-test",
+      NatalLightsGarland: () => null,
+      natalWhatsAppMessages: () => ({ homeIan: "Natal Netcar" }),
+      useNatalCampaign: () => ({ active: false }),
+    },
   };
   const path = "src/design-system/components/layout/Header.tsx";
   const { outputText } = ts.transpileModule(readFileSync(resolve(root, path), "utf8"), {

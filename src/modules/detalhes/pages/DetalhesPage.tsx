@@ -3,6 +3,7 @@ import { FactoryWarrantyBadge, FactoryWarrantyNote } from "@/design-system/compo
 import { useFactoryWarrantyStamps } from "@/lib/useFactoryWarrantyStamps";
 import { useVehicleFipeOffer } from "@/lib/useVehicleFipeOffer";
 import { VehicleFipeOfferNote } from "@/design-system/components/patterns/VehicleFipeOfferNote";
+import { NatalVehicleCallout } from "@/features/natal-2026";
 import {
   useParams,
   useLocation,
@@ -3177,7 +3178,13 @@ export function DetalhesPage() {
                   </div>
                 </div>
               )}
-              <div ref={primaryCtaRef} className="w-full">
+              <div ref={primaryCtaRef} className="w-full space-y-3">
+                <NatalVehicleCallout
+                  vehicleId={vehicle?.id}
+                  vehicleLabel={vehicleLabel}
+                  waRef={waRef}
+                  isSold={isSold}
+                />
                 <ContactButton
                   modeloCompleto={modeloCompleto}
                   vehicleId={vehicle?.id}

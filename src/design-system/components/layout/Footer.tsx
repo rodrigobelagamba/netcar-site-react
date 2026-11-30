@@ -11,7 +11,7 @@ import {
 import { formatWhatsAppNumber, buildLojaMapsUrl } from "@/lib/formatters";
 import { priorityCityPages, priorityLandingPages } from "@/data/seo";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
-import logoNetcar from "@/assets/images/logo-netcar.png";
+import { NatalLogo } from "@/features/natal-2026";
 import { optimizeStockImage, stockImageSrcSet } from "@/lib/images";
 import { openPrivacyPreferences } from "@/components/PrivacyConsent";
 import { FACTORY_WARRANTY_NOTE, FACTORY_TRACTION_BATTERY_NOTE } from "@/design-system/components/patterns/FactoryWarrantyBadge";
@@ -135,14 +135,10 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[220px_1fr_140px_120px] gap-x-10 gap-y-8 mb-6">
           {/* Coluna 1: Contato & Nethelp */}
           <div className="flex flex-col space-y-6 items-start">
-            <img
-              src={logoNetcar}
+            <NatalLogo
               alt="Netcar"
-              width={149}
-              height={38}
               className="h-8 w-auto object-contain"
               loading="lazy"
-              decoding="async"
             />
 
             {whatsapp?.numero && (

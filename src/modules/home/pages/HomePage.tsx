@@ -1,5 +1,7 @@
 import { useVehiclesQuery } from "@/catalog/queries/useVehiclesQuery";
-import { useBannersQuery } from "@/catalog/queries/useSiteQuery";
+import { useBannersQuery, useWhatsAppQuery } from "@/catalog/queries/useSiteQuery";
+import { buildWhatsAppUrl, DEFAULT_SALES_WHATSAPP } from "@/lib/whatsappMessages";
+import { natalWhatsAppMessages, useNatalCampaign } from "@/features/natal-2026";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { DeferredRender } from "@/design-system/components/layout/DeferredRender";
 import { IanBot } from "@/design-system/components/layout/IanBot";
@@ -194,6 +196,8 @@ export function HomePage() {
     refetch: refetchVehicles,
   } = useVehiclesQuery();
   const { data: banners, isLoading: isLoadingBanners } = useBannersQuery();
+  const { data: whatsapp } = useWhatsAppQuery();
+  const { active: isNatalActive } = useNatalCampaign();
   const navigate = useNavigate();
   const initialHeroVehicle = useMemo(readInitialHomeHeroVehicle, []);
   const initialBannerState = useMemo(readInitialBannerState, []);
@@ -455,13 +459,30 @@ export function HomePage() {
       <div className="w-full space-y-8 bg-muted px-4 py-8 font-sans text-muted-foreground antialiased sm:px-6 md:py-8 lg:px-8 xl:px-12 2xl:px-16">
         <div className="container-main space-y-8">
           <LazyLocalizacao />
-          <div className="hidden md:block">
+          <div className={isNatalActive ? "block" : "hidden md:block"}>
             <IanBot />
           </div>
         </div>
       </div>
 
-      <HomeMobileWhatsAppBar visible sourceCold="home_sticky_cold" />
+      <HomeMobileWhatsAppBar
+        visible
+        sourceCold={isNatalActive ? "home_natal_sticky" : "home_sticky_cold"}
+        coldHref={
+          isNatalActive
+            ? buildWhatsAppUrl(
+                whatsapp?.numero?.trim() || DEFAULT_SALES_WHATSAPP,
+                natalWhatsAppMessages().homeIan,
+              )
+            : undefined
+        }
+        coldCtaLabel={isNatalActive ? "Falar com o Ian" : undefined}
+        coldHint={
+          isNatalActive
+            ? "Especial de Natal Netcar — atendimento rápido com o Ian no WhatsApp"
+            : undefined
+        }
+      />
     </main>
   );
 }
