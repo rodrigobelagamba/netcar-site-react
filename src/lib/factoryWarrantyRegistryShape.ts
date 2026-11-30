@@ -44,7 +44,7 @@ const record = coverage.extend({
   }).strict().optional(),
   unitBinding: z.object({ unitKey: z.string(), engine: z.string(), transmission: z.string() }).optional(),
   supplementalCoverages: z.array(coverage).max(10).optional(),
-  powertrainReview: z.object({ coverageSubtype: z.string(), usageAttestationId: z.string(), displayLabel: z.string(), displayOriginalTerm: z.literal("first-retail-delivery-unlimited").optional() }).optional(),
+  powertrainReview: z.object({ coverageSubtype: z.string(), usageAttestationId: z.string(), displayLabel: z.string(), showOriginalTermInNote: z.literal("first-retail-delivery-unlimited").optional() }).optional(),
   commonPolicy: z.object({
     kind: z.enum(["documented-regime-intersection", "documented-general-rule"]), reviewId: z.string(), basis: z.string(),
     branches: z.array(z.object({ category: z.string(), condition: z.string(), scope: z.string(), termYears: z.number().finite(), mileage, sourceIds: z.array(z.string()) })).max(10),

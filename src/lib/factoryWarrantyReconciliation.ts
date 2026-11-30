@@ -142,7 +142,7 @@ function reusableTemplate(
     // Owner confirmation belongs to one physical unit, never to a model policy.
     template.catalogConfirmation !== undefined ||
     template.currentCoverageConfirmation !== undefined ||
-    template.powertrainReview?.displayOriginalTerm !== undefined ||
+    template.powertrainReview?.showOriginalTermInNote !== undefined ||
     template.confirmedExpiryDate !== undefined ||
     template.confirmedExpiryMonth !== undefined ||
     template.approvedFingerprint !== factoryWarrantyReviewFingerprint(template)

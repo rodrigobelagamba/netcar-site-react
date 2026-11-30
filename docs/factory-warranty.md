@@ -3,8 +3,8 @@
 > Em 30/11/2026, o responsável confirmou a vigência e a ausência de limite de
 > km do Tiggo 5X Pro Turbo 20176 (FAB 2024/MY 2025) e autorizou a publicação.
 > A resposta da CAOA para o mesmo modelo/ano documenta cinco anos para motor
-> e câmbio a partir da primeira entrega ao consumidor. O carimbo exibe o
-> prazo original e a condição de km, não um ano de vencimento inventado.
+> e câmbio a partir da primeira entrega ao consumidor. O carimbo mantém
+> 2029* (FAB 2024 + 5), com o prazo original e a condição de km na nota.
 > A elegibilidade mantém o corte conservador no ano final sem vencimento
 > confirmado. Essa revisão individual não é modelo para outras unidades.
 

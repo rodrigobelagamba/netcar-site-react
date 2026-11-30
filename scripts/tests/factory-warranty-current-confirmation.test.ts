@@ -214,7 +214,7 @@ test("adding optional current confirmation does not change earlier published fin
     assert.equal(factoryWarrantyReviewFingerprint(record), record.approvedFingerprint, record.recordId);
 });
 
-test("Tiggo 20176 displays the original five-year term without declaring an expiry", async () => {
+test("Tiggo 20176 preserves the conservative estimated year and details the original term", async () => {
   const authority = JSON.parse(readFileSync(new URL("../../src/data/factoryWarrantyMatrix.json", import.meta.url), "utf8")) as FactoryWarrantyMatrix;
   const record = authority.records.find((entry) => entry.vehicle.vehicleId === "20176")!;
   assert.ok(record);
@@ -236,9 +236,8 @@ test("Tiggo 20176 displays the original five-year term without declaring an expi
   const { renderToStaticMarkup } = await import("react-dom/server");
   const { FactoryWarrantyBadge, FactoryWarrantyNote } = await import("../../src/design-system/components/patterns/FactoryWarrantyBadge");
   const badge = renderToStaticMarkup(createElement(FactoryWarrantyBadge, { ...stamp, variant: "hero" }));
-  assert.match(badge, /5 ANOS/);
-  assert.match(badge, /SEM LIMITE DE KM/);
-  assert.doesNotMatch(badge, /2029|ATÉ/);
+  assert.match(badge, /até 2029\*/i);
+  assert.match(badge, /Ano estimado pela fabricação/);
   const note = renderToStaticMarkup(createElement(FactoryWarrantyNote, { powertrain: stamp }));
   assert.match(note, /a partir da primeira compra como zero km, sem limite de km/);
   const original = review();
