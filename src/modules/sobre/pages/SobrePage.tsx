@@ -590,7 +590,7 @@ export function SobrePage() {
                   className={cn(
                     "grid gap-6 md:gap-8 justify-items-center w-full",
                     sector.members.some((person) => person.featured)
-                      ? "grid-cols-2 sm:grid-cols-3 max-w-4xl"
+                      ? "grid-cols-2 max-w-xl"
                       : sector.members.length <= 3
                         ? "grid-cols-2 sm:grid-cols-3 justify-center"
                         : sector.members.length === 4
@@ -608,9 +608,6 @@ export function SobrePage() {
                       className={cn(
                         "group text-center",
                         person.featured && "col-span-full",
-                        sector.members.some((member) => member.featured) &&
-                          index === sector.members.length - 1 &&
-                          "col-span-2 sm:col-span-1",
                       )}
                     >
                       <div
