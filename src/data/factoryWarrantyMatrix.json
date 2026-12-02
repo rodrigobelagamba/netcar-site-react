@@ -1943,6 +1943,83 @@
         }
       ],
       "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261202-20155\",\"reviewedAt\":\"2026-12-02\",\"vehicle\":{\"vehicleId\":\"20155\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"HYUNDAI\",\"modelVersion\":\"CRETA ULTIMATE TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":198097,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"hyundai-creta-ultimate-my25-26\",\"label\":\"Catálogo Hyundai Creta Ultimate 2025/2026\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/creta_25-26/Catalogo_Digital_-_Novo_CRETA_Ultimate_MY_25-26.pdf\",\"locator\":\"PDF, página 19. Garantia básica de cinco anos a partir da entrega ao primeiro proprietário, sem limite de quilometragem para uso particular. Depende do plano de manutenções e das condições do manual. Não há comprovação da data individual de entrega.\",\"revision\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"modelYear\":2026,\"reviewId\":\"warranty-20261202-20155\",\"reviewedAt\":\"2026-12-02\"}}]}"
+    },
+    {
+      "recordId": "reviewed-v2-20261202-20162",
+      "status": "approved",
+      "reviewedAt": "2026-12-02",
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261202-20162\",\"reviewedAt\":\"2026-12-02\",\"vehicle\":{\"vehicleId\":\"20162\",\"manufactureYear\":2024,\"modelYear\":2024,\"brand\":\"NISSAN\",\"modelVersion\":\"KICKS ADVANCE\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:16acc78e44cec6152be8f11f411216c0ada1ff52fdfe633a4eb46e279046902c\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":3,\"usage\":\"unknown\",\"commonPolicy\":{\"kind\":\"documented-regime-intersection\",\"reviewId\":\"warranty-20261202-20162\",\"basis\":\"A garantia geral de 36 meses começa na entrega ao primeiro comprador. O limite de 100.000 km atende aos regimes de pessoa física e jurídica sem presumir a titularidade. Uso particular atestado pela Netcar. A data de entrega e o histórico de manutenção da unidade não foram documentados. Aplicam-se as condições do manual e as coberturas específicas de componentes.\",\"branches\":[{\"category\":\"cpf\",\"condition\":\"Pessoa física sem limite de quilometragem.\",\"scope\":\"basic-vehicle\",\"termYears\":3,\"mileage\":{\"kind\":\"unlimited\"},\"sourceIds\":[\"20162-manual-my2024\"]},{\"category\":\"cnpj\",\"condition\":\"Pessoa jurídica até 36 meses ou 100.000 km, o que ocorrer primeiro.\",\"scope\":\"basic-vehicle\",\"termYears\":3,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"sourceIds\":[\"20162-manual-my2024\"]}]},\"reviewedMileageKm\":47771,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"20162-manual-my2024\",\"label\":\"Manual do proprietário, garantia e manutenção do Nissan Kicks 2024 no Brasil\",\"url\":\"https://www.nissan.com.br/content/dam/Nissan/br/site/servicos/manuais/kicks/2024/Manual_de_Propriet%C3%A1rio_-_Kicks_2024.pdf\",\"locator\":\"PDF, páginas 286 (motor HR16DE), 296 e 297 (garantia geral e início), 298 a 300 (componentes e transferência do saldo) e 302 a 305 (manutenção). SHA256 dc7b174e715bc7a354279c74dc59a89702c325827c2d5366116824052abaa7da.\",\"revision\":\"MPPT-P02F27\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"MPPT-P02F27\",\"modelYear\":2024,\"reviewId\":\"warranty-20261202-20162\",\"reviewedAt\":\"2026-12-02\"}}]}",
+      "vehicle": {
+        "vehicleId": "20162",
+        "brand": "NISSAN",
+        "modelVersion": "KICKS ADVANCE",
+        "manufactureYear": 2024,
+        "modelYear": 2024
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:16acc78e44cec6152be8f11f411216c0ada1ff52fdfe633a4eb46e279046902c",
+        "engine": "1.6",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "basic-vehicle",
+      "termYears": 3,
+      "usage": "unknown",
+      "reviewedMileageKm": 47771,
+      "mileage": {
+        "kind": "limited",
+        "limitKm": 100000
+      },
+      "sources": [
+        {
+          "sourceId": "20162-manual-my2024",
+          "label": "Manual do proprietário, garantia e manutenção do Nissan Kicks 2024 no Brasil",
+          "url": "https://www.nissan.com.br/content/dam/Nissan/br/site/servicos/manuais/kicks/2024/Manual_de_Propriet%C3%A1rio_-_Kicks_2024.pdf",
+          "locator": "PDF, páginas 286 (motor HR16DE), 296 e 297 (garantia geral e início), 298 a 300 (componentes e transferência do saldo) e 302 a 305 (manutenção). SHA256 dc7b174e715bc7a354279c74dc59a89702c325827c2d5366116824052abaa7da.",
+          "revision": "MPPT-P02F27",
+          "verification": {
+            "status": "verified",
+            "documentCode": "MPPT-P02F27",
+            "modelYear": 2024,
+            "reviewId": "warranty-20261202-20162",
+            "reviewedAt": "2026-12-02"
+          }
+        }
+      ],
+      "commonPolicy": {
+        "kind": "documented-regime-intersection",
+        "reviewId": "warranty-20261202-20162",
+        "basis": "A garantia geral de 36 meses começa na entrega ao primeiro comprador. O limite de 100.000 km atende aos regimes de pessoa física e jurídica sem presumir a titularidade. Uso particular atestado pela Netcar. A data de entrega e o histórico de manutenção da unidade não foram documentados. Aplicam-se as condições do manual e as coberturas específicas de componentes.",
+        "branches": [
+          {
+            "category": "cpf",
+            "condition": "Pessoa física sem limite de quilometragem.",
+            "scope": "basic-vehicle",
+            "termYears": 3,
+            "mileage": {
+              "kind": "unlimited"
+            },
+            "sourceIds": [
+              "20162-manual-my2024"
+            ]
+          },
+          {
+            "category": "cnpj",
+            "condition": "Pessoa jurídica até 36 meses ou 100.000 km, o que ocorrer primeiro.",
+            "scope": "basic-vehicle",
+            "termYears": 3,
+            "mileage": {
+              "kind": "limited",
+              "limitKm": 100000
+            },
+            "sourceIds": [
+              "20162-manual-my2024"
+            ]
+          }
+        ]
+      }
     }
   ],
   "requireUnitBinding": true,

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-02",
+  "publicVehicle": {
+    "id": "20162",
+    "marca": "NISSAN",
+    "modelo": "KICKS ADVANCE",
+    "price": 106900,
+    "year": 2024,
+    "anoFabricacao": 2024,
+    "motor": "1.6",
+    "cambio": "AUTOMATICO",
+    "km": 47771,
+    "unitKey": "plate-sha256:16acc78e44cec6152be8f11f411216c0ada1ff52fdfe633a4eb46e279046902c",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica"
+      }
+    ]
+  },
+  "usageEvidence": "A Netcar confirmou o uso particular dos veículos do estoque.",
+  "estimatedEndYear": 2027,
+  "confirmedExpiryDate": null,
+  "limitations": "Os 36 meses começam na primeira entrega. A revisão usa o teto de 100.000 km comum aos regimes de titularidade. Data de entrega e manutenção individual sem comprovação. Aplicam-se as condições da Nissan."
+}
