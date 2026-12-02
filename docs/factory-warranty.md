@@ -1,5 +1,13 @@
 # Carimbo de garantia de fábrica
 
+Em 02/12/2026, a Netcar decidiu ocultar no site todo carimbo cujo ano
+impresso ou vencimento confirmado seja 2026. A regra é fixa nesse ano.
+O filtro em `factoryWarrantyStamp.ts` atua depois da validação, separadamente
+para garantia geral, motor e câmbio e bateria de tração. As demais coberturas
+mantêm os prazos e bloqueios anteriores. O histórico, a aprovação da unidade,
+o cadastro e a projeção CarClick permanecem independentes da exibição.
+Não solicitar data de entrega apenas para exibir um carimbo de 2026.
+
 > Em 30/11/2026, o responsável confirmou a vigência e a ausência de limite de
 > km do Tiggo 5X Pro Turbo 20176 (FAB 2024/MY 2025) e autorizou a publicação.
 > A resposta da CAOA para o mesmo modelo/ano documenta cinco anos para motor
