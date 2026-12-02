@@ -118,5 +118,11 @@
     "canonicalModel": "TIGGO 5X PRO TURBO",
     "rawModel": "TIGGO 5X PRO",
     "unitKey": "plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee"
+  },
+  {
+    "vehicleId": "20155",
+    "canonicalModel": "CRETA ULTIMATE TURBO",
+    "rawModel": "CRETA ULTIMATE",
+    "unitKey": "plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4"
   }
 ]

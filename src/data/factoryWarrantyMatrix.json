@@ -1899,6 +1899,50 @@
         }
       ],
       "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261130-20176-powertrain\",\"reviewedAt\":\"2026-11-30\",\"vehicle\":{\"vehicleId\":\"20176\",\"manufactureYear\":2024,\"modelYear\":2025,\"brand\":\"CHERY\",\"modelVersion\":\"TIGGO 5X PRO TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:fb9688a3a8bdf30926c61b3b9a36215d7af40838661fbdff576f56a67d1124ee\",\"engine\":\"1.5\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"powertrain\",\"powertrainReview\":{\"coverageSubtype\":\"engine-and-transmission\",\"usageAttestationId\":\"netcar-private-stock-20261010\",\"displayLabel\":\"Motor e câmbio\",\"showOriginalTermInNote\":\"first-retail-delivery-unlimited\"},\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":66340,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"caoa-20260813-tiggo5x-pro-my2025\",\"label\":\"CAOA Chery: garantia de motor e câmbio\",\"url\":\"https://www.reclameaqui.com.br/chery-brasil/falha-na-conexao-do-android-auto-e-erro-ao-atualizar-central-multimidia-do-veiculo_ANISpFFkSakc_loF/\",\"locator\":\"Resposta pública da CAOA Chery ao caso Tiggo 5X PRO 2024/2025: cinco anos para motor e câmbio desde a primeira entrega, conforme condições e manutenções. Vigência e ausência de limite de km da unidade confirmadas pelo responsável da Netcar em 30/11/2026, não pela montadora.\",\"revision\":\"CAOA-20260813; manifestação da fabricante em 13/08/2026, 15h19, Tiggo 5X PRO Brasil 2024/2025.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"CAOA-20260813\",\"modelYear\":2025,\"reviewId\":\"warranty-20176-20261130\",\"reviewedAt\":\"2026-11-30\"}}]}"
+    },
+    {
+      "recordId": "reviewed-v2-20261202-20155",
+      "status": "approved",
+      "reviewedAt": "2026-12-02",
+      "vehicle": {
+        "vehicleId": "20155",
+        "brand": "HYUNDAI",
+        "modelVersion": "CRETA ULTIMATE TURBO",
+        "manufactureYear": 2025,
+        "modelYear": 2026
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4",
+        "engine": "1.6",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "basic-vehicle",
+      "termYears": 5,
+      "usage": "private",
+      "reviewedMileageKm": 198097,
+      "mileage": {
+        "kind": "unlimited"
+      },
+      "sources": [
+        {
+          "sourceId": "hyundai-creta-ultimate-my25-26",
+          "label": "Catálogo Hyundai Creta Ultimate 2025/2026",
+          "url": "https://www.hyundai.com.br/content/dam/hmb/download-manuais/creta_25-26/Catalogo_Digital_-_Novo_CRETA_Ultimate_MY_25-26.pdf",
+          "locator": "PDF, página 19. Garantia básica de cinco anos a partir da entrega ao primeiro proprietário, sem limite de quilometragem para uso particular. Depende do plano de manutenções e das condições do manual. Não há comprovação da data individual de entrega.",
+          "revision": "HMB-CRETA-ULTIMATE-MY25-26",
+          "verification": {
+            "status": "verified",
+            "documentCode": "HMB-CRETA-ULTIMATE-MY25-26",
+            "modelYear": 2026,
+            "reviewId": "warranty-20261202-20155",
+            "reviewedAt": "2026-12-02"
+          }
+        }
+      ],
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261202-20155\",\"reviewedAt\":\"2026-12-02\",\"vehicle\":{\"vehicleId\":\"20155\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"HYUNDAI\",\"modelVersion\":\"CRETA ULTIMATE TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":198097,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"hyundai-creta-ultimate-my25-26\",\"label\":\"Catálogo Hyundai Creta Ultimate 2025/2026\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/creta_25-26/Catalogo_Digital_-_Novo_CRETA_Ultimate_MY_25-26.pdf\",\"locator\":\"PDF, página 19. Garantia básica de cinco anos a partir da entrega ao primeiro proprietário, sem limite de quilometragem para uso particular. Depende do plano de manutenções e das condições do manual. Não há comprovação da data individual de entrega.\",\"revision\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"modelYear\":2026,\"reviewId\":\"warranty-20261202-20155\",\"reviewedAt\":\"2026-12-02\"}}]}"
     }
   ],
   "requireUnitBinding": true,

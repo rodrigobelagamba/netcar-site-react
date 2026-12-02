@@ -39,6 +39,7 @@ const tiggo7CurrentAudit = read("../../docs/audits/factory-warranty-tiggo7-20100
 const novemberUnitsAudit = read("../../docs/audits/factory-warranty-nivus-creta-2026-11-03.json");
 const fastbackAudit = read("../../docs/audits/factory-warranty-fastback-20050-2026-11-04.json");
 const c3XtrAudit = read("../../docs/audits/factory-warranty-c3-xtr-20153-2026-11-19.json");
+const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-02.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
 const fastback20137Audit = read("../../docs/audits/factory-warranty-fastback-20137-2026-11-12.json");
@@ -367,6 +368,7 @@ const currentRecord = (id: string) =>
   current.records.find((record) => record.vehicle.vehicleId === id)!;
 const observed = (id: string) => {
   const vehicle = (id === "20176" ? tiggo20176Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20149" ? havalPhevAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20153" ? c3XtrAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20138" ? tracker20138Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1384,5 +1386,16 @@ test("Haval H6 PHEV MY2025 has independent general and high-voltage battery term
   assert.ok(resolveFactoryTractionBatteryWarranty(otherUnit, reviewed.matrix, decisionDate));
   for (const change of [{ modelo: "HAVAL H6 HEV" }, { year: 2026 }, { diferenciais: [] }]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...otherUnit, ...change }, current, decisionDate).status, "eligible");
+  }
+});
+
+test("Creta Ultimate 20155 uses the private basic term without inferring a date", () => {
+  const vehicle = observed("20155");
+  const at = "2026-12-02";
+  assert.equal(resolveFactoryWarranty(vehicle, current, at)?.estimatedEndYear, 2030);
+  assert.equal(resolveFactoryWarranty(vehicle, current, "2030-01-01") == null, true);
+  for (const changes of [{ unitKey: keyFor("different") }, { motor: "1.0" },
+    { year: 2025 }, { km: 19809 }, { diferenciais: [] }, { price: 0 }]) {
+    assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }
 });
