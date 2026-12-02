@@ -2671,6 +2671,72 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261202-20165",
+      "status": "confirmed",
+      "vehicle": {
+        "brand": "HYUNDAI",
+        "model": "HB20 PLATINUM SAFETY",
+        "modelYear": 2025,
+        "engine": "1.0",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "id": "20165",
+        "manufactureYear": 2024,
+        "genericColor": "AZUL",
+        "physicalIdentityKey": "8d5ece491d7b6bb9daa1a1d32adf224e6cb6ebbf4bae4a68d0d2a853f10af28f"
+      },
+      "officialName": "Azul Sapphire",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "hyundai-hb20-platinum-safety-2024-2025",
+        "verifiedAt": "2026-12-02",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "HYUNDAI",
+          "model": "HB20 PLATINUM SAFETY",
+          "modelYear": 2025,
+          "engine": "1.0",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Onix",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Atlas",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Sand",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Prata Brisk",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Silk",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Azul Sapphire",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://hyundai.com.br/content/dam/hmb/cars/hb20/2024-2025/catalog/13012025/Catalogo_Digital_Novo_HB20_Platinum_Safety_2025.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }
