@@ -448,7 +448,6 @@ export function matchesVehicleSearch(
       normalizeVehicleBrand(vehicle.marca),
       vehicle.modelo,
       vehicle.name,
-      vehicle.cor,
       vehicle.combustivel,
       vehicle.cambio,
       vehicle.motor,
@@ -458,11 +457,14 @@ export function matchesVehicleSearch(
       .filter((value) => value != null)
       .join(" "),
   ).split(" ");
-  return terms.every((term) =>
-    words.some((word) =>
-      term.length === 1 || /\d/.test(term)
-        ? word === term
-        : word.startsWith(term) || closeWord(term, word),
-    ),
-  );
+  // Keep color prefixes searchable without treating "preta" as a typo of "Creta".
+  const colors = normalizeVehicleSearch(vehicle.cor).split(" ");
+  return terms.every((term) => {
+    if (term.length === 1 || /\d/.test(term))
+      return words.includes(term) || colors.includes(term);
+    return (
+      words.some((word) => word.startsWith(term) || closeWord(term, word)) ||
+      colors.some((word) => word.startsWith(term))
+    );
+  });
 }
