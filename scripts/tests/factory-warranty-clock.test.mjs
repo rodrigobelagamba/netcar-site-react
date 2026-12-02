@@ -325,10 +325,10 @@ test("Sao Paulo midnight reevaluates still-fresh stamps exactly once", async () 
 });
 
 test("Sao Paulo midnight removes coverage that expired even while both data snapshots stay fresh", async () => {
-  now = OriginalDate.parse("2026-10-24T03:00:00.000Z") - TICK;
+  now = OriginalDate.parse("2027-10-24T03:00:00.000Z") - TICK;
   const expiring = structuredClone(matrix);
   const record = expiring.records.find((entry) => entry.vehicle.vehicleId === "19587");
-  record.confirmedExpiryDate = "2026-10-23";
+  record.confirmedExpiryDate = "2027-10-23";
   record.approvedFingerprint = factoryWarrantyReviewFingerprint(record);
   client.setQueryData(KEY, expiring, { updatedAt: now });
   await render(vehicle());

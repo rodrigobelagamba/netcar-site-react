@@ -274,12 +274,12 @@ function assertStamp(expected, year = 2028) {
 
 for (const [id, year] of [["19779", 2026], ["19854", 2027], ["19898", 2026]]) {
   for (const compact of [false, true]) {
-    test(`authorized ${id}: ${compact ? "compact" : "normal"} card renders only general ${year} with an asterisk and no explanatory note`, async () => {
+    test(`authorized ${id}: ${compact ? "compact" : "normal"} card respects the 2026 display exclusion`, async () => {
       currentNow = OriginalDate.parse("2026-10-09T21:00:00.000Z");
       const current = { ...boundInventory.find((entry) => entry.id === id), observedAt: Date.now() };
       assert.equal(current.id, id);
       await renderCard(current, { base: current, compact });
-      assertStamp(true, year);
+      assertStamp(year !== 2026, year);
       const hero = renderer.root.findByType(CardsHero).props;
       assert.equal(hero.powertrainStamp, undefined);
       assert.equal(hero.tractionBatteryStamp, undefined);
@@ -305,6 +305,54 @@ for (const [id, year] of [["19779", 2026], ["19854", 2027], ["19898", 2026]]) {
     }
   });
 }
+
+test("a confirmed 2026 expiry hides only its own scope even with a later printed year", async () => {
+  const resolvers = await server.ssrLoadModule("/src/lib/factoryWarranty.ts");
+  const today = "2026-12-02";
+  for (const hidden of ["basic-vehicle", "traction-battery"]) {
+    const matrix = structuredClone(factoryWarrantyMatrix);
+    const vehicle = approvedVehicle("20067");
+    const record = matrix.records.find((entry) => entry.vehicle.vehicleId === vehicle.id);
+    const battery = record.supplementalCoverages[0];
+    (hidden === "basic-vehicle" ? record : battery).confirmedExpiryDate = "2026-12-31";
+    record.approvedFingerprint = factoryWarrantyReviewFingerprint(record);
+    battery.approvedFingerprint = resolvers.factoryTractionBatteryReviewFingerprint(record, battery);
+    const baseline = structuredClone(matrix);
+    assert.equal(resolvers.resolveFactoryWarranty(vehicle, matrix, today)?.estimatedEndYear, 2029);
+    assert.equal(resolvers.resolveFactoryTractionBatteryWarranty(vehicle, matrix, today)?.estimatedEndYear, 2031);
+    assert.equal(factoryWarrantyStampFor(vehicle, matrix, today)?.estimatedEndYear,
+      hidden === "basic-vehicle" ? undefined : 2029);
+    assert.equal(factoryTractionBatteryStampFor(vehicle, matrix, today)?.estimatedEndYear,
+      hidden === "traction-battery" ? undefined : 2031);
+    assert.deepEqual(matrix, baseline);
+  }
+});
+
+test("a powertrain expiry month in 2026 hides the badge without revoking coverage", async () => {
+  const { resolveFactoryPowertrainWarranty } = await server.ssrLoadModule("/src/lib/factoryWarranty.ts");
+  const matrix = structuredClone(factoryWarrantyMatrix);
+  const vehicle = approvedVehicle("20084");
+  const record = matrix.records.find((entry) => entry.vehicle.vehicleId === vehicle.id);
+  record.confirmedExpiryMonth = "2026-12";
+  record.approvedFingerprint = factoryWarrantyReviewFingerprint(record);
+  const today = "2026-11-30";
+  assert.ok(resolveFactoryPowertrainWarranty(vehicle, matrix, today)?.estimatedEndYear > 2026);
+  assert.equal(factoryPowertrainStampFor(vehicle, matrix, today), undefined);
+});
+
+test("the printed 2026 estimate alone is hidden, even before the final-year gate", async () => {
+  const { resolveFactoryWarranty } = await server.ssrLoadModule("/src/lib/factoryWarranty.ts");
+  const matrix = structuredClone(factoryWarrantyMatrix);
+  const vehicle = approvedVehicle("19898");
+  const record = matrix.records.find((entry) => entry.vehicle.vehicleId === vehicle.id);
+  delete record.confirmedExpiryMonth;
+  record.reviewedAt = "2025-12-01";
+  for (const source of record.sources) source.verification.reviewedAt = record.reviewedAt;
+  record.approvedFingerprint = factoryWarrantyReviewFingerprint(record);
+  const today = "2025-12-02";
+  assert.equal(resolveFactoryWarranty(vehicle, matrix, today)?.estimatedEndYear, 2026);
+  assert.equal(factoryWarrantyStampFor(vehicle, matrix, today), undefined);
+});
 
 for (const id of ["19779", "19898"]) {
   test(`monthly ${id}: December hides the card claim without assuming December31`, async () => {
