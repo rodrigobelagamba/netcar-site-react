@@ -817,6 +817,19 @@ test("brand aliases and grammatical color forms match canonical catalog values",
   expectMatch(hatch, "vw branco", false);
 });
 
+test("Creta matches the model, even with a typo, without matching the color preta", () => {
+  const blackHatch = { ...hatch, cor: "PRETA" };
+  const creta = { ...hatch, name: "HYUNDAI CRETA SPORT", modelo: "CRETA SPORT" };
+  expectMatch(blackHatch, "creta", false);
+  expectMatch(blackHatch, "creta preta", false);
+  expectMatch(blackHatch, "preta");
+  expectMatch(blackHatch, "pret");
+  expectMatch(creta, "creta");
+  expectMatch(creta, "creat");
+  expectMatch(creta, "creta preta", false);
+  expectMatch({ ...creta, cor: "PRETA" }, "creta preta");
+});
+
 test("small model typos may match, but never relax budget limits", () => {
   const renegade = {
     ...suv,
