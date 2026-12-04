@@ -4,7 +4,7 @@ import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import { VehicleCardStatic } from "@/design-system/components/patterns/VehicleCard";
 import type { TradeVehicleOption } from "../lib/trocaComTroco";
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 20;
 
 export interface TrocaStockResultsProps {
   options: readonly TradeVehicleOption[];

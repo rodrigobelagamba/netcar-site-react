@@ -32,7 +32,7 @@ function netcar_trade_stock_sample($stock)
             ?: strcasecmp(netcar_landing_ascii($a['name']), netcar_landing_ascii($b['name']))
             ?: strnatcmp((string) $a['vehicle']['id'], (string) $b['vehicle']['id']);
     });
-    return array_slice($rows, 0, 6);
+    return array_slice($rows, 0, 20);
 }
 
 function netcar_render_trade_stock($stock)
