@@ -410,6 +410,7 @@ function generatorFixture() {
     "src/lib/factoryWarrantyCatalog.js",
     "src/lib/landingStockCopy.mjs",
     "src/lib/landingModelMatch.mjs",
+    "src/lib/stockPriceSelection.mjs",
     "src/lib/vehicleImagePolicy.mjs",
     "public/vehicle-cover-recovery.json",
     "public/vehicle-image-exclusions.json",
