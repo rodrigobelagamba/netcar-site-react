@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useRouterState } from "@tanstack/react-router";
+import { Link, useRouterState } from "@tanstack/react-router";
 import { useDefaultMetaTags } from "@/hooks/useDefaultMetaTags";
 import {
   MapPin,
@@ -191,7 +191,10 @@ export function CompraPage() {
             </h2>
             <p className="text-muted-foreground">
               Avaliamos seu carro para compra direta ou troca por qualquer
-              veículo do estoque, inclusive com possibilidade de troco.
+              veículo do estoque, inclusive com possibilidade de troco.{" "}
+              <Link to="/troca-com-troco" className="text-primary underline">
+                Simular a diferença na troca
+              </Link>
             </p>
           </div>
 

@@ -46,6 +46,13 @@ test("post de financiamento segue para a troca, não para o começo da lista", (
   );
 });
 
+test("somente o artigo de troca financiada encaminha ao simulador", () => {
+  for (const post of sale) {
+    const reading = relatedReading(post, sale);
+    assert.equal(reading.some((item) => item.href === "/troca-com-troco"), post.slug === "trocar-carro-financiado");
+  }
+});
+
 test("os cinco posts de venda ficam no mesmo grupo", () => {
   for (const post of sale) {
     const hrefs = saleReading(post, [...sale, ...noise]).map((item) => item.href);
@@ -213,10 +220,11 @@ function renderedReading(renderer) {
   assert.ok(navs.length <= 1, "o artigo não pode duplicar a navegação relacionada");
   if (!navs.length) return [];
   return navs[0].findAllByType("router-link").map((node) => {
-    assert.ok(["/compra", "/blog/$slug"].includes(node.props.to));
-    if (node.props.to === "/blog/$slug") assert.ok(node.props.params?.slug);
+    const to = node.props.to;
+    assert.ok(["/compra", "/troca-com-troco", "/blog/$slug"].includes(to));
+    if (to === "/blog/$slug") assert.ok(node.props.params?.slug);
     return {
-      href: node.props.to === "/compra" ? "/compra" : `/blog/${node.props.params.slug}`,
+      href: to === "/blog/$slug" ? `/blog/${node.props.params.slug}` : to,
       title: node.children.join(""),
     };
   });

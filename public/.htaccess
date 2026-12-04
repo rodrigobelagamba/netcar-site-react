@@ -114,7 +114,7 @@ RedirectMatch 404 ^/api/?$
 
   # Home, listagem e páginas institucionais entregam HTML de crawler para bots
   # e shell SPA para navegadores; caches precisam variar por User-Agent.
-  <If "%{THE_REQUEST} =~ m#^[A-Z]+[ ]/+(?:(?:seminovos|sobre|contato|compra|blog)/?)?[? ]#">
+  <If "%{THE_REQUEST} =~ m#^[A-Z]+[ ]/+(?:(?:seminovos|sobre|contato|compra|troca-com-troco|blog)/?)?[? ]#">
     Header always merge Vary "User-Agent"
   </If>
 
@@ -401,7 +401,7 @@ RedirectMatch 404 ^/api/?$
   # Sexto: interceptar rotas principais para bots (HTML com conteúdo real)
   RewriteCond %{HTTP_USER_AGENT} (facebookexternalhit|WhatsApp|WhatsAppBot|Twitterbot|LinkedInBot|Slackbot|SkypeUriPreview|Googlebot|bingbot|Baiduspider|YandexBot|DuckDuckBot|curl|wget|facebook|Facebot|Slurp|ia_archiver|Mediapartners|Applebot|BingPreview|Slackbot-LinkExpanding|Slack-ImgProxy|Google-Structured-Data-Testing-Tool|ChatGPT-User|Claude-User|Perplexity-User|bot|crawler|spider|scraper) [NC,OR]
   RewriteCond %{QUERY_STRING} _escaped_fragment_= [NC]
-  RewriteCond %{REQUEST_URI} ^/(seminovos|sobre|contato|compra|blog)/?$ [NC]
+  RewriteCond %{REQUEST_URI} ^/(seminovos|sobre|contato|compra|troca-com-troco|blog)/?$ [NC]
   RewriteRule ^ seo-pagina.php [L,QSA]
 
   # SEO estático para crawlers (blog + páginas locais).

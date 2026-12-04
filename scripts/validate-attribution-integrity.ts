@@ -562,6 +562,7 @@ function testPageTypes(): void {
     ["/veiculo/fastback", "vehicle_detail"],
     ["/laudo/fastback", "vehicle_report"],
     ["/compra", "sell"],
+    ["/troca-com-troco", "sell"],
     ["/compramos-seu-usado", "sell"],
     ["/vender-meu-carro", "sell"],
     ["/financiamento", "financing"],

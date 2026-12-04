@@ -212,7 +212,8 @@ switch ($page) {
         echo '<li>Se houver acordo, escolha entre vender ou usar o valor na troca</li></ol>';
         echo '<p>Atendemos vendedores de Esteio, Canoas, Sapucaia do Sul, São Leopoldo, Novo Hamburgo, Gravataí, Cachoeirinha e região metropolitana de Porto Alegre.</p>';
         echo '<h2>O que a Netcar resolve na negociação</h2>';
-        echo '<p>Avaliamos seu carro para compra direta ou troca por qualquer veículo do estoque, inclusive com possibilidade de troco.</p>';
+        echo '<p>Avaliamos seu carro para compra direta ou troca por qualquer veículo do estoque, inclusive com possibilidade de troco. ';
+        echo '<a href="' . SEO_SITE_URL . '/troca-com-troco">Simular a diferença na troca</a></p>';
         echo '<ul><li><strong>Sem anúncio particular:</strong> Você negocia diretamente com a loja, sem receber visitas de desconhecidos.</li>';
         echo '<li><strong>Avaliação explicada:</strong> Estado do carro, versão, quilometragem e mercado entram na análise.</li>';
         echo '<li><strong>Financiamento em aberto:</strong> O saldo para quitação pode ser calculado dentro da negociação.</li>';
@@ -227,6 +228,24 @@ switch ($page) {
         echo '<p>Envie modelo, ano e quilometragem. A equipe usa esses dados para iniciar a avaliação e combinar a vistoria.</p>';
         $purchaseMessage = 'Estava olhando o site da Netcar e gostaria de vender meu carro para a Netcar.';
         echo '<p><a href="https://wa.me/5551997293118?text=' . rawurlencode($purchaseMessage) . '">Começar pelo WhatsApp</a></p>';
+        break;
+
+    case 'troca-com-troco':
+        require_once __DIR__ . '/seo/trade-stock.php';
+        header('Cache-Control: no-store');
+        $title = 'Netcar - Troca com troco: simule a diferença';
+        $description = 'Estime quanto pode sobrar na troca do seu carro após a quitação e compare seminovos do estoque da Netcar em Esteio. A proposta depende da avaliação.';
+        $canonical = SEO_SITE_URL . '/troca-com-troco';
+        seo_render_head($title, $description, $canonical);
+        echo '<h1>Troca com troco</h1>';
+        echo '<p>Informe quanto estima valer o seu usado. Se houver financiamento, desconte o saldo para quitação informado pelo banco.</p>';
+        echo '<h2>Quanto pode sobrar na troca?</h2>';
+        echo '<p>Subtraia o preço de troca do próximo carro do valor que sobra após a quitação. Uma diferença positiva indica o possível troco. Se faltar dinheiro, a diferença é o valor a completar.</p>';
+        echo '<p>Na seleção de seminovos, você pode filtrar por faixa de preço e categoria. Após a simulação, aparecem os carros que podem deixar troco conforme os valores informados.</p>';
+        echo '<p>A simulação é uma estimativa. A proposta final depende da vistoria do usado, da documentação, do saldo de quitação e da disponibilidade do seminovo escolhido.</p>';
+        netcar_render_trade_stock(netcar_landing_live_stock());
+        $tradeMessage = "Estava olhando o site da Netcar e quero avaliar meu carro para usar na troca.\nNegociação: Usar na troca\nTenho interesse em uma troca com troco.";
+        echo '<p><a href="' . SEO_SITE_URL . '/seminovos">Ver estoque completo</a> · <a href="https://wa.me/5551997293118?text=' . rawurlencode($tradeMessage) . '">Pedir uma avaliação ao iAN</a></p>';
         break;
 
     case 'blog':

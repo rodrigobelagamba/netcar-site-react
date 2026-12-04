@@ -40,6 +40,7 @@ const STATIC_PAGES = [
   { loc: "/contato", changefreq: "monthly", priority: "0.8" },
   { loc: "/vagas/consultor-vendas-seminovos/", changefreq: "weekly", priority: "0.7" },
   { loc: "/compra", changefreq: "monthly", priority: "0.7" },
+  { loc: "/troca-com-troco", changefreq: "weekly", priority: "0.7" },
   { loc: "/blog", changefreq: "weekly", priority: "0.6" },
   { loc: "/comparar", changefreq: "weekly", priority: "0.8" },
   ...comparisonPages.map((page) => ({

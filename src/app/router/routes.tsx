@@ -78,6 +78,9 @@ const CompraPage = lazyWithRetry(() =>
     default: m.CompraPage,
   })),
 );
+const TrocaComTrocoPage = lazyWithRetry(() =>
+  import("@/modules/compra/pages/TrocaComTrocoPage"),
+);
 const BlogPostPage = lazyWithRetry(() =>
   import("@/modules/blog/pages/BlogPostPage").then((m) => ({
     default: m.BlogPostPage,
@@ -230,6 +233,9 @@ function getContextualMessage(pathname: string): string {
     return siteWhatsAppMessage(
       "quero avaliar meu carro para venda ou troca na Netcar.",
     );
+  }
+  if (pathname === "/troca-com-troco") {
+    return siteWhatsAppMessage("quero avaliar meu usado para uma troca com troco.");
   }
   if (pathname === "/financiamento") {
     return siteWhatsAppMessage("quero simular o financiamento de um seminovo.");
@@ -547,6 +553,12 @@ const compraRoute = createRoute({
   component: CompraPage,
 });
 
+const trocaComTrocoRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/troca-com-troco",
+  component: TrocaComTrocoPage,
+});
+
 const compramosSeuUsadoRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: "/compramos-seu-usado",
@@ -706,6 +718,7 @@ export const routeTree = rootRoute.addChildren([
   blogRoute,
   blogPostRoute,
   compraRoute,
+  trocaComTrocoRoute,
   compramosSeuUsadoRoute,
   venderMeuCarroRoute,
   seminovosAutomaticosRoute,

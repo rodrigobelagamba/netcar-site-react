@@ -259,9 +259,9 @@ export function BlogArticleBody({ post }: BlogArticleBodyProps) {
           <ul className="space-y-2">
             {reading.map((item) => (
               <li key={item.href}>
-                {item.href === "/compra" ? (
+                {item.href === "/compra" || item.href === "/troca-com-troco" ? (
                   <Link
-                    to="/compra"
+                    to={item.href}
                     className="text-primary underline hover:no-underline"
                   >
                     {item.title}

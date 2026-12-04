@@ -127,7 +127,7 @@ export function inferPageType(pagePath: string): AnalyticsPageType {
     return "inventory";
   }
   if (
-    ["/compra", "/compramos-seu-usado", "/vender-meu-carro"].includes(pathname)
+    ["/compra", "/troca-com-troco", "/compramos-seu-usado", "/vender-meu-carro"].includes(pathname)
   ) {
     return "sell";
   }

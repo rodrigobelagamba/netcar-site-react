@@ -19,6 +19,9 @@ export function saleReading(post, all, limit = 3) {
   if (!post || !SALE_SLUGS.includes(post.slug)) return null;
   const index = SALE_SLUGS.indexOf(post.slug);
   const siblings = [];
+  if (post.slug === "trocar-carro-financiado") {
+    siblings.push({ href: "/troca-com-troco", title: "Simular a diferença na troca com troco" });
+  }
   for (
     let step = 1;
     siblings.length < limit - 1 && step < SALE_SLUGS.length;

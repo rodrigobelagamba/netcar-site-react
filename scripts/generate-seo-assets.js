@@ -2058,6 +2058,7 @@ const staticPages = [
     changefreq: "weekly",
   },
   { path: "/compra", priority: "0.85", changefreq: "weekly" },
+  { path: "/troca-com-troco", priority: "0.7", changefreq: "weekly" },
   { path: "/blog", priority: "0.8", changefreq: "weekly" },
   // Páginas de intenção (antes fora do sitemap)
   { path: "/financiamento", priority: "0.85", changefreq: "monthly" },

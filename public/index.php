@@ -156,6 +156,11 @@ function netcar_fixed_route_meta()
             'description' => 'Venda ou troque seu carro na Netcar, em Esteio. Avaliamos veículos financiados; a proposta considera o modelo, o estado e a documentação.',
             'canonical' => 'https://www.netcarmultimarcas.com.br/compra',
         ],
+        '/troca-com-troco' => [
+            'title' => 'Netcar - Troca com troco: simule a diferença',
+            'description' => 'Estime quanto pode sobrar na troca do seu carro após a quitação e compare seminovos do estoque da Netcar em Esteio. A proposta depende da avaliação.',
+            'canonical' => 'https://www.netcarmultimarcas.com.br/troca-com-troco',
+        ],
         '/blog' => [
             'title' => 'Blog de seminovos na Grande Porto Alegre | Netcar',
             'description' => 'Dicas de compra, financiamento e guias para quem busca seminovo em Esteio e região metropolitana de Porto Alegre.',
@@ -546,6 +551,7 @@ function netcar_route_manifest_entry($path)
     if (in_array($path, array('/compra', '/compramos-seu-usado', '/vender-meu-carro'), true)) {
         return 'src/modules/compra/pages/CompraPage.tsx';
     }
+    if ($path === '/troca-com-troco') return 'src/modules/compra/pages/TrocaComTrocoPage.tsx';
     if ($path === '/blog') return 'src/modules/blog/pages/BlogPage.tsx';
     if (preg_match('#^/blog/#', (string) $path)) return 'src/modules/blog/pages/BlogPostPage.tsx';
     if ($path === '/seminovos-automaticos') return 'src/modules/seo/pages/SeminovosAutomaticosPage.tsx';

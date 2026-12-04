@@ -265,7 +265,7 @@ function seo_resolve_page()
         return 'home';
     }
 
-    $allowed = ['seminovos', 'sobre', 'contato', 'compra', 'blog'];
+    $allowed = ['seminovos', 'sobre', 'contato', 'compra', 'troca-com-troco', 'blog'];
     return in_array($path, $allowed, true) ? $path : null;
 }
 
