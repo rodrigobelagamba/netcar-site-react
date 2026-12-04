@@ -1,6 +1,20 @@
 // Permanent brand entry pages lead to model selections and the current listings.
 // The stock, rather than editorial copy, defines which vehicles are available.
 export const BRAND_BUYER_GUIDES = {
+  "KIA": {
+    "name": "Kia",
+    "intro": "Confira os carros Kia anunciados pela Netcar em Esteio, na Grande Porto Alegre.",
+    "guideTitle": "Qual Kia você quer conhecer?",
+    "paragraphs": [
+      "Se você procura um Sportage, abra a seleção do modelo para consultar as unidades disponíveis. Nos anúncios desta página, o ano e a versão ajudam a identificar qual Kia você quer ver na loja."
+    ],
+    "faq": [
+      {
+        "q": "Como combinar uma visita para conhecer um Kia?",
+        "a": "Abra o anúncio do carro que chamou sua atenção. Pelo WhatsApp da ficha, confirme a disponibilidade e combine com a equipe um horário em Esteio."
+      }
+    ]
+  },
   "MERCEDES BENZ": {
     "name": "Mercedes-Benz",
     "intro": "Escolha um Mercedes-Benz no estoque da Netcar em Esteio. Cada anúncio traz as fotos, o ano e o preço do carro à venda.",

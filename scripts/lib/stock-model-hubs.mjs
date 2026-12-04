@@ -4,6 +4,7 @@
 // The source names Onix Plus as ONIX PREMIER PLUS: body style separates it from
 // the hatch without requiring the words ONIX PLUS to be adjacent.
 export const MODEL_HUBS = [
+  { slug: "kia-sportage", marca: "KIA", modelo: "SPORTAGE", name: "Kia Sportage", categoria: "SUV", category: "SUV" },
   { slug: "mercedes-benz-glb", marca: "MERCEDES BENZ", modelo: "GLB", name: "Mercedes-Benz GLB", categoria: "SUV", category: "SUV" },
   { slug: "jeep-compass", marca: "JEEP", modelo: "COMPASS", name: "Jeep Compass", category: "SUV" },
   { slug: "honda-hr-v", marca: "HONDA", modelo: "HRV", name: "Honda HR-V", category: "SUV" },

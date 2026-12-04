@@ -1,6 +1,21 @@
 // Permanent model entry pages lead to live stock, the exact vehicle listing and contact.
 // Titles and metadata are independent of the offers available on a particular day.
 export const MODEL_BUYER_GUIDES = {
+  "kia-sportage": {
+    "title": "Kia Sportage usado e seminovo em Esteio | Netcar",
+    "description": "Consulte os Kia Sportage anunciados pela Netcar em Esteio. Veja o ano, a versão e o preço de cada SUV e combine uma visita na Grande Porto Alegre.",
+    "intro": "Veja os Kia Sportage disponíveis na Netcar e escolha a unidade que deseja conhecer.",
+    "guideTitle": "Conheça o espaço do Kia Sportage",
+    "paragraphs": [
+      "Se o espaço interno pesa na escolha do seu SUV, confira na visita como ficam os bancos e se o porta-malas acomoda o que você costuma levar. Pela ficha do Sportage, você pode tirar dúvidas sobre aquela versão antes de ir à loja."
+    ],
+    "faq": [
+      {
+        "q": "Posso avaliar meu carro na troca por um Sportage?",
+        "a": "Fale com a equipe pelo anúncio do Sportage escolhido e informe o modelo, a versão e o ano do seu usado para iniciar a avaliação."
+      }
+    ]
+  },
   "mercedes-benz-glb": {
     "title": "Mercedes-Benz GLB seminovo na Grande Porto Alegre | Netcar",
     "description": "Veja os Mercedes-Benz GLB usados e seminovos anunciados pela Netcar em Esteio. Consulte fotos, versões e preços e combine uma visita.",
