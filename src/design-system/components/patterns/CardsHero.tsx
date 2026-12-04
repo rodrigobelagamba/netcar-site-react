@@ -1,5 +1,6 @@
 import { Camera, MessageCircle } from "lucide-react";
 import { SHOW_CAMPAIGN_STAMP } from "@/config/features";
+import { VEHICLE_COVER_PLACEHOLDER } from "@/lib/vehicleCoverImage";
 import { optimizeStockImage, stockImageSrcSet } from "@/lib/images";
 import { isFactoryWarrantyLayoutEnabled } from "@/lib/factoryWarrantyStamp";
 import type { VehicleFipeOffer } from "@/lib/vehicleFipeOffer";
@@ -15,6 +16,7 @@ const MILEAGE_BADGE_TITLE =
 interface CardsHeroProps {
   vehicleId?: string;
   image: string;
+  photosPending?: boolean;
   brand: string;
   model: string;
   year: string;
@@ -42,7 +44,6 @@ interface CardsHeroProps {
   tradeEvaluation?: {
     detailsHref: string;
     changeLabel?: string;
-    photosPending: boolean;
     onEvaluate: () => void;
   };
   showPriceComparison?: boolean;
@@ -68,6 +69,7 @@ interface CardsHeroProps {
 export function CardsHero({
   vehicleId,
   image,
+  photosPending = false,
   brand,
   model,
   price,
@@ -97,6 +99,10 @@ export function CardsHero({
 }: CardsHeroProps) {
   // `delay` é o índice do card na lista. Os primeiros ficam acima da dobra e
   // costumam ser o elemento de LCP — carregar preguiçosamente atrasa a métrica.
+  const source = image || VEHICLE_COVER_PLACEHOLDER;
+  const localPlaceholder = source === VEHICLE_COVER_PLACEHOLDER;
+  const vehicleName = [brand, model].filter(Boolean).join(" ") || "Veículo seminovo";
+  const pendingAlt = `Fotos em preparação — ${vehicleName}`;
   const isAboveTheFold = delay < (compact ? 4 : 5);
   const deferOffscreenPaint = !isAboveTheFold;
   // Linha de specs igual em todo card: ano · km · câmbio.
@@ -187,31 +193,36 @@ export function CardsHero({
         <div
           className={`!border-0 relative w-full h-full origin-bottom ${compact ? "scale-[1.2]" : "scale-[1.15]"}`}
         >
-          {tradeEvaluation?.photosPending ? (
-            <span className="flex h-full flex-col items-center justify-center gap-1 text-sm font-semibold text-[#50616a]">
-              <Camera size={24} strokeWidth={1.5} aria-hidden="true" />
-              Fotos em preparação
-            </span>
-          ) : (
-            <img
-              src={optimizeStockImage(image, compact ? 640 : 960)}
-              srcSet={stockImageSrcSet(image, [320, 480, 640, 768, 960])}
-              sizes={
-                compact
-                  ? "(max-width: 767px) 50vw, 25vw"
-                  : "(max-width: 767px) 100vw, 25vw"
+          <img
+            key={source}
+            src={localPlaceholder ? source : optimizeStockImage(source, compact ? 640 : 960)}
+            srcSet={localPlaceholder ? undefined : stockImageSrcSet(source, [320, 480, 640, 768, 960])}
+            sizes={
+              compact
+                ? "(max-width: 767px) 50vw, 25vw"
+                : "(max-width: 767px) 100vw, 25vw"
+            }
+            alt={photosPending || localPlaceholder ? pendingAlt : vehicleName}
+            onError={({ currentTarget }) => {
+              const failedSrc = currentTarget.getAttribute("src");
+              currentTarget.removeAttribute("srcset");
+              if (failedSrc === VEHICLE_COVER_PLACEHOLDER) return;
+              if (failedSrc !== source) {
+                currentTarget.src = source;
+              } else {
+                currentTarget.alt = pendingAlt;
+                currentTarget.src = VEHICLE_COVER_PLACEHOLDER;
               }
-              alt={`${brand} ${model}`.trim() || "Veículo seminovo"}
-              width={960}
-              height={640}
-              loading={isAboveTheFold || eagerImage ? "eager" : "lazy"}
-              fetchPriority={
-                delay === 0 ? "high" : deferOffscreenPaint ? "low" : "auto"
-              }
-              decoding={delay === 0 ? "sync" : "async"}
-              className={`!border-0 w-full h-full object-contain transition-transform duration-700 ${warrantyStamp || powertrainStamp ? "" : "group-hover:scale-105"} drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] ${isSold ? "grayscale-[0.25]" : ""}`}
-            />
-          )}
+            }}
+            width={960}
+            height={640}
+            loading={isAboveTheFold || eagerImage ? "eager" : "lazy"}
+            fetchPriority={
+              delay === 0 ? "high" : deferOffscreenPaint ? "low" : "auto"
+            }
+            decoding={delay === 0 ? "sync" : "async"}
+            className={`!border-0 w-full h-full object-contain transition-transform duration-700 ${warrantyStamp || powertrainStamp ? "" : "group-hover:scale-105"} drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] ${isSold ? "grayscale-[0.25]" : ""}`}
+          />
           {isSold && (
             <div
               aria-hidden="true"

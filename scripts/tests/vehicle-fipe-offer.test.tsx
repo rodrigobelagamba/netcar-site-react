@@ -270,3 +270,32 @@ test("the actual stock card validates displayed fields and formats the same cano
     globalThis.fetch = originalFetch;
   }
 });
+
+test("stock and trade cards render the supplied preparation artwork or the local covered-car image", async () => {
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
+  const banner = "https://www.netcarmultimarcas.com.br/imagens/banner/preparacao.png";
+  const fallback = "/images/semcapa.webp";
+  for (const tradeEvaluation of [undefined, { priceCents: 5000000, changeCents: null, onEvaluate() {} }]) {
+    for (const capa of [banner, null]) {
+      const markup = renderToStaticMarkup(
+        <QueryClientProvider client={client}>
+          <VehicleCardStatic
+            id="900001" name="Carro de teste" year={2020} km={40000} price={50000}
+            images={[]} imagens_site={{ capa, capa_thumb: null, capa_opengraph: null, galeria: [], tem_fotos: 0 }}
+            tradeEvaluation={tradeEvaluation}
+          />
+        </QueryClientProvider>,
+      );
+      const image = markup.match(/<img\b[^>]*alt="Fotos em preparação[^"]*"[^>]*>/)?.[0];
+      assert.ok(image, "the card must render an image for vehicles awaiting their gallery");
+      if (capa) {
+        assert.ok(image.includes(encodeURIComponent(new URL(capa).pathname)), "the supplied banner takes priority");
+        assert.match(image, /srcSet=/i);
+      } else {
+        assert.ok(image.includes('src="' + fallback + '"'), "the local artwork loads directly");
+        assert.doesNotMatch(image, /srcSet=/i);
+      }
+    }
+  }
+  client.clear();
+});

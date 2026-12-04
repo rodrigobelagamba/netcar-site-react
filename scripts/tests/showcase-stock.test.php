@@ -104,6 +104,16 @@ $lowest = netcar_showcase_selection(array($manualCheap, $old, $cvtWithoutPhotos,
 check_showcase($automaticCount === 3 && strpos(netcar_showcase_fragment($lowest, $automaticPrices, $automaticCount), 'Mostrando 2 de 3 veículos') !== false, 'price preview discloses its full eligible count before the cap');
 check_showcase(array_column($lowest, 'id') === array('7', '10'), 'automatic preview sorts before slicing, accepts CVT without photos, excludes manual and sold, and breaks price ties by numeric ID');
 
+$pending = showcase_vehicle(70, 'CARRO AGUARDANDO FOTOS', 30000, false);
+$pending['imagens_site'] = array('tem_fotos' => 0, 'capa' => './imagens/banner/preparacao.png');
+$missing = $pending;
+$missing['id'] = '71';
+unset($missing['imagens_site']['capa'], $missing['imagens']);
+$pendingHtml = netcar_showcase_fragment(array($pending, $missing), $automaticPrices);
+check_showcase(strpos($pendingHtml, 'src="/imagens/banner/preparacao.png"') !== false, 'an explicit preparation banner remains visible');
+check_showcase(strpos($pendingHtml, 'src="/images/semcapa.webp"') !== false, 'missing cover renders the official local artwork');
+check_showcase(substr_count($pendingHtml, 'alt="Fotos em preparação') === 2, 'pending art is not described as an actual vehicle photo');
+
 $empty = netcar_showcase_html($template, array($noPrice), $canonical);
 check_showcase(is_string($empty) && strpos($empty, 'STALE-') === false && strpos($empty, 'class="blog-car"') === false, 'confirmed zero active units clear old offer cards');
 check_showcase(showcase_schema($empty)['numberOfItems'] === 0, 'empty current selection has zero schema offers');

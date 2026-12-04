@@ -115,7 +115,7 @@ function netcar_showcase_fragment($rows, $config, $total = null)
             if (isset($vehicle['km']) && is_numeric($vehicle['km'])) $specs[] = number_format((float) $vehicle['km'], 0, ',', '.') . ' km';
             if (!empty($vehicle['cambio'])) $specs[] = $vehicle['cambio'];
             $html .= '<a class="blog-car" data-stock-vehicle="' . seo_h($vehicle['id']) . '" href="' . seo_h(netcar_comparison_url($vehicle)) . '">'
-                . ($image ? '<img src="' . seo_h($image) . '" alt="' . seo_h($name) . '" loading="lazy" />' : '')
+                . netcar_stock_card_image_html($vehicle, $name, $image)
                 . '<span class="blog-car__info"><b>' . seo_h($name) . '</b><small>' . seo_h(implode(' · ', $specs))
                 . '</small><strong>R$ ' . number_format((float) $vehicle['valor'], 0, ',', '.') . '</strong></span></a>';
         }

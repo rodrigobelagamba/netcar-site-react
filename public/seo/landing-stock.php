@@ -365,6 +365,22 @@ function netcar_landing_bootstrap()
     return array('generatedAt' => gmdate('c'), 'scope' => 'available', 'vehicles' => array_map('netcar_landing_bootstrap_vehicle', $available));
 }
 
+/** Render the supplied catalog cover even when it is the official preparation banner. */
+function netcar_stock_card_image_html($vehicle, $name, $photo = null)
+{
+    $candidate = netcarNormalizeImagePath($photo);
+    if ($candidate === null) {
+        $vehicle = netcarSanitizeVehicleImages($vehicle);
+        foreach (array($vehicle['imagens_site']['capa_thumb'] ?? null, $vehicle['imagens_site']['capa'] ?? null, $vehicle['imagens']['thumb'][0] ?? null) as $source) {
+            $candidate = netcarNormalizeImagePath($source);
+            if ($candidate !== null) break;
+        }
+    }
+    $pending = $candidate === null || (string) ($vehicle['imagens_site']['tem_fotos'] ?? '') === '0';
+    return '<img src="' . seo_h($candidate ?? '/images/semcapa.webp') . '" alt="'
+        . seo_h($pending ? 'Fotos em preparação — ' . $name : $name) . '" loading="lazy" />';
+}
+
 function netcar_landing_html($source, $landing, $stock)
 {
     $rows = netcar_landing_selection($stock, $landing);
@@ -376,12 +392,10 @@ function netcar_landing_html($source, $landing, $stock)
     if (!$rows) $cards .= '<p>Nenhum veículo anunciado nesta seleção no momento.</p><p>Veja outras opções do estoque ou fale com a equipe sobre o carro e a faixa de preço que procura.</p>';
     else $cards .= '<div class="blog-cars">';
     foreach (array_slice($rows, 0, 12) as $index => $vehicle) {
-        $vehicle = netcarSanitizeVehicleImages($vehicle);
         $url = SEO_SITE_URL . '/veiculo/' . netcar_landing_vehicle_slug($vehicle);
         $name = trim($vehicle['marca'] . ' ' . $vehicle['modelo'] . ' ' . ($vehicle['ano'] ?? ''));
-        $photo = !empty($vehicle['imagens_site']['tem_fotos']) ? ($vehicle['imagens_site']['capa_thumb'] ?? $vehicle['imagens_site']['capa'] ?? $vehicle['imagens']['thumb'][0] ?? '') : '';
         $cards .= '<a class="blog-car" href="' . seo_h($url) . '">'
-            . ($photo ? '<img src="' . seo_h($photo) . '" alt="' . seo_h($name) . '" loading="lazy" />' : '')
+            . netcar_stock_card_image_html($vehicle, $name)
             . '<span class="blog-car__info"><b>' . seo_h($name) . '</b><small>'
             . seo_h(($vehicle['ano'] ?? '') . ' · ' . number_format((float) ($vehicle['km'] ?? 0), 0, ',', '.') . ' km · ' . ($vehicle['cambio'] ?? ''))
             . '</small><strong>R$ ' . number_format((float) $vehicle['valor'], 0, ',', '.') . '</strong></span></a>';

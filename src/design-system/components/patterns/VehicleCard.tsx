@@ -263,6 +263,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
     <CardsHero
       vehicleId={id}
       image={mainImage}
+      photosPending={imagens_site?.tem_fotos === 0}
       brand={brand}
       model={model}
       year={yearFormatted}
@@ -279,7 +280,6 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
       tradeEvaluation={tradeEvaluation && {
         detailsHref,
         changeLabel: tradeEvaluation.changeCents === null ? undefined : formatPrice(tradeEvaluation.changeCents / 100),
-        photosPending: imagens_site?.tem_fotos === 0 || mainImage === VEHICLE_COVER_PLACEHOLDER,
         onEvaluate: tradeEvaluation.onEvaluate,
       }}
       previousPrice={previousPriceFormatted}
