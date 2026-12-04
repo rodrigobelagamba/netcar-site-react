@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/seo/helpers.php';
+require_once __DIR__ . '/seo/landing-stock.php';
 
 header('Vary: User-Agent');
 
@@ -56,7 +57,7 @@ function netcar_seminovos_has_filters()
     $query = (string) parse_url($requestUri, PHP_URL_QUERY);
     $filterKeys = array(
         'busca', 'marca', 'modelo', 'precoMin', 'precoMax', 'anoMin', 'anoMax',
-        'cambio', 'combustivel', 'cor', 'categoria',
+        'cambio', 'combustivel', 'cor', 'categoria', 'ordem', 'disponiveis',
     );
     foreach (explode('&', $query) as $pair) {
         $parts = explode('=', $pair, 2);
@@ -78,7 +79,16 @@ if ($page === null) {
     exit;
 }
 
-$vehicles = in_array($page, ['home', 'seminovos'], true) ? seo_fetch_available_vehicles() : [];
+$priceSelection = $page === 'seminovos' ? netcar_catalog_price_request($_SERVER['REQUEST_URI'] ?? '') : null;
+$catalogUnavailable = false;
+if ($priceSelection !== null) {
+    header('Cache-Control: no-store');
+    $catalogStock = netcar_landing_live_stock();
+    $catalogUnavailable = !is_array($catalogStock);
+    $vehicles = $catalogUnavailable ? array() : netcar_landing_selection($catalogStock, $priceSelection);
+} else {
+    $vehicles = in_array($page, ['home', 'seminovos'], true) ? seo_fetch_available_vehicles() : [];
+}
 
 switch ($page) {
     case 'home':
@@ -153,8 +163,16 @@ switch ($page) {
             header('X-Robots-Tag: noindex, follow');
             $extraHead = '<meta name="robots" content="noindex, follow" />';
         }
+        if ($catalogUnavailable) {
+            http_response_code(503);
+            header('Retry-After: 60');
+        }
         seo_render_head($title, $description, $canonical, $extraHead);
         echo '<h1>Carros seminovos e usados na Grande Porto Alegre</h1>';
+        if ($catalogUnavailable) {
+            echo '<p>Não foi possível atualizar o estoque. Tente novamente em instantes.</p>';
+            break;
+        }
         echo '<p class="intro">Estoque disponível nas duas lojas da Netcar, na Av. Presidente Vargas, em Esteio/RS, atendendo toda a Região Metropolitana de Porto Alegre. Veja fotos, preço e ano. ';
         echo count($vehicles) . ' veículos disponíveis.</p>';
         seo_render_vehicle_list($vehicles);
@@ -238,9 +256,10 @@ switch ($page) {
         $canonical = SEO_SITE_URL . '/troca-com-troco';
         seo_render_head($title, $description, $canonical);
         echo '<h1>Troca com troco</h1>';
-        echo '<p>Informe quanto estima valer o seu usado. Se houver financiamento, desconte o saldo para quitação informado pelo banco.</p>';
+        echo '<p>Informe quanto estima receber pelo seu usado. Se o carro ainda estiver financiado, informe o saldo para quitar o financiamento hoje, disponível no seu banco.</p>';
         echo '<h2>Quanto pode sobrar na troca?</h2>';
-        echo '<p>Subtraia o preço de troca do próximo carro do valor que sobra após a quitação. Uma diferença positiva indica o possível troco. Se faltar dinheiro, a diferença é o valor a completar.</p>';
+        echo '<p>Do valor do seu carro, desconte a quitação e o preço de troca do próximo seminovo. A diferença positiva é o troco estimado.</p>';
+        echo '<p>Por exemplo, com um usado de R$ 100 mil e quitação de R$ 20 mil, sobram R$ 80 mil para a troca. Ao escolher um seminovo de R$ 60 mil, o troco estimado é de R$ 20 mil.</p>';
         echo '<p>Na seleção de seminovos, você pode filtrar por faixa de preço e categoria. Após a simulação, aparecem os carros que podem deixar troco conforme os valores informados.</p>';
         echo '<p>A simulação é uma estimativa. A proposta final depende da vistoria do usado, da documentação, do saldo de quitação e da disponibilidade do seminovo escolhido.</p>';
         netcar_render_trade_stock(netcar_landing_live_stock());

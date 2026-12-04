@@ -1,4 +1,5 @@
 import citiesJson from "./cities.json";
+import { isAutomaticFamilyFilter, isAutomaticTransmission } from "@/lib/stockPriceSelection.mjs";
 import regionalFocusJson from "./regional-focus.json";
 import landingsJson from "./landings.json";
 import type { CitySeoPage, LandingSeoPage, LandingSeoFilters } from "./types";
@@ -100,7 +101,9 @@ export function matchesLandingFilters(
   }
   if (
     filters.cambio &&
-    normalized(vehicle.cambio) !== normalized(filters.cambio)
+    (isAutomaticFamilyFilter(filters.cambio)
+      ? !isAutomaticTransmission(vehicle.cambio)
+      : normalized(vehicle.cambio) !== normalized(filters.cambio))
   ) {
     return false;
   }

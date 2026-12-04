@@ -18,6 +18,7 @@ import { writeFileSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { LANDING_PROFILE_TOKENS } from "../src/lib/landingStockCopy.mjs";
+import { isAutomaticFamilyFilter, isAutomaticTransmission } from "../src/lib/stockPriceSelection.mjs";
 import { MODEL_BUYER_GUIDES } from "./lib/model-buyer-guides.mjs";
 import { MODEL_HUBS } from "./lib/stock-model-hubs.mjs";
 import { BRAND_BUYER_GUIDES } from "./lib/brand-buyer-guides.mjs";
@@ -52,7 +53,7 @@ const MIN_FAIXA = 4;
 const MIN_COMBUSTIVEL = 3;
 const CATEGORY_HUBS = ["SUV", "HATCH", "SEDAN"];
 
-const STOCK_CUTS = [
+export const STOCK_CUTS = [
   {
     slug: "carros-ate-80-mil",
     name: "Carros até R$ 80 mil",
@@ -135,6 +136,25 @@ const STOCK_CUTS = [
       },
     ],
   },
+  {
+    slug: "carros-ate-60-mil",
+    name: "Carros até R$ 60 mil",
+    filters: { precoMax: 60000 },
+    title: "Carros usados até R$ 60 mil em Esteio e Grande POA | Netcar",
+    description:
+      "Compare os carros usados anunciados por até R$ 60 mil na Netcar em Esteio. Consulte preço, fotos, ano e quilometragem de cada unidade antes da visita.",
+    h1: "Carros usados até R$ 60 mil",
+    intro:
+      "Veja quais carros da Netcar, em Esteio, têm preço anunciado de até R$ 60 mil. Abra as fichas para comparar ano, quilometragem e câmbio.",
+    guide:
+      "Se os R$ 60 mil precisam cobrir também a transferência e a primeira revisão, desconte esses gastos antes de escolher o carro. Entre duas unidades com preços próximos, peça as datas das últimas revisões e confira o estado dos pneus na visita.",
+    faq: [
+      {
+        q: "Como comparar dois usados de até R$ 60 mil?",
+        a: "Além do preço, confira na ficha o ano, a quilometragem e os equipamentos de cada versão. Na visita, pergunte quais serviços foram feitos e quando vence a próxima revisão para estimar os primeiros gastos com o carro.",
+      },
+    ],
+  },
 ];
 
 function titleCase(s) {
@@ -192,7 +212,8 @@ function matchesFilters(vehicle, filters) {
     return false;
   if (
     filters.cambio &&
-    normalized(vehicle.cambio) !== normalized(filters.cambio)
+    (isAutomaticFamilyFilter(filters.cambio) ? !isAutomaticTransmission(vehicle.cambio) :
+      normalized(vehicle.cambio) !== normalized(filters.cambio))
   )
     return false;
   if (
@@ -446,7 +467,8 @@ export function priceLanding(config, vehicles) {
     filters: config.filters,
     relatedSlugs: [],
     title: config.title,
-    description: `${config.h1} na Netcar em Esteio (Grande POA): fotos, preço real, ficha e avaliação na troca. Estoque sem locadora ou leilão.`,
+    description: config.description ||
+      `${config.h1} na Netcar em Esteio (Grande POA): fotos, preço real, ficha e avaliação na troca. Estoque sem locadora ou leilão.`,
     h1: config.h1,
     intro:
       config.intro ||

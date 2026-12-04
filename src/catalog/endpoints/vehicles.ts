@@ -283,7 +283,17 @@ export async function fetchVehicles(query?: VehiclesQuery): Promise<Vehicle[]> {
       pageParams.set("limit", String(limit));
       pageParams.set("offset", String(offset));
       const url = `${config.apiBaseUrl}/veiculos.php?${pageParams.toString()}`;
-      return axiosInstance.get<ApiVehicleResponse>(url, { cache: "no-store" });
+      const page = await axiosInstance.get<ApiVehicleResponse>(url, {
+        cache: "no-store",
+        validateStatus: (status) => status === 200 || status === 404,
+      });
+      if (page.status === 404 && page.data?.success === false &&
+          page.data.message === "Nenhum carro encontrado" &&
+          Array.isArray(page.data.data) && page.data.data.length === 0 && page.data.total_results === 0) {
+        return { ...page, data: { ...page.data, success: true } };
+      }
+      if (page.status !== 200) throw new Error("Falha ao carregar página do estoque");
+      return page;
     };
 
     const requestedLimit = query?.limit !== undefined ? query.limit : 100;
@@ -302,12 +312,13 @@ export async function fetchVehicles(query?: VehiclesQuery): Promise<Vehicle[]> {
         apiVehicles.map((vehicle) => String(vehicle.id)),
       );
       let currentPage = response.data.data;
+      let reportedLimit = Number(response.data.limit);
       let nextOffset = requestedOffset + apiVehicles.length;
 
       // A API pode limitar internamente o tamanho de cada página. Avança pela
-      // quantidade realmente recebida até a primeira página incompleta. O
+      // quantidade realmente recebida até a primeira página vazia. O
       // `total_results` informa apenas o tamanho da página, não o total do XML.
-      while (currentPage.length === pageSize) {
+      while (currentPage.length > 0 && !(reportedLimit > 0 && currentPage.length < reportedLimit)) {
         const pageResponse = await fetchPage(pageSize, nextOffset);
         const pageVehicles = pageResponse.data?.data;
         if (
@@ -330,6 +341,7 @@ export async function fetchVehicles(query?: VehiclesQuery): Promise<Vehicle[]> {
 
         apiVehicles = apiVehicles.concat(newVehicles);
         currentPage = pageVehicles;
+        reportedLimit = Number(pageResponse.data.limit);
         nextOffset += pageVehicles.length;
       }
     }

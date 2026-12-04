@@ -195,8 +195,13 @@ function netcar_landing_model_matches($value, $filter, $brand = '')
 function netcar_landing_matches($vehicle, $filters)
 {
     if ((float) ($vehicle['valor'] ?? 0) <= 0) return false;
-    foreach (array('marca', 'cambio', 'combustivel') as $field) {
+    foreach (array('marca', 'combustivel', 'cor') as $field) {
         if (!empty($filters[$field]) && netcar_landing_normalized($vehicle[$field] ?? '') !== netcar_landing_normalized($filters[$field])) return false;
+    }
+    if (!empty($filters['cambio'])) {
+        $cambio = netcar_landing_normalized($vehicle['cambio'] ?? '');
+        $wanted = netcar_landing_normalized($filters['cambio']);
+        if (in_array($wanted, array('AUTOMATICO', 'AUTOMATICA'), true) ? !preg_match('/AUTOMATIC|CVT/', $cambio) : $cambio !== $wanted) return false;
     }
     if (!empty($filters['modelo']) && !netcar_landing_model_matches($vehicle['modelo'] ?? $vehicle['name'] ?? '', $filters['modelo'], $vehicle['marca'] ?? '')) return false;
     $model = netcar_landing_normalized($vehicle['modelo'] ?? '');
@@ -206,7 +211,51 @@ function netcar_landing_matches($vehicle, $filters)
     if (!empty($filters['categoria']) && $category !== netcar_landing_normalized($filters['categoria'])) return false;
     if (isset($filters['precoMin']) && (float) $vehicle['valor'] < (float) $filters['precoMin']) return false;
     if (isset($filters['precoMax']) && (float) $vehicle['valor'] > (float) $filters['precoMax']) return false;
+    if (isset($filters['anoMin']) && (int) ($vehicle['ano'] ?? 0) < (int) $filters['anoMin']) return false;
+    if (isset($filters['anoMax']) && (int) ($vehicle['ano'] ?? 0) > (int) $filters['anoMax']) return false;
     return true;
+}
+
+function netcar_stock_price_compare($a, $b)
+{
+    return (float) $a['valor'] <=> (float) $b['valor'] ?: strnatcasecmp((string) $a['id'], (string) $b['id']);
+}
+
+function netcar_landing_by_price($landing)
+{
+    return in_array($landing['type'] ?? '', array('faixa', 'categoria', 'combustivel'), true);
+}
+
+function netcar_price_selection_url($filters)
+{
+    $params = array();
+    foreach (array('categoria', 'cambio', 'combustivel', 'precoMin', 'precoMax') as $field) {
+        if (isset($filters[$field]) && $filters[$field] !== '') $params[$field] = $filters[$field];
+    }
+    $params['ordem'] = 'preco-asc';
+    $params['disponiveis'] = '1';
+    return SEO_SITE_URL . '/seminovos?' . http_build_query($params, '', '&', PHP_QUERY_RFC3986);
+}
+
+/** Aceita parâmetros convencionais e as strings JSON usadas pelo TanStack Router. */
+function netcar_catalog_price_request($requestUri)
+{
+    parse_str((string) parse_url($requestUri, PHP_URL_QUERY), $raw);
+    $query = array();
+    foreach ($raw as $key => $value) {
+        if (!is_string($value)) continue;
+        if (strlen($value) >= 2 && $value[0] === '"') {
+            $decoded = json_decode($value, true);
+            if (is_string($decoded)) $value = $decoded;
+        }
+        if ($value !== '') $query[$key] = $value;
+    }
+    if (($query['ordem'] ?? '') !== 'preco-asc') return null;
+    $filters = array_intersect_key($query, array_flip(array('categoria', 'cambio', 'combustivel', 'marca', 'modelo', 'cor')));
+    foreach (array('precoMin', 'precoMax', 'anoMin', 'anoMax') as $key) {
+        if (isset($query[$key]) && is_numeric($query[$key])) $filters[$key] = (float) $query[$key];
+    }
+    return array('type' => 'faixa', 'filters' => $filters);
 }
 
 function netcar_landing_selection($stock, $landing)
@@ -214,7 +263,7 @@ function netcar_landing_selection($stock, $landing)
     $rows = array_values(array_filter($stock, function ($vehicle) use ($landing) {
         return netcar_landing_matches($vehicle, $landing['filters'] ?? array());
     }));
-    usort($rows, function ($a, $b) {
+    usort($rows, netcar_landing_by_price($landing) ? 'netcar_stock_price_compare' : function ($a, $b) {
         return strnatcasecmp(netcar_landing_normalized($a['modelo']), netcar_landing_normalized($b['modelo']))
             ?: strnatcasecmp(netcar_landing_normalized($a['marca']), netcar_landing_normalized($b['marca']));
     });
@@ -320,7 +369,9 @@ function netcar_landing_html($source, $landing, $stock)
 {
     $rows = netcar_landing_selection($stock, $landing);
     $canonical = SEO_SITE_URL . '/comprar-' . $landing['slug'];
+    $byPrice = netcar_landing_by_price($landing);
     $cards = '<h2>Veículos desta seleção</h2>';
+    if ($byPrice && count($rows) > 12) $cards .= '<p>Mostrando 12 de ' . count($rows) . ' veículos, do menor para o maior preço.</p>';
     $list = array();
     if (!$rows) $cards .= '<p>Nenhum veículo anunciado nesta seleção no momento.</p><p>Veja outras opções do estoque ou fale com a equipe sobre o carro e a faixa de preço que procura.</p>';
     else $cards .= '<div class="blog-cars">';
@@ -337,7 +388,8 @@ function netcar_landing_html($source, $landing, $stock)
         $list[] = array('@type' => 'ListItem', 'position' => $index + 1, 'url' => $url, 'name' => $name);
     }
     if ($rows) $cards .= '</div>';
-    $cards .= '<p><a href="' . seo_h(SEO_SITE_URL . '/seminovos') . '">Ver todo o estoque</a></p>';
+    $fullUrl = $byPrice ? netcar_price_selection_url($landing['filters']) : SEO_SITE_URL . '/seminovos';
+    $cards .= '<p><a href="' . seo_h($fullUrl) . '">' . ($byPrice ? 'Ver todos desta seleção' : 'Ver todo o estoque') . '</a></p>';
     $paragraphs = implode('', array_map(function ($text) { return '<p>' . seo_h($text) . '</p>'; }, netcar_landing_paragraphs($landing, $rows)));
     $faq = netcar_landing_faq($landing, $rows);
     $faqHtml = implode('', array_map(function ($item) { return '<h3>' . seo_h($item['q']) . '</h3><p>' . seo_h($item['a']) . '</p>'; }, $faq));

@@ -209,7 +209,7 @@ expect(
   "contrato includeSold não está isolado na API, cache e query key",
 );
 expect(
-  showroomPage.includes("includeSold: true") &&
+  showroomPage.includes('includeSold: search.disponiveis !== "1"') &&
     showroomPage.includes("sortShowroomVehicles(filtered, sortBy)") &&
     !showroomPage.includes("eagerImage"),
   "showroom não inclui vendidos ou voltou a baixar imagens offscreen imediatamente",
@@ -224,8 +224,9 @@ expect(
   read("src/design-system/components/patterns/VehicleCard.tsx").includes(
     "onClick={handleClick}",
   ) &&
+    read("src/design-system/components/patterns/VehicleCard.tsx").includes('const detailsHref = `/veiculo/${generateVehicleSlug(') &&
     read("src/design-system/components/patterns/VehicleCard.tsx").includes(
-      "navigate({ to: `/veiculo/${slug}` })",
+      "navigate({ to: detailsHref })",
     ),
   "card vendido perdeu a navegação para sua ficha",
 );

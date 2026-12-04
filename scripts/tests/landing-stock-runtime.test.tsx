@@ -9,6 +9,7 @@ import ts from "typescript";
 import type { Vehicle } from "../../src/catalog/endpoints/vehicles";
 import { sortShowroomVehicles } from "../../src/lib/showroomStock";
 import { emptySeminovosSearch } from "../../src/lib/seminovos-search";
+import * as stockPriceSelection from "../../src/lib/stockPriceSelection.mjs";
 import {
   resolveLandingFaq,
   resolveLandingParagraphs,
@@ -19,6 +20,8 @@ import { marcaLanding } from "../generate-landings.js";
 
 type State = {
   data?: Vehicle[];
+  dataUpdatedAt?: number;
+  isPlaceholderData?: boolean;
   isLoading?: boolean;
   isError?: boolean;
   isFetching?: boolean;
@@ -135,6 +138,7 @@ function loadPage(initial: State, currentLanding = landing) {
     "@/design-system/components/layout/IanBot": { IanBot: empty },
     "@/components/NotFoundRedirect": { NotFoundRedirect: empty },
     "@/lib/seminovos-search": { emptySeminovosSearch },
+    "@/lib/stockPriceSelection.mjs": stockPriceSelection,
     "@/modules/seo/components/RegionalActionCtas": {
       RegionalActionCtas: empty,
     },
@@ -194,6 +198,52 @@ function loadPage(initial: State, currentLanding = landing) {
 
 function text(renderer: TestRenderer.ReactTestRenderer) {
   return JSON.stringify(renderer.toJSON());
+}
+
+for (const selection of [
+  { type: "faixa", filters: { precoMax: 160000 } },
+  { type: "categoria", filters: { categoria: "SUV" } },
+]) {
+  test(`${selection.type} waits for verified stock before showing cards or an ItemList`, () => {
+    const vehicles = stock.map((vehicle) => ({ ...vehicle, categoria: "SUV" }));
+    const bootstrap = { data: [vehicles[0]], dataUpdatedAt: 0, isFetching: true };
+    const page = loadPage(bootstrap, { ...landing, ...selection });
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => { renderer = TestRenderer.create(<page.Component />); });
+
+    function assertLoadingWithoutStock() {
+      assert.match(text(renderer), /Carregando estoque/);
+      assert.doesNotMatch(text(renderer), /Nenhum veículo anunciado/);
+      assert.equal(renderer.root.findAllByType("article").length, 0);
+      assert.equal(page.schema("landing-page").mainEntity, undefined);
+    }
+    assertLoadingWithoutStock();
+
+    act(() => {
+      page.setState({ ...bootstrap, dataUpdatedAt: 100, isPlaceholderData: true });
+      renderer.update(<page.Component />);
+    });
+    assertLoadingWithoutStock();
+
+    act(() => {
+      page.setState({ ...bootstrap, isFetching: false, isError: true });
+      renderer.update(<page.Component />);
+    });
+    assert.match(text(renderer), /Não foi possível carregar o estoque/);
+    assert.equal(renderer.root.findAllByType("article").length, 0);
+    assert.equal(page.schema("landing-page").mainEntity, undefined);
+
+    act(() => {
+      page.setState({ data: [vehicles[1], vehicles[2]], dataUpdatedAt: 200 });
+      renderer.update(<page.Component />);
+    });
+    const expectedIds = [vehicles[2].id, vehicles[1].id];
+    assert.deepEqual(renderer.root.findAllByType("article").map((card) => card.props["data-vehicle-id"]), expectedIds);
+    const list = page.schema("landing-page").mainEntity;
+    assert.equal(list.numberOfItems, 2);
+    assert.deepEqual(list.itemListElement.map((item: { url: string }) => item.url.split("/").pop()), expectedIds);
+    act(() => { renderer.unmount(); });
+  });
 }
 
 test("model page offers a contextual WhatsApp contact even when the model has no units", () => {

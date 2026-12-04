@@ -9,7 +9,11 @@ import ts from "typescript";
 import type { Vehicle } from "../../src/catalog/endpoints/vehicles";
 import { isAvailableHomeStockVehicle } from "../../src/lib/homeStock";
 
+import * as stockPriceSelection from "../../src/lib/stockPriceSelection.mjs";
+
 type State = {
+  dataUpdatedAt?: number;
+  isPlaceholderData?: boolean;
   data?: Vehicle[];
   isLoading?: boolean;
   isFetching?: boolean;
@@ -46,6 +50,8 @@ function loadPage(initial: State) {
       useVehiclesQuery: (...args: unknown[]) => {
         calls.push(args);
         return {
+          dataUpdatedAt: 1,
+          isPlaceholderData: false,
           ...state,
           refetch: () => {
             retries += 1;
@@ -68,6 +74,7 @@ function loadPage(initial: State) {
     },
     "@/design-system/components/layout/IanBot": { IanBot: empty },
     "@/lib/seminovos-search": { automaticSeminovosSearch: {} },
+    "@/lib/stockPriceSelection.mjs": stockPriceSelection,
     "@/lib/homeStock": { isAvailableHomeStockVehicle },
     "@/modules/seo/components/RegionalActionCtas": {
       RegionalActionCtas: empty,
@@ -179,7 +186,14 @@ test("automatics distinguishes failed refresh, pending empty refresh and confirm
       page.renderer.root.findByType("button").props.onClick();
     });
     assert.equal(page.retries(), 1);
-    page.update({ data: [], isFetching: true });
+    page.update({ data: [vehicle("10", "Automático")], dataUpdatedAt: 0, isFetching: true });
+    assert.equal(page.cards().length, 0);
+    assert.match(page.text(), /Carregando estoque/);
+    page.update({ data: [vehicle("10", "Automático")], isPlaceholderData: true, isFetching: true });
+    assert.equal(page.cards().length, 0);
+    page.update({ data: [vehicle("10", "Automático")], isFetching: true });
+    assert.equal(page.cards().length, 1);
+    page.update({ data: [], dataUpdatedAt: 0, isFetching: true });
     assert.match(page.text(), /Carregando estoque/);
     assert.doesNotMatch(page.text(), /Nenhum automático disponível/);
     page.update({ data: [] });

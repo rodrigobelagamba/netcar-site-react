@@ -488,3 +488,30 @@ test("a failed later page keeps the bootstrap instead of showing a partial catal
   assert.equal(requests.length, 2);
   assert.deepEqual(ids(), [sport.id]);
 });
+
+
+test("capped pages without advertised limit continue up to the API's exact terminal 404", async () => {
+  respond = async (url) => {
+    const offset = Number(url.searchParams.get("offset"));
+    const data = offset === 0 ? [sport] : offset === 1 ? [longitude] : [];
+    assert.ok(offset <= 2);
+    return Response.json(data.length
+      ? { success: true, data, total_results: data.length }
+      : { success: false, data, total_results: 0, message: "Nenhum carro encontrado" },
+      { status: data.length ? 200 : 404 });
+  };
+  await renderSearch({ enabled: true });
+  await waitForResult((query) => !query.isFetching && !query.isError);
+  assert.deepEqual(ids(), [sport.id, longitude.id]);
+  assert.deepEqual(requests.map((url) => url.searchParams.get("offset")), ["0", "1", "2"]);
+});
+
+test("a generic 404 for a later capped page is a failed refresh", async (context) => {
+  context.mock.method(console, "error", () => {});
+  respond = async (url) => Number(url.searchParams.get("offset")) === 0
+    ? Response.json({ success: true, data: [longitude], total_results: 1 })
+    : Response.json({ success: false, data: [], total_results: 0, message: "Erro na rota" }, { status: 404 });
+  await renderSearch({ enabled: true });
+  await waitForResult((query) => !query.isFetching && query.isRefetchError);
+  assert.deepEqual(ids(), [sport.id], "a partial result must never replace the previous query");
+});

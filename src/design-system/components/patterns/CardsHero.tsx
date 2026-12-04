@@ -39,6 +39,12 @@ interface CardsHeroProps {
   proofBadge?: string;
   price: string;
   previousPrice?: string;
+  tradeEvaluation?: {
+    detailsHref: string;
+    changeLabel?: string;
+    photosPending: boolean;
+    onEvaluate: () => void;
+  };
   showPriceComparison?: boolean;
   fipeOffer?: VehicleFipeOffer;
   delay?: number;
@@ -66,6 +72,7 @@ export function CardsHero({
   model,
   price,
   previousPrice,
+  tradeEvaluation,
   showPriceComparison = false,
   fipeOffer,
   year,
@@ -105,6 +112,11 @@ export function CardsHero({
     tractionBatteryStamp && (warrantyStamp || powertrainStamp),
   );
   const stampClassName = `shrink-0 rounded-full bg-white/95 ${compact ? "w-[clamp(46px,14.25vw,56px)]" : "w-[68px]"}`;
+  const openButtonClass = `!border-0 inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-[#00283C] font-bold uppercase text-white transition-colors hover:bg-[#003d5c] ${
+    compact
+      ? "h-11 px-2 text-[11px] tracking-normal whitespace-nowrap"
+      : "h-11 px-3 text-[11px] tracking-wide md:h-9 [@media(pointer:coarse)]:min-h-11 short1600:text-[10px] short1600:whitespace-nowrap"
+  }`;
   const content = (
     <div
       className={`group relative bg-white shadow-[0_10px_40px_rgba(0,0,0,0.04)] hover:shadow-[0_20px_60px_rgba(0,0,0,0.08)] transition-all duration-500 flex flex-col items-center h-full ${
@@ -115,7 +127,7 @@ export function CardsHero({
       style={{ border: "1px solid rgba(229, 231, 235, 0.5)" }}
     >
       {/* Selo em formato de carimbo */}
-      {SHOW_CAMPAIGN_STAMP && !isSold && (
+      {SHOW_CAMPAIGN_STAMP && !isSold && !tradeEvaluation && (
         <img
           src="/selos/selo_campanha.png"
           alt="Selo de campanha"
@@ -175,24 +187,31 @@ export function CardsHero({
         <div
           className={`!border-0 relative w-full h-full origin-bottom ${compact ? "scale-[1.2]" : "scale-[1.15]"}`}
         >
-          <img
-            src={optimizeStockImage(image, compact ? 640 : 960)}
-            srcSet={stockImageSrcSet(image, [320, 480, 640, 768, 960])}
-            sizes={
-              compact
-                ? "(max-width: 767px) 50vw, 25vw"
-                : "(max-width: 767px) 100vw, 25vw"
-            }
-            alt={`${brand} ${model}`.trim() || "Veículo seminovo"}
-            width={960}
-            height={640}
-            loading={isAboveTheFold || eagerImage ? "eager" : "lazy"}
-            fetchPriority={
-              delay === 0 ? "high" : deferOffscreenPaint ? "low" : "auto"
-            }
-            decoding={delay === 0 ? "sync" : "async"}
-            className={`!border-0 w-full h-full object-contain transition-transform duration-700 ${warrantyStamp || powertrainStamp ? "" : "group-hover:scale-105"} drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] ${isSold ? "grayscale-[0.25]" : ""}`}
-          />
+          {tradeEvaluation?.photosPending ? (
+            <span className="flex h-full flex-col items-center justify-center gap-1 text-sm font-semibold text-[#50616a]">
+              <Camera size={24} strokeWidth={1.5} aria-hidden="true" />
+              Fotos em preparação
+            </span>
+          ) : (
+            <img
+              src={optimizeStockImage(image, compact ? 640 : 960)}
+              srcSet={stockImageSrcSet(image, [320, 480, 640, 768, 960])}
+              sizes={
+                compact
+                  ? "(max-width: 767px) 50vw, 25vw"
+                  : "(max-width: 767px) 100vw, 25vw"
+              }
+              alt={`${brand} ${model}`.trim() || "Veículo seminovo"}
+              width={960}
+              height={640}
+              loading={isAboveTheFold || eagerImage ? "eager" : "lazy"}
+              fetchPriority={
+                delay === 0 ? "high" : deferOffscreenPaint ? "low" : "auto"
+              }
+              decoding={delay === 0 ? "sync" : "async"}
+              className={`!border-0 w-full h-full object-contain transition-transform duration-700 ${warrantyStamp || powertrainStamp ? "" : "group-hover:scale-105"} drop-shadow-[0_20px_30px_rgba(0,0,0,0.15)] ${isSold ? "grayscale-[0.25]" : ""}`}
+            />
+          )}
           {isSold && (
             <div
               aria-hidden="true"
@@ -292,6 +311,9 @@ export function CardsHero({
               : "gap-2 pt-4 short1600:gap-1.5 short1600:pt-2"
           }`}
         >
+          {tradeEvaluation && (
+            <span className="text-xs font-semibold text-slate-600">Preço na troca</span>
+          )}
           <div
             className={`!border-0 w-full min-w-0 flex items-end ${
               compact
@@ -340,6 +362,12 @@ export function CardsHero({
 
           {!isSold && <VehicleFipeOfferNote offer={fipeOffer} compact />}
 
+          {tradeEvaluation?.changeLabel && (
+            <p className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-950">
+              <span>Troco estimado</span> <strong>{tradeEvaluation.changeLabel}</strong>
+            </p>
+          )}
+
           {isSold ? (
             <div
               className={`!border-0 box-border flex w-full min-w-0 items-center justify-center rounded-full border border-[#00283C]/15 bg-[#F3F5F6] font-bold text-[#00283C] ${
@@ -354,21 +382,36 @@ export function CardsHero({
             /* "Ver carro" sempre; WhatsApp divide a linha quando existir.
                Muita gente não sabe que a foto é clicável. */
             <div className="!border-0 flex w-full min-w-0 items-stretch gap-1.5">
-              <button
-                type="button"
-                data-card-action="ver_carro"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onOpen?.("button");
-                }}
-                className={`!border-0 inline-flex min-w-0 flex-1 items-center justify-center gap-1 rounded-full bg-[#00283C] font-bold uppercase text-white transition-colors hover:bg-[#003d5c] ${
-                  compact
-                    ? "h-11 px-2 text-[11px] tracking-normal whitespace-nowrap"
-                    : "h-11 px-3 text-[11px] tracking-wide md:h-9 [@media(pointer:coarse)]:min-h-11 short1600:text-[10px] short1600:whitespace-nowrap"
-                }`}
-              >
-                Ver carro
-              </button>
+              {tradeEvaluation ? (
+                <a
+                  href={tradeEvaluation.detailsHref}
+                  data-card-action="ver_carro"
+                  aria-label={`Ver ficha de ${brand} ${model} ${year}`}
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) {
+                      return;
+                    }
+                    event.preventDefault();
+                    onOpen?.("button");
+                  }}
+                  className={openButtonClass}
+                >
+                  Ver carro
+                </a>
+              ) : (
+                <button
+                  type="button"
+                  data-card-action="ver_carro"
+                  onClick={(event) => {
+                    event.stopPropagation();
+                    onOpen?.("button");
+                  }}
+                  className={openButtonClass}
+                >
+                  Ver carro
+                </button>
+              )}
               {whatsAppHref && (
                 <a
                   href={whatsAppHref}
@@ -392,6 +435,19 @@ export function CardsHero({
                 </a>
               )}
             </div>
+          )}
+          {tradeEvaluation && !isSold && (
+            <button
+              type="button"
+              aria-label={`Avaliar minha troca por ${brand} ${model} com o iAN`}
+              onClick={(event) => {
+                event.stopPropagation();
+                tradeEvaluation.onEvaluate();
+              }}
+              className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-[#087A37] px-3 py-2 text-sm font-bold text-white hover:bg-[#075E54] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#075E54]"
+            >
+              <MessageCircle size={16} aria-hidden="true" /> Avaliar minha troca
+            </button>
           )}
         </div>
       </div>

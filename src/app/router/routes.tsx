@@ -466,6 +466,8 @@ const entregasRoute = createRoute({
 });
 
 type SeminovosRouteSearch = {
+  ordem?: "recomendados" | "ano-desc" | "az" | "preco-asc" | "preco-desc";
+  disponiveis?: "1";
   busca?: string;
   marca?: string;
   modelo?: string;
@@ -485,14 +487,17 @@ const seminovosRoute = createRoute({
   component: SeminovosPage,
   validateSearch: (search: Record<string, unknown>): SeminovosRouteSearch => {
     return {
+      ordem: ["recomendados", "ano-desc", "az", "preco-asc", "preco-desc"].includes(String(search.ordem))
+        ? search.ordem as SeminovosRouteSearch["ordem"] : undefined,
+      disponiveis: String(search.disponiveis) === "1" ? "1" : undefined,
       busca:
         typeof search.busca === "string"
           ? search.busca.slice(0, 120) || undefined
           : undefined,
       marca: (search.marca as string) || undefined,
       modelo: (search.modelo as string) || undefined,
-      precoMin: (search.precoMin as string) || undefined,
-      precoMax: (search.precoMax as string) || undefined,
+      precoMin: search.precoMin != null ? String(search.precoMin) || undefined : undefined,
+      precoMax: search.precoMax != null ? String(search.precoMax) || undefined : undefined,
       anoMin: (search.anoMin as string) || undefined,
       anoMax: (search.anoMax as string) || undefined,
       cambio: (search.cambio as string) || undefined,

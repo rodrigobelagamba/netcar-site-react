@@ -16,7 +16,8 @@ import { useVehicleFipeOffer } from "@/lib/useVehicleFipeOffer";
 import type { FipeOfferVehicle } from "@/lib/vehicleFipeOffer";
 import type { WarrantyCatalogVehicle } from "@/lib/factoryWarranty";
 import type { VehicleImagesSite } from "@/catalog/endpoints/vehicles";
-import { resolveVehicleCoverImage } from "@/lib/vehicleCoverImage";
+import { resolveVehicleCoverImage, VEHICLE_COVER_PLACEHOLDER } from "@/lib/vehicleCoverImage";
+import { stockGalleryPreviewSource } from "@/lib/images";
 import { SHOW_CAMPAIGN_STAMP } from "@/config/features";
 import {
   getVehicleMerchandising,
@@ -63,6 +64,12 @@ export interface VehicleCardProps {
   fastAnimation?: boolean;
   eagerImage?: boolean;
   showWhatsAppInterest?: boolean;
+  /** Valores já calculados pela simulação, em centavos. */
+  tradeEvaluation?: {
+    priceCents: number;
+    changeCents: number | null;
+    onEvaluate: () => void;
+  };
   whatsAppSource?: string;
   /** Número já resolvido pelo componente da lista, evitando uma query por card. */
   whatsAppNumber?: string;
@@ -102,6 +109,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
   fastAnimation = false,
   eagerImage = false,
   showWhatsAppInterest = false,
+  tradeEvaluation,
   whatsAppSource = "home_destaques",
   whatsAppNumber = DEFAULT_SALES_WHATSAPP,
   compact = false,
@@ -111,7 +119,11 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
 }: VehicleCardProps) {
   const navigate = useNavigate();
 
-  const mainImage = resolveVehicleCoverImage({ images, imagens_site }, compact);
+  const cover = resolveVehicleCoverImage({ images, imagens_site }, compact);
+  const galleryPhoto = imagens_site?.tem_fotos && imagens_site.galeria?.[0];
+  const mainImage = tradeEvaluation && cover === VEHICLE_COVER_PLACEHOLDER && galleryPhoto
+    ? stockGalleryPreviewSource(galleryPhoto)
+    : cover;
 
   const sanitizeFormattedPrice = (formatted?: string) =>
     formatted ? formatted.replace(/<[^>]*>/g, "") : "";
@@ -128,6 +140,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
     typeof price === "number" && Number.isFinite(price) ? price : 0;
 
   const shouldShowPriceComparison =
+    !tradeEvaluation &&
     SHOW_CAMPAIGN_STAMP &&
     tradePriceValue !== undefined &&
     tradePriceValue > basePriceValue;
@@ -160,7 +173,8 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
   const isSold = !price || price <= 0;
   const { warrantyStamp, tractionBatteryStamp, powertrainStamp } =
     useFactoryWarrantyStamps(!isSold && warrantyVehicle?.id === id ? warrantyVehicle : undefined);
-  const fipeOffer = useVehicleFipeOffer(!isSold && warrantyVehicle?.id === id ? {
+  const fipePriceApplies = !tradeEvaluation || tradeEvaluation.priceCents === Math.round(price * 100);
+  const fipeOffer = useVehicleFipeOffer(fipePriceApplies && !isSold && warrantyVehicle?.id === id ? {
     ...warrantyVehicle,
     id, price, marca, modelo, year, anoFabricacao,
     // Hub cards already carry the canonical vehicle but may omit these
@@ -191,6 +205,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
     );
   };
 
+  const detailsHref = `/veiculo/${generateVehicleSlug({ modelo: modelo || name, marca, year, placa, id })}`;
   const openVehicle = (via: "button" | "card") => {
     emitFocus();
     trackVehicleCardOpen({
@@ -218,20 +233,13 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
     }
     window.scrollTo({ top: 0, behavior: "instant" });
 
-    const slug = generateVehicleSlug({
-      modelo: modelo || name,
-      marca,
-      year,
-      placa,
-      id,
-    });
-    navigate({ to: `/veiculo/${slug}` });
+    navigate({ to: detailsHref });
   };
   const handleClick = () => openVehicle("card");
 
   const tradeModelLabel = model || name;
   const waMessages =
-    showWhatsAppInterest && !isSold
+    showWhatsAppInterest && !isSold && !tradeEvaluation
       ? vehicleWhatsAppMessages(
           vehicleLabel,
           tradeModelLabel,
@@ -247,6 +255,9 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
   const financeHref = waMessages
     ? buildWhatsAppUrl(whatsAppNumber, waMessages.finance)
     : undefined;
+
+  let displayPrice = fipeOffer ? formatPrice(price) : priceFormatted;
+  if (tradeEvaluation) displayPrice = formatPrice(tradeEvaluation.priceCents / 100);
 
   const card = (
     <CardsHero
@@ -264,7 +275,13 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
       tractionBatteryStamp={tractionBatteryStamp}
       powertrainStamp={powertrainStamp}
       proofBadge={isSold || !hasIcheck ? undefined : "i-CHECK"}
-      price={fipeOffer ? formatPrice(price) : priceFormatted}
+      price={displayPrice}
+      tradeEvaluation={tradeEvaluation && {
+        detailsHref,
+        changeLabel: tradeEvaluation.changeCents === null ? undefined : formatPrice(tradeEvaluation.changeCents / 100),
+        photosPending: imagens_site?.tem_fotos === 0 || mainImage === VEHICLE_COVER_PLACEHOLDER,
+        onEvaluate: tradeEvaluation.onEvaluate,
+      }}
       previousPrice={previousPriceFormatted}
       showPriceComparison={shouldShowPriceComparison}
       fipeOffer={fipeOffer}

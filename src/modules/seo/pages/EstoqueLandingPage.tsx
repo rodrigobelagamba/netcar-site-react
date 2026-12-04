@@ -14,6 +14,7 @@ import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizac
 import { IanBot } from "@/design-system/components/layout/IanBot";
 import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
+import { isPriceSelection, priceSelectionSearch, verifiedStock } from "@/lib/stockPriceSelection.mjs";
 import { RegionalActionCtas } from "@/modules/seo/components/RegionalActionCtas";
 import { RegionalTrustSignals } from "@/modules/seo/components/RegionalTrustSignals";
 import { GoogleReviewsHighlight } from "@/modules/seo/components/GoogleReviewsHighlight";
@@ -35,6 +36,11 @@ import {
 export function EstoqueLandingPage() {
   const { landingSlug } = useParams({ from: "/comprar-{$landingSlug}" });
   const landing = getLandingPage(landingSlug);
+  const byPrice = Boolean(landing && isPriceSelection(landing.type));
+  const selectionSearch = byPrice && landing
+    ? { ...emptySeminovosSearch, ...priceSelectionSearch(landing.filters) }
+    : emptySeminovosSearch;
+  const selectionLabel = byPrice ? "Ver todos desta seleção" : "Ver todo o estoque";
   const { data: whatsapp } = useWhatsAppQuery();
   const modelSearch = resolveModelSearchContact(landing);
   const modelSearchHref = modelSearch
@@ -44,19 +50,15 @@ export function EstoqueLandingPage() {
       )
     : undefined;
 
-  const {
-    data: vehicles,
-    isLoading,
-    isError,
-    isFetching,
-    refetch,
-  } = useVehiclesQuery(
+  const stock = useVehiclesQuery(
     { fetchAll: true },
     {
       enabled: !!landing,
       refreshImmediately: true,
     },
   );
+  const { isLoading, isError, isFetching, refetch } = stock;
+  const vehicles = byPrice ? verifiedStock(stock) : stock.data;
   const availableVehicles = useMemo(
     () =>
       landing
@@ -66,10 +68,10 @@ export function EstoqueLandingPage() {
                 Number(vehicle.price || 0) > 0 &&
                 matchesLandingFilters(vehicle, landing.filters),
             ),
-            "az",
+            byPrice ? "preco-asc" : "az",
           )
         : [],
-    [landing, vehicles],
+    [landing, vehicles, byPrice],
   );
   const visibleVehicles = useMemo(
     () => availableVehicles.slice(0, 12),
@@ -88,7 +90,7 @@ export function EstoqueLandingPage() {
   );
   const hasStockData = Array.isArray(vehicles);
   const waitingForStock =
-    isLoading || (isFetching && availableVehicles.length === 0);
+    !isError && (isLoading || (byPrice && vehicles === undefined) || (isFetching && availableVehicles.length === 0));
   const currentStock =
     hasStockData && !isError && !waitingForStock ? availableVehicles : null;
   const paragraphs = useMemo(
@@ -185,9 +187,9 @@ export function EstoqueLandingPage() {
         <RegionalActionCtas
           className="mt-6"
           waText={`estou procurando ${landing.name.toLowerCase()} em Esteio.`}
-          stockSearch={emptySeminovosSearch}
-          stockLabel="Ver todo o estoque"
-          stockSubtitle="Confira todos os carros da Netcar"
+          stockSearch={selectionSearch}
+          stockLabel={selectionLabel}
+          stockSubtitle={byPrice ? "Do menor para o maior preço" : "Confira todos os carros da Netcar"}
           waSubtitle="Consulte troca ou financiamento"
           primary="stock"
         />
@@ -249,17 +251,17 @@ export function EstoqueLandingPage() {
               )}
               <Link
                 to="/seminovos"
-                search={emptySeminovosSearch}
+                search={selectionSearch}
                 data-regional-action="view_stock_all"
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#00283C] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#00435a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008C95] focus-visible:ring-offset-2 sm:ml-auto sm:w-auto"
               >
-                Ver todo o estoque
+                {selectionLabel}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
             </div>
             <p className="mt-2 text-sm text-gray-600">
               {availableVehicles.length > visibleVehicles.length
-                ? `Mostrando ${visibleVehicles.length} de ${availableVehicles.length} anúncios, em ordem alfabética.`
+                ? `Mostrando ${visibleVehicles.length} de ${availableVehicles.length} anúncios, ${byPrice ? "do menor para o maior preço" : "em ordem alfabética"}.`
                 : "Confira o preço e abra a ficha do carro que chamou sua atenção."}
               {landing.type === "faixa" &&
                 " O filtro considera o preço total anunciado do carro."}
@@ -350,12 +352,12 @@ export function EstoqueLandingPage() {
             <div className="mt-10 flex justify-center">
               <Link
                 to="/seminovos"
-                search={emptySeminovosSearch}
+                search={selectionSearch}
                 data-regional-action="view_stock_more"
                 className="inline-flex w-full max-w-md items-center justify-center gap-2.5 rounded-full bg-[#00283C] px-8 py-4 text-base font-black uppercase tracking-wider text-white shadow-[0_12px_32px_rgba(0,40,60,0.28)] transition-all hover:bg-[#00435a] hover:shadow-[0_16px_40px_rgba(0,40,60,0.34)] active:scale-[0.98] sm:w-auto"
               >
                 <span className="button-text-shimmer-on-dark">
-                  Ver todo o estoque
+                  {selectionLabel}
                 </span>
                 <ArrowRight className="h-5 w-5" />
               </Link>

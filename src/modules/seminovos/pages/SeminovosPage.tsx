@@ -17,6 +17,7 @@ import { useMetaTags } from "@/hooks/useMetaTags";
 import { matchesVehicleSearch, parseVehicleSearch } from "@/lib/vehicleSearch";
 import { matchesVehicleBrand } from "@/lib/vehicleBrand";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
+import { isAutomaticFamilyFilter, isAutomaticTransmission, verifiedStock } from "@/lib/stockPriceSelection.mjs";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
 import {
@@ -205,7 +206,7 @@ export function SeminovosPage() {
       categoria?: string;
       fetchAll: boolean;
       includeSold: boolean;
-    } = { fetchAll: true, includeSold: true };
+    } = { fetchAll: true, includeSold: search.disponiveis !== "1" };
 
     // Só adiciona campos que têm valores definidos
     if (search.marca) query.marca = search.marca;
@@ -214,7 +215,8 @@ export function SeminovosPage() {
     if (search.precoMax) query.precoMax = search.precoMax;
     if (search.anoMin) query.anoMin = search.anoMin;
     if (search.anoMax) query.anoMax = search.anoMax;
-    if (search.cambio) query.cambio = search.cambio;
+    // A API pode cadastrar CVT separadamente. A família automática é filtrada após a paginação.
+    if (search.cambio && !isAutomaticFamilyFilter(search.cambio)) query.cambio = search.cambio;
     if (search.combustivel) query.combustivel = search.combustivel;
     if (search.cor) query.cor = search.cor;
     // Categoria é aplicada localmente após baixar o XML completo. A fonte traz
@@ -223,6 +225,7 @@ export function SeminovosPage() {
     // Retorna o objeto mesmo se vazio (para buscar todos os veículos)
     return query;
   }, [
+    search.disponiveis,
     search.marca,
     search.modelo,
     search.precoMin,
@@ -235,13 +238,12 @@ export function SeminovosPage() {
     search.categoria,
   ]);
 
-  const {
-    data: vehicles,
-    isLoading,
-    isFetching: isRefreshingVehicles,
-  } = useVehiclesQuery(vehiclesQuery, {
-    refreshImmediately: true,
-  });
+  const catalog = useVehiclesQuery(vehiclesQuery, { refreshImmediately: true });
+  const requiresCurrentStock = search.disponiveis === "1";
+  const vehicles = requiresCurrentStock ? verifiedStock(catalog) : catalog.data;
+  const catalogError = requiresCurrentStock && catalog.isError;
+  const isRefreshingVehicles = catalog.isFetching;
+  const isLoading = catalog.isLoading || (requiresCurrentStock && !catalogError && vehicles === undefined);
   const { data: stockData } = useAllStockDataQuery();
   const { data: whatsapp } = useWhatsAppQuery();
   const whatsAppNumber = whatsapp?.numero || DEFAULT_SALES_WHATSAPP;
@@ -408,7 +410,7 @@ export function SeminovosPage() {
   const [cambio, setCambio] = useState(search.cambio || "");
   const [combustivel, setCombustivel] = useState(search.combustivel || "");
   const [cor, setCor] = useState(search.cor || "");
-  const [sortBy, setSortBy] = useState<ShowroomSortOption>("az");
+  const sortBy = search.ordem ?? "az";
   const [areFiltersVisible, setAreFiltersVisible] = useState(false);
   const pendingFilterTrackingRef = useRef<string | null>(null);
 
@@ -457,6 +459,8 @@ export function SeminovosPage() {
       search: {
         ...nextFilters,
         busca: search.busca,
+        ordem: search.ordem,
+        disponiveis: search.disponiveis,
       },
       resetScroll: false,
     });
@@ -482,6 +486,8 @@ export function SeminovosPage() {
       search: {
         ...nextFilters,
         busca: search.busca,
+        ordem: search.ordem,
+        disponiveis: search.disponiveis,
       },
     });
     setAreFiltersVisible(false);
@@ -501,7 +507,7 @@ export function SeminovosPage() {
     setCor("");
     navigate({
       to: "/seminovos",
-      search: emptySeminovosSearch,
+      search: { ...emptySeminovosSearch, ordem: search.ordem },
     });
     setAreFiltersVisible(false);
   };
@@ -639,6 +645,10 @@ export function SeminovosPage() {
 
     let filtered = [...vehicles];
 
+    if (search.disponiveis === "1") filtered = filtered.filter(isAvailableVehicle);
+    if (isAutomaticFamilyFilter(search.cambio)) {
+      filtered = filtered.filter((vehicle) => isAutomaticTransmission(vehicle.cambio));
+    }
     // Filtro por categoria (fallback caso a API não filtre corretamente)
     if (search.categoria) {
       const categoriaUpper = search.categoria.toUpperCase();
@@ -663,7 +673,7 @@ export function SeminovosPage() {
     }
 
     return filtered;
-  }, [vehicles, search.categoria, search.combustivel]);
+  }, [vehicles, search.categoria, search.cambio, search.combustivel, search.disponiveis]);
 
   const filteredAndSortedVehicles = useMemo(() => {
     const filtered = search.busca
@@ -1070,9 +1080,10 @@ export function SeminovosPage() {
               <div className="relative min-w-0">
                 <select
                   value={sortBy}
-                  onChange={(event) =>
-                    setSortBy(event.target.value as ShowroomSortOption)
-                  }
+                  onChange={(event) => {
+                    const ordem = event.target.value as ShowroomSortOption;
+                    void navigate({ to: "/seminovos", search: (previous) => ({ ...previous, ordem }), resetScroll: false });
+                  }}
                   className="min-h-[34px] max-w-[190px] appearance-none rounded-lg border border-[#00283C]/10 bg-white px-2.5 pr-7 text-xs font-semibold text-fg focus:outline-none focus:ring-2 focus:ring-primary/20 sm:min-h-11 sm:px-3 sm:pr-8 sm:text-sm"
                 >
                   <option value="recomendados">Recomendados</option>
@@ -1346,7 +1357,9 @@ export function SeminovosPage() {
                 aria-live="polite"
                 aria-atomic="true"
               >
-                {isLoading || isRefreshingVehicles ? (
+                {catalogError ? (
+                  "Estoque indisponível"
+                ) : isLoading || isRefreshingVehicles ? (
                   "Atualizando estoque…"
                 ) : (
                   <>
@@ -1437,6 +1450,13 @@ export function SeminovosPage() {
                   className="h-[340px] animate-pulse rounded-[24px] bg-slate-100 p-4 sm:h-[430px] sm:rounded-[32px]"
                 />
               ))}
+            </div>
+          ) : catalogError ? (
+            <div role="status" className="mx-auto max-w-2xl space-y-3 py-10 text-center">
+              <p>Não foi possível atualizar o estoque.</p>
+              <button type="button" onClick={() => void catalog.refetch()} className="min-h-11 px-4 font-semibold text-primary underline">
+                Tentar novamente
+              </button>
             </div>
           ) : availableVehicles.length === 0 && soldVehicles.length === 0 ? (
             <div className="mx-auto max-w-2xl space-y-4 py-10 text-center">

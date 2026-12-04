@@ -42,7 +42,7 @@ function netcar_showcase_score($vehicle, $priorities)
         + ($configured > 0 ? $configured : $automatic);
 }
 
-function netcar_showcase_selection($stock, $config)
+function netcar_showcase_selection($stock, $config, &$total = null)
 {
     if (!is_array($stock) || !is_array($config) || ($config['version'] ?? $config['v'] ?? null) !== 1
         || !in_array($config['mode'] ?? '', array('ids', 'selection'), true)) return null;
@@ -77,7 +77,8 @@ function netcar_showcase_selection($stock, $config)
             }));
         }
         $order = $config['order'] ?? 'photos';
-        if (!in_array($order, array('recommended', 'photos', 'api'), true)) return null;
+        if (!in_array($order, array('recommended', 'photos', 'api', 'price'), true)) return null;
+        if ($order === 'price') usort($rows, 'netcar_stock_price_compare');
         if ($order === 'recommended') {
             $priorities = json_decode((string) @file_get_contents(__DIR__ . '/showcase-priorities.json'), true);
             $priorities = is_array($priorities) ? $priorities : array();
@@ -93,12 +94,16 @@ function netcar_showcase_selection($stock, $config)
             );
         }
     }
+    $total = count($rows);
     return array_slice($rows, 0, $limit);
 }
 
-function netcar_showcase_fragment($rows, $config)
+function netcar_showcase_fragment($rows, $config, $total = null)
 {
     $html = empty($config['heading']) ? '' : '<h2>' . seo_h($config['heading']) . '</h2>';
+    if (($config['order'] ?? '') === 'price' && $total > count($rows)) {
+        $html .= '<p>Mostrando ' . count($rows) . ' de ' . $total . ' veículos, do menor para o maior preço.</p>';
+    }
     if (!$rows) $html .= '<p>Nenhum veículo anunciado nesta seleção no momento. Consulte o estoque atual ou fale com a equipe.</p>';
     else {
         $html .= '<div class="blog-cars">';
@@ -128,10 +133,10 @@ function netcar_showcase_html($source, $stock, $canonical)
     $count = 0;
     $source = preg_replace_callback('#<!--netcar:showcase:([A-Za-z0-9+/=]+):start-->.*?<!--netcar:showcase:end-->#s', function ($match) use ($stock, &$visible, &$failed) {
         $config = json_decode((string) base64_decode($match[1], true), true);
-        $rows = netcar_showcase_selection($stock, $config);
+        $rows = netcar_showcase_selection($stock, $config, $total);
         if ($rows === null) { $failed = true; return ''; }
         foreach ($rows as $vehicle) $visible[(string) $vehicle['id']] = $vehicle;
-        return netcar_showcase_fragment($rows, $config);
+        return netcar_showcase_fragment($rows, $config, $total);
     }, $source, -1, $count);
     if ($source === null || $failed || strpos($source, '<!--netcar:showcase:') !== false) return null;
     // Pages without inventory stay independent of stock availability.

@@ -73,6 +73,37 @@ check_showcase(strpos($editorial, '20019') !== false && strpos($editorial, '127.
 check_showcase(strpos($editorial, '20018') === false && strpos($editorial, '20020') === false, 'article removes missing citation without substituting unrelated unit');
 $reactivated = netcar_showcase_html($head . showcase_marker($editorialConfig) . '</body></html>', array($old, $changed), $canonical);
 check_showcase(strpos($reactivated, '20018') !== false, 'returned exact-ID vehicle reappears');
+function selection_vehicle($id, $price, $extra = array()) {
+    return array_merge(showcase_vehicle($id, 'MODELO', $price), array('categoria' => 'SUV'), $extra);
+}
+$priceInventory = array(
+    selection_vehicle(22, 90000, array('cambio' => 'CVT')),
+    selection_vehicle(7, 90000, array('cambio' => 'AUTOMÁTICO')),
+    selection_vehicle(41, 100000, array('cambio' => 'CVT')),
+    selection_vehicle(31, 100000.01),
+    selection_vehicle(1, 80000, array('cambio' => 'MANUAL')),
+    selection_vehicle(2, 0, array('cambio' => 'CVT')),
+);
+$stockUrl = netcar_price_selection_url(array('categoria' => 'SUV', 'cambio' => 'AUTOMATICO', 'precoMax' => 100000));
+$routerUrl = '/seminovos?categoria=SUV&cambio=AUTOMATICO&precoMax=%22100000%22&ordem=preco-asc&disponiveis=%221%22';
+foreach (array($stockUrl, $routerUrl) as $requestUri) {
+    $filters = netcar_catalog_price_request($requestUri);
+    check_showcase($filters['filters'] === array('categoria' => 'SUV', 'cambio' => 'AUTOMATICO', 'precoMax' => 100000.0), 'ordinary and TanStack URLs preserve the same intersection');
+    check_showcase(array_column(netcar_landing_selection($priceInventory, $filters), 'id') === array('7', '22', '41'), 'destination honors availability, automatic/CVT, ceiling, cents, and numeric ID tie-break');
+}
+check_showcase(netcar_landing_matches($priceInventory[0], array('cambio' => 'CVT')) && !netcar_landing_matches($priceInventory[1], array('cambio' => 'CVT')), 'explicit CVT search stays specific');
+check_showcase(netcar_catalog_price_request('/seminovos') === null, 'general stock keeps existing behavior');
+
+$automaticPrices = array_replace($config, array('limit' => 2, 'order' => 'price', 'match' => array('field' => 'cambio', 'pattern' => 'automatic|cvt')));
+$cvtWithoutPhotos = showcase_vehicle(10, 'AUTO CVT', 42000, false);
+$cvtWithoutPhotos['cambio'] = 'CVT';
+$tie = showcase_vehicle(7, 'AUTOMÁTICO', 42000);
+$manualCheap = showcase_vehicle(2, 'MANUAL', 18000);
+$manualCheap['cambio'] = 'MANUAL';
+$lowest = netcar_showcase_selection(array($manualCheap, $old, $cvtWithoutPhotos, $tie, $noPrice), $automaticPrices, $automaticCount);
+check_showcase($automaticCount === 3 && strpos(netcar_showcase_fragment($lowest, $automaticPrices, $automaticCount), 'Mostrando 2 de 3 veículos') !== false, 'price preview discloses its full eligible count before the cap');
+check_showcase(array_column($lowest, 'id') === array('7', '10'), 'automatic preview sorts before slicing, accepts CVT without photos, excludes manual and sold, and breaks price ties by numeric ID');
+
 $empty = netcar_showcase_html($template, array($noPrice), $canonical);
 check_showcase(is_string($empty) && strpos($empty, 'STALE-') === false && strpos($empty, 'class="blog-car"') === false, 'confirmed zero active units clear old offer cards');
 check_showcase(showcase_schema($empty)['numberOfItems'] === 0, 'empty current selection has zero schema offers');

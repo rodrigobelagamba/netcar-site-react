@@ -1,4 +1,5 @@
 import type { Vehicle } from "@/catalog/endpoints/vehicles";
+import { compareStockPrice } from "./stockPriceSelection.mjs";
 import { getVehicleMerchandisingPriority } from "@/lib/vehicleMerchandising";
 
 export type ShowroomSortOption =
@@ -89,8 +90,7 @@ export function sortShowroomVehicles(
       }
       case "preco-asc": {
         if (isSold(left) !== isSold(right)) return isSold(left) ? 1 : -1;
-        const priceDiff = Number(left.price || 0) - Number(right.price || 0);
-        return priceDiff || compareModel(left, right);
+        return compareStockPrice(left, right);
       }
       case "preco-desc": {
         if (isSold(left) !== isSold(right)) return isSold(left) ? 1 : -1;

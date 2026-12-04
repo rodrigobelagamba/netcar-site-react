@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { modelLanding, priceLanding, marcaLanding } from "../generate-landings.js";
+import { modelLanding, priceLanding, marcaLanding, STOCK_CUTS } from "../generate-landings.js";
 import { MODEL_BUYER_GUIDES } from "../lib/model-buyer-guides.mjs";
 import { MODEL_HUBS } from "../lib/stock-model-hubs.mjs";
 
@@ -77,6 +77,17 @@ test("budget count requires both the price and transmission filters", () => {
   assert.deepEqual(landing.filters, budget.filters);
   assert.match(landing.paragraphs[0], /preço total anunciado/);
   assert.match(landing.paragraphs[0], /sujeita à análise de crédito/);
+});
+
+test("a seleção até R$ 60 mil inclui o teto e só indexa quando tem oferta", () => {
+  const landing = STOCK_CUTS.find(({ slug }) => slug === "carros-ate-60-mil");
+  assert.deepEqual(landing.filters, { precoMax: 60000 });
+  assert.ok(landing.faq.some(({ q }) => q.includes("dois usados de até R$ 60 mil")));
+  const matches = [35900, 42900, 51900, 60000].map((valor) => vehicle({ valor }));
+  const outOfRange = [0, 60000.01, 81000].map((valor) => vehicle({ valor }));
+  assert.equal(priceLanding(landing, [...matches, ...outOfRange]).count, 4);
+  assert.equal(priceLanding(landing, matches).indexable, true);
+  assert.equal(priceLanding(landing, matches.slice(1)).indexable, false);
 });
 
 test("budget copy does not retain the count or price range from a build", () => {

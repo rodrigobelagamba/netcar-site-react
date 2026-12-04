@@ -1,3 +1,5 @@
+import { priceSelectionSearch } from "./stockPriceSelection.mjs";
+
 export const emptySeminovosSearch = {
   busca: undefined,
   marca: undefined,
@@ -14,5 +16,5 @@ export const emptySeminovosSearch = {
 
 export const automaticSeminovosSearch = {
   ...emptySeminovosSearch,
-  cambio: "Automatico" as const,
+  ...priceSelectionSearch({ cambio: "Automatico" }),
 };

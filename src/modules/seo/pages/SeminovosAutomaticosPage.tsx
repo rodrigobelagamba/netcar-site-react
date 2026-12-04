@@ -7,34 +7,24 @@ import { VehicleCard } from "@/design-system/components/patterns/VehicleCard";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
 import { automaticSeminovosSearch } from "@/lib/seminovos-search";
-import { isAvailableHomeStockVehicle } from "@/lib/homeStock";
+import { compareStockPrice, isAutomaticTransmission, verifiedStock } from "@/lib/stockPriceSelection.mjs";
 import { RegionalActionCtas } from "@/modules/seo/components/RegionalActionCtas";
 import { RegionalTrustSignals } from "@/modules/seo/components/RegionalTrustSignals";
 import { RegionalSeoHero } from "@/modules/seo/components/RegionalSeoHero";
 
 export function SeminovosAutomaticosPage() {
-  const {
-    data: vehicles,
-    isLoading,
-    isError,
-    isFetching,
-    refetch,
-  } = useVehiclesQuery({ fetchAll: true }, { refreshImmediately: true });
+  const stock = useVehiclesQuery({ fetchAll: true }, { refreshImmediately: true });
+  const { isLoading, isFetching, isError, refetch } = stock;
+  const vehicles = verifiedStock(stock);
   const availableVehicles = useMemo(
     () =>
-      (isError ? [] : (vehicles ?? [])).filter(
-        (vehicle) =>
-          isAvailableHomeStockVehicle(vehicle) &&
-          /automat|cvt/i.test(
-            (vehicle.cambio ?? "")
-              .normalize("NFD")
-              .replace(/[\u0300-\u036f]/g, ""),
-          ),
-      ),
-    [vehicles, isError],
+      (vehicles ?? [])
+        .filter((vehicle) => Number(vehicle.price) > 0 && isAutomaticTransmission(vehicle.cambio))
+        .sort(compareStockPrice),
+    [vehicles],
   );
   const waitingForStock =
-    !isError && (isLoading || (isFetching && availableVehicles.length === 0));
+    !isError && (isLoading || vehicles === undefined);
 
   useMetaTags({
     title: "Seminovos automáticos na Grande Porto Alegre | Netcar",
@@ -83,33 +73,38 @@ export function SeminovosAutomaticosPage() {
           {waitingForStock ? (
             <p className="text-gray-500">Carregando estoque...</p>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-              {availableVehicles.map((vehicle, index) => (
-                <VehicleCard
-                  key={vehicle.id}
-                  id={vehicle.id}
-                  warrantyVehicle={vehicle}
-                  name={vehicle.modelo || vehicle.name}
-                  price={vehicle.price || 0}
-                  valor_formatado={vehicle.valor_formatado}
-                  year={vehicle.year || new Date().getFullYear()}
-                  anoFabricacao={vehicle.anoFabricacao}
-                  km={vehicle.km || 0}
-                  images={vehicle.images || vehicle.fotos || []}
-                  imagens_site={vehicle.imagens_site}
-                  marca={vehicle.marca}
-                  modelo={vehicle.modelo}
-                  placa={vehicle.placa}
-                  potencia={vehicle.potencia}
-                  pdf={vehicle.pdf}
-                  pdf_url={vehicle.pdf_url}
-                  diferenciais={vehicle.diferenciais}
-                  showWhatsAppInterest
-                  whatsAppSource="automaticos_landing"
-                  delay={index}
-                />
-              ))}
-            </div>
+            <>
+              {availableVehicles.length > 12 && (
+                <p className="mb-4 text-gray-600">Mostrando 12 de {availableVehicles.length} automáticos, do menor para o maior preço.</p>
+              )}
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                {availableVehicles.slice(0, 12).map((vehicle, index) => (
+                  <VehicleCard
+                    key={vehicle.id}
+                    id={vehicle.id}
+                    warrantyVehicle={vehicle}
+                    name={vehicle.modelo || vehicle.name}
+                    price={vehicle.price || 0}
+                    valor_formatado={vehicle.valor_formatado}
+                    year={vehicle.year || new Date().getFullYear()}
+                    anoFabricacao={vehicle.anoFabricacao}
+                    km={vehicle.km || 0}
+                    images={vehicle.images || vehicle.fotos || []}
+                    imagens_site={vehicle.imagens_site}
+                    marca={vehicle.marca}
+                    modelo={vehicle.modelo}
+                    placa={vehicle.placa}
+                    potencia={vehicle.potencia}
+                    pdf={vehicle.pdf}
+                    pdf_url={vehicle.pdf_url}
+                    diferenciais={vehicle.diferenciais}
+                    showWhatsAppInterest
+                    whatsAppSource="automaticos_landing"
+                    delay={index}
+                  />
+                ))}
+              </div>
+            </>
           )}
 
           {!waitingForStock &&
@@ -130,7 +125,7 @@ export function SeminovosAutomaticosPage() {
                 className="inline-flex w-full max-w-md items-center justify-center gap-2.5 rounded-full bg-[#00283C] px-8 py-4 text-base font-black uppercase tracking-wider text-white shadow-[0_12px_32px_rgba(0,40,60,0.28)] transition-all hover:bg-[#00435a] hover:shadow-[0_16px_40px_rgba(0,40,60,0.34)] active:scale-[0.98] sm:w-auto"
               >
                 <span className="button-text-shimmer-on-dark">
-                  Ver mais carros
+                  Ver todos os automáticos
                 </span>
                 <ArrowRight className="h-5 w-5" />
               </Link>

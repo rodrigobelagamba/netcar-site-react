@@ -16,6 +16,7 @@ import { resolveLandingParagraphs, resolveLandingFaq, resolveModelSearchContact 
 import { privacyPage } from "../src/data/legal/privacy.mjs";
 import { relatedReading } from "../src/lib/blogRelated.mjs";
 import { matchesLandingModel } from "../src/lib/landingModelMatch.mjs";
+import { compareStockPrice, isAutomaticFamilyFilter, isAutomaticTransmission, isPriceSelection, priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
 import {
   homeHeroRotationDay,
   selectHomeHeroVehicles,
@@ -619,8 +620,8 @@ function matchesLandingFilters(vehicle, filters = {}) {
     return false;
   if (
     filters.cambio &&
-    normalizedFilterValue(vehicle.cambio) !==
-      normalizedFilterValue(filters.cambio)
+    (isAutomaticFamilyFilter(filters.cambio) ? !isAutomaticTransmission(vehicle.cambio) :
+      normalizedFilterValue(vehicle.cambio) !== normalizedFilterValue(filters.cambio))
   )
     return false;
   if (
@@ -858,6 +859,7 @@ function stockShowcase({
   ctaLabel,
   ctaHref,
   preserveOrder = false,
+  showPriceCount = false,
   liveSelection = null,
 }) {
   if (!vehicles.length && !liveSelection) return "";
@@ -876,9 +878,11 @@ function stockShowcase({
     img: vehicleCardImage(vehicle),
   }));
   const cta = ctaHref
-    ? `<p><a href="${ctaHref}">${escapeHtml(ctaLabel || "Ver estoque completo")}</a></p>`
+    ? `<p><a href="${escapeHtml(ctaHref)}">${escapeHtml(ctaLabel || "Ver estoque completo")}</a></p>`
     : "";
-  const html = `<h2>${escapeHtml(heading)}</h2>
+  const summary = showPriceCount && vehicles.length > limit
+    ? `<p>Mostrando ${limit} de ${vehicles.length} veículos, do menor para o maior preço.</p>` : "";
+  const html = `<h2>${escapeHtml(heading)}</h2>${summary}
       ${renderSections([{ type: "cars", cars }])}
       ${cta}`;
   return liveSelection ? liveShowcaseMarker({
@@ -888,7 +892,6 @@ function stockShowcase({
 }
 
 function landingCollectionSchema(landing, canonical, vehicles) {
-  const ordered = landingStockOrder(vehicles);
   return {
     "@context": "https://schema.org",
     "@type": "CollectionPage",
@@ -900,7 +903,7 @@ function landingCollectionSchema(landing, canonical, vehicles) {
     mainEntity: {
       "@type": "ItemList",
       numberOfItems: vehicles.length,
-      itemListElement: ordered.slice(0, 12).map((vehicle, index) => ({
+      itemListElement: vehicles.slice(0, 12).map((vehicle, index) => ({
         "@type": "ListItem",
         position: index + 1,
         url: `${SITE}/veiculo/${generateVehicleSlug(vehicle)}`,
@@ -1590,9 +1593,11 @@ for (const landing of landings) {
   const modelSearchHtml = modelSearch
     ? `<aside><h3>${escapeHtml(modelSearch.heading)}</h3><p>${escapeHtml(modelSearch.description)}</p><p><a href="https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(modelSearch.messageBody))}" data-wa-source="landing_model_search" data-wa-intent="stock_help" data-regional-action="whatsapp_model_search">${escapeHtml(modelSearch.label)}</a></p></aside>`
     : "";
-  const landingStock = landingStockOrder(
-    stock.filter((vehicle) => matchesLandingFilters(vehicle, landing.filters)),
-  );
+  const filteredStock = stock.filter((vehicle) => matchesLandingFilters(vehicle, landing.filters));
+  const byPrice = isPriceSelection(landing.type);
+  const landingStock = byPrice ? filteredStock.sort(compareStockPrice) : landingStockOrder(filteredStock);
+  const stockHref = byPrice ? SITE + priceSelectionPath(landing.filters) : SITE + "/seminovos";
+  const stockLabel = byPrice ? "Ver todos desta seleção" : "Ver todo o estoque";
   const currentFaq = resolveLandingFaq(landing, landingStock);
   const faqHtml = currentFaq
     .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
@@ -1605,8 +1610,9 @@ for (const landing of landings) {
         heading: "Veículos desta seleção",
         vehicles: landingStock,
         limit: 12,
-        ctaLabel: "Ver todo o estoque",
-        ctaHref: `${SITE}/seminovos`,
+        ctaLabel: stockLabel,
+        ctaHref: stockHref,
+        showPriceCount: byPrice,
         preserveOrder: true,
       })
     : `<h2>Veículos desta seleção</h2><p>Nenhum veículo anunciado nesta seleção no momento.</p><p>Veja outras opções do estoque ou fale com a equipe sobre o carro e a faixa de preço que procura.</p><p><a href="${SITE}/seminovos">Ver estoque completo</a></p>`;
@@ -1614,10 +1620,10 @@ for (const landing of landings) {
     <article>
       <h1>${escapeHtml(landing.h1)}</h1>
       <p>${escapeHtml(landing.intro)}</p>
-      <p><a href="${SITE}/seminovos">Ver todo o estoque</a> · <a href="${landingWhatsAppLink(landing.name)}">Falar com a Netcar</a></p>
+      <p><a href="${escapeHtml(stockHref)}">${stockLabel}</a> · <a href="${landingWhatsAppLink(landing.name)}">Falar com a Netcar</a></p>
       ${(landing.modelSlugs || []).length ? `<nav aria-label="${escapeHtml(`Modelos da ${landing.name}`)}"><h2>Escolha seu ${escapeHtml(landing.name)}</h2><ul>${landing.modelSlugs.map((slug) => landings.find((model) => model.slug === slug)).filter(Boolean).map((model) => `<li><a href="${SITE}/comprar-${escapeHtml(model.slug)}">${escapeHtml(model.name)}</a></li>`).join("")}</ul></nav>` : ""}
       ${landing.type === "faixa" ? "<p>O filtro considera o preço total anunciado do carro.</p>" : ""}
-      <p><a href="${SITE}/seminovos">Ver todo o estoque</a></p>
+      <p><a href="${escapeHtml(stockHref)}">${stockLabel}</a></p>
       <!--netcar:landing-stock:start-->${availability}<!--netcar:landing-stock:end-->
       ${modelSearchHtml}
       ${relatedLandingsHtml(landing.slug)}
@@ -1626,7 +1632,7 @@ for (const landing of landings) {
       ${(landing.guideLinks || []).length ? `<nav aria-label="${escapeHtml(`Guias para escolher ${landing.name}`)}">${landing.guideLinks.map((link) => `<p><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></p>`).join("")}</nav>` : ""}
       <!--netcar:landing-faq:start-->${faqHtml}<!--netcar:landing-faq:end-->
       <p>
-        <a href="${SITE}/seminovos">Ver estoque completo</a>
+        <a href="${escapeHtml(stockHref)}">${byPrice ? stockLabel : "Ver estoque completo"}</a>
         ·
         <a href="${landingWhatsAppLink(landing.name)}">Falar com a Netcar</a>
       </p>
@@ -1982,10 +1988,13 @@ function renderContentSections(sections) {
 
 for (const page of contentPages) {
   const canonical = `${SITE}/${page.slug}`;
+  const automatic = page.slug === "seminovos-automaticos";
+  const stockHref = SITE + (automatic ? priceSelectionPath({ cambio: "Automatico" }) : "/seminovos");
   const faqHtml = (page.faq || [])
     .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
     .join("");
   const stockMatches = (vehicle) => {
+    if (automatic) return isAutomaticTransmission(vehicle.cambio);
     if (!page.stock.field || !page.stock.match) return true;
     const value = vehicle[page.stock.field];
     const values = Array.isArray(value)
@@ -1995,7 +2004,7 @@ for (const page of contentPages) {
     return values.some((item) => pattern.test(String(item ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")));
   };
   const pageStock = page.stock
-    ? recommendedStockOrder(stock.filter(stockMatches))
+    ? (automatic ? stock.filter(stockMatches).sort(compareStockPrice) : recommendedStockOrder(stock.filter(stockMatches)))
     : [];
   const linksHtml = page.links?.length
     ? `<nav aria-label="Leia também"><h2>Leia também</h2><ul>${page.links
@@ -2013,14 +2022,17 @@ for (const page of contentPages) {
       ${linksHtml}
       ${page.stock ? stockShowcase({
         heading: page.stock?.heading || "Em estoque agora",
-        liveSelection: { order: "recommended", photosFirst: true, match: page.stock.field && page.stock.match ? { field: page.stock.field, pattern: page.stock.match } : null },
+        liveSelection: automatic ? { order: "price", match: { field: "cambio", pattern: "automatic|cvt" } } :
+          { order: "recommended", photosFirst: true, match: page.stock.field && page.stock.match ? { field: page.stock.field, pattern: page.stock.match } : null },
         vehicles: pageStock,
+        preserveOrder: automatic,
+        showPriceCount: automatic,
         limit: 12,
-        ctaLabel: "Ver todo o estoque de seminovos",
-        ctaHref: `${SITE}/seminovos`,
+        ctaLabel: automatic ? "Ver todos os automáticos" : "Ver todo o estoque de seminovos",
+        ctaHref: stockHref,
       }) : ""}
       ${faqHtml}
-      <p><a href="${SITE}${page.secondHref}">${escapeHtml(page.secondLabel)}</a></p>
+      <p><a href="${automatic ? escapeHtml(stockHref) : SITE + page.secondHref}">${automatic ? "Ver todos os automáticos" : escapeHtml(page.secondLabel)}</a></p>
     </article>`;
   writeSeoPage(
     join(seoStaticDir, `page-${page.slug}.html`),

@@ -373,7 +373,7 @@ function netcar_stock_request_has_filters()
     // atribuição (UTM, gclid, fbclid etc.) não mudam a seleção do estoque.
     $filterKeys = array(
         'busca', 'marca', 'modelo', 'precoMin', 'precoMax', 'anoMin', 'anoMax',
-        'cambio', 'combustivel', 'cor', 'categoria',
+        'cambio', 'combustivel', 'cor', 'categoria', 'ordem', 'disponiveis',
     );
     foreach (explode('&', $query) as $pair) {
         $parts = explode('=', $pair, 2);
