@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { test } from "node:test";
 import { readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
-import { createServer } from "vite";
+import { loadLandingFilters } from "./helpers/landing-filters.mjs";
 import { matchesLandingModel } from "../../src/lib/landingModelMatch.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -91,38 +91,7 @@ const fixtures = [
   ["HB20", "", "HYUNDAI", false],
 ];
 
-let server;
-let matchesLandingFilters;
-
-before(async () => {
-  server = await createServer({
-    root,
-    // The matcher is independent of generated navigation metadata. A clean
-    // checkout runs these tests before the stock-backed landings generator.
-    plugins: [{
-      name: "isolated-landing-navigation",
-      enforce: "pre",
-      resolveId(source, importer) {
-        if (source === "./landings.json" && importer?.endsWith("/src/data/seo/index.ts")) return "\0test-landing-navigation";
-      },
-      load(id) { if (id === "\0test-landing-navigation") return "export default []"; },
-    }],
-    configFile: false,
-    envFile: false,
-    appType: "custom",
-    server: { middlewareMode: true, hmr: false, ws: false, watch: null },
-    logLevel: "error",
-    resolve: { alias: { "@": resolve(root, "src") } },
-  });
-  ({ matchesLandingFilters } = await server.ssrLoadModule(
-    "/src/data/seo/index.ts",
-  ));
-
-});
-
-after(async () => {
-  await server?.close();
-});
+const matchesLandingFilters = await loadLandingFilters();
 
 test("model families require a leading whole name and accept explicit spacing aliases", () => {
   for (const [value, filter, brand, expected] of fixtures) {

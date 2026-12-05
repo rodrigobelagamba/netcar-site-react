@@ -11,9 +11,11 @@ import { isAvailableHomeStockVehicle } from "../../src/lib/homeStock";
 import { sortShowroomVehicles } from "../../src/lib/showroomStock";
 import { emptySeminovosSearch } from "../../src/lib/seminovos-search";
 
-import { matchesLandingFilters } from "../../src/data/seo";
+import { loadLandingFilters } from "./helpers/landing-filters.mjs";
 import { selectPortoAlegreStock } from "../../src/lib/portoAlegreStock.mjs";
 import { priceSelectionSearch, verifiedStock } from "../../src/lib/stockPriceSelection.mjs";
+
+const matchesLandingFilters = await loadLandingFilters();
 
 type QueryState = {
   dataUpdatedAt?: number;
