@@ -43,7 +43,7 @@ function loadPage(initial: State) {
     "react/jsx-runtime": jsxRuntime,
     "lucide-react": { ArrowRight: "svg" },
     "@tanstack/react-router": {
-      Link: ({ children }: any) => <a>{children}</a>,
+      Link: ({ to, children }: any) => <a href={to}>{children}</a>,
     },
     "@/hooks/useMetaTags": { useMetaTags: empty },
     "@/catalog/queries/useVehiclesQuery": {
@@ -132,6 +132,17 @@ function loadPage(initial: State) {
     },
   };
 }
+
+test("automatic stock retains one simulator link at the conditional trade-in mention", () => {
+  const page = loadPage({ data: [] });
+  try {
+    const links = page.renderer.root.findAllByType("a").filter((node) => node.props.href === "/troca-com-troco");
+    assert.equal(links.length, 1);
+    assert.equal(links[0].children.join(""), "possibilidade de troco");
+  } finally {
+    page.close();
+  }
+});
 
 test("automatics reads complete current stock including CVT and reacts to entry, exit and transmission changes", () => {
   const page = loadPage({

@@ -104,6 +104,7 @@ switch ($page) {
         echo '<p><a href="' . SEO_SITE_URL . '/seminovos">Ver todos os seminovos disponíveis</a></p>';
         echo '<h2>Encontre por modelo, perfil ou orçamento</h2>';
         netcar_render_demand_links(14);
+        echo '<p>Avaliamos seu usado na troca, inclusive com <a href="' . SEO_SITE_URL . '/troca-com-troco">possibilidade de troco</a>.</p>';
         echo '<h2>Guias para decidir com segurança</h2>';
         echo '<ul>';
         echo '<li><a href="' . SEO_SITE_URL . '/como-selecionamos-nossos-carros">Como selecionamos nossos carros</a></li>';
@@ -175,6 +176,7 @@ switch ($page) {
         }
         echo '<p class="intro">Estoque disponível nas duas lojas da Netcar, na Av. Presidente Vargas, em Esteio/RS, atendendo toda a Região Metropolitana de Porto Alegre. Veja fotos, preço e ano. ';
         echo count($vehicles) . ' veículos disponíveis.</p>';
+        echo '<p>Avaliamos seu usado na troca por qualquer carro do estoque, inclusive com <a href="' . SEO_SITE_URL . '/troca-com-troco">possibilidade de troco</a>.</p>';
         seo_render_vehicle_list($vehicles);
         echo '<h2>Outras formas de encontrar seu carro</h2>';
         netcar_render_demand_links();

@@ -406,7 +406,10 @@ function netcar_landing_html($source, $landing, $stock)
     $cards .= '<p><a href="' . seo_h($fullUrl) . '">' . ($byPrice ? 'Ver todos desta seleção' : 'Ver todo o estoque') . '</a></p>';
     $paragraphs = implode('', array_map(function ($text) { return '<p>' . seo_h($text) . '</p>'; }, netcar_landing_paragraphs($landing, $rows)));
     $faq = netcar_landing_faq($landing, $rows);
-    $faqHtml = implode('', array_map(function ($item) { return '<h3>' . seo_h($item['q']) . '</h3><p>' . seo_h($item['a']) . '</p>'; }, $faq));
+    $faqHtml = implode('', array_map(function ($item) {
+        $answer = preg_replace('/possibilidade de troco/i', '<a href="' . SEO_SITE_URL . '/troca-com-troco">$0</a>', seo_h($item['a']), 1);
+        return '<h3>' . seo_h($item['q']) . '</h3><p>' . $answer . '</p>';
+    }, $faq));
     foreach (array('stock' => $cards, 'paragraphs' => $paragraphs, 'faq' => $faqHtml) as $key => $replacement) {
         $count = 0;
         $source = preg_replace_callback('#<!--netcar:landing-' . $key . ':start-->.*?<!--netcar:landing-' . $key . ':end-->#s', function () use ($replacement) { return $replacement; }, $source, 1, $count);

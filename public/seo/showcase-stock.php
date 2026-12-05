@@ -42,12 +42,26 @@ function netcar_showcase_score($vehicle, $priorities)
         + ($configured > 0 ? $configured : $automatic);
 }
 
-function netcar_showcase_selection($stock, $config, &$total = null)
+function netcar_showcase_selection($stock, $config, &$total = null, $visible = array())
 {
     if (!is_array($stock) || !is_array($config) || ($config['version'] ?? $config['v'] ?? null) !== 1
-        || !in_array($config['mode'] ?? '', array('ids', 'selection'), true)) return null;
+        || !in_array($config['mode'] ?? '', array('ids', 'selection', 'price-group'), true)) return null;
     $limit = $config['limit'] ?? 8;
     if (!is_int($limit) || $limit < 0 || $limit > 500) return null;
+    if ($config['mode'] === 'price-group') {
+        if (!is_array($config['filters'] ?? null) || empty($config['groupId'])) return null;
+        $matches = netcar_landing_selection($stock, array('type' => 'faixa', 'filters' => $config['filters']));
+        $total = count($matches);
+        $fresh = array();
+        $repeated = array();
+        foreach ($matches as $vehicle) {
+            if (isset($visible[(string) $vehicle['id']])) $repeated[] = $vehicle;
+            else $fresh[] = $vehicle;
+        }
+        $rows = array_slice(array_merge($fresh, $repeated), 0, $limit);
+        usort($rows, 'netcar_stock_price_compare');
+        return $rows;
+    }
     $rows = array_values(array_filter($stock, function ($vehicle) { return (float) ($vehicle['valor'] ?? 0) > 0; }));
     if ($config['mode'] === 'ids') {
         if (!isset($config['ids']) || !is_array($config['ids'])) return null;
@@ -100,7 +114,9 @@ function netcar_showcase_selection($stock, $config, &$total = null)
 
 function netcar_showcase_fragment($rows, $config, $total = null)
 {
-    $html = empty($config['heading']) ? '' : '<h2>' . seo_h($config['heading']) . '</h2>';
+    $group = ($config['mode'] ?? '') === 'price-group';
+    $html = $group ? '<h3 id="estoque-' . seo_h($config['groupId']) . '">' . seo_h($config['heading']) . '</h3>'
+        : (empty($config['heading']) ? '' : '<h2>' . seo_h($config['heading']) . '</h2>');
     if (($config['order'] ?? '') === 'price' && $total > count($rows)) {
         $html .= '<p>Mostrando ' . count($rows) . ' de ' . $total . ' veículos, do menor para o maior preço.</p>';
     }
@@ -121,7 +137,10 @@ function netcar_showcase_fragment($rows, $config, $total = null)
         }
         $html .= '</div>';
     }
-    if (!empty($config['ctaHref'])) $html .= '<p><a href="' . seo_h($config['ctaHref']) . '">' . seo_h($config['ctaLabel'] ?? 'Ver estoque completo') . '</a></p>';
+    if (!empty($config['ctaHref'])) {
+        $label = $group ? ' aria-label="' . seo_h('Ver todos: ' . $config['heading']) . '"' : '';
+        $html .= '<p><a href="' . seo_h($config['ctaHref']) . '"' . $label . '>' . seo_h($config['ctaLabel'] ?? 'Ver estoque completo') . '</a></p>';
+    }
     return $html;
 }
 
@@ -133,7 +152,7 @@ function netcar_showcase_html($source, $stock, $canonical)
     $count = 0;
     $source = preg_replace_callback('#<!--netcar:showcase:([A-Za-z0-9+/=]+):start-->.*?<!--netcar:showcase:end-->#s', function ($match) use ($stock, &$visible, &$failed) {
         $config = json_decode((string) base64_decode($match[1], true), true);
-        $rows = netcar_showcase_selection($stock, $config, $total);
+        $rows = netcar_showcase_selection($stock, $config, $total, $visible);
         if ($rows === null) { $failed = true; return ''; }
         foreach ($rows as $vehicle) $visible[(string) $vehicle['id']] = $vehicle;
         return netcar_showcase_fragment($rows, $config, $total);

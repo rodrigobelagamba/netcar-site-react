@@ -9,6 +9,7 @@ import ts from "typescript";
 import type { Vehicle } from "../../src/catalog/endpoints/vehicles";
 import type { BlogCar, BlogPost } from "../../src/data/seo/types";
 import { resolveBlogStockCars } from "../../src/lib/blogStock";
+import { tradeChangeParagraphIndex } from "../../src/lib/tradeChangeMention.mjs";
 import { getBlogVehicleTarget } from "../../src/lib/blogNavigation";
 
 const oldCard: BlogCar = {
@@ -76,6 +77,8 @@ function article(initial: State, articlePost = post) {
     },
     "@/data/seo/blog": { blogPosts: [] },
     "@/lib/blogRelated.mjs": { relatedReading: () => [] },
+    "@/lib/tradeChangeMention.mjs": { tradeChangeParagraphIndex },
+    "@/components/TradeChangeMention": { TradeChangeMention: ({ text }: { text: string }) => text },
     "@/lib/seminovos-search": { emptySeminovosSearch: {} },
     "@/lib/analytics": { trackBlogDiscoveryClick() {} },
     "@/lib/blogNavigation": { getBlogVehicleTarget },

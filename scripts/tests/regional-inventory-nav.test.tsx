@@ -11,6 +11,7 @@ import {
   landingPages,
   regionalInventoryPages,
 } from "../../src/data/seo";
+import { splitTradeChangeMention } from "../../src/lib/tradeChangeMention.mjs";
 import regionalFocus from "../../src/data/seo/regional-focus.json";
 
 function loadComponent(path: string, dependencies: Record<string, unknown>) {
@@ -63,13 +64,18 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
     },
     "@/data/seo/regional-focus.json": { default: regionalFocus },
     "@/hooks/useMetaTags": { useMetaTags: () => {} },
+    "../lib/tradeChangeMention.mjs": { splitTradeChangeMention },
     "@/modules/seo/useRegionalPageSchema": { useRegionalPageSchema: () => {} },
     "@/lib/analytics": { trackTrustSectionView: () => {} },
     "@/lib/regionalCustomerProof": { getRegionalCustomerStories: () => [] },
+    "@/modules/seo/components/PortoAlegreStockPreview": {
+      PortoAlegreStockPreview: () => <section data-test-stock="true" data-porto-alegre />,
+    },
     "@/modules/seo/components/RegionalStockPreview": {
       RegionalStockPreview: () => <section data-test-stock="true" />,
     },
   };
+  dependencies["@/components/TradeChangeMention"] = loadComponent("src/components/TradeChangeMention.tsx", dependencies);
   for (const [path, name] of [
     ["@/design-system/components/layout/LazyLocalizacao", "LazyLocalizacao"],
     ["@/design-system/components/layout/IanBot", "IanBot"],
@@ -104,7 +110,10 @@ test("city pages move four existing budget/category shortcuts before stock witho
   const introSlugs = new Set(regionalFocus.inventorySlugs.slice(0, 4));
   for (const city of cityPages) {
     const html = renderCity(city.slug);
+    const eligible = city.faq.some((item) => splitTradeChangeMention(item.a));
+    assert.equal((html.match(/href="\/troca-com-troco"/g) ?? []).length, eligible ? 1 : 0, city.slug);
     const stockPosition = html.indexOf('data-test-stock="true"');
+    assert.equal(html.includes("data-porto-alegre"), city.slug === "porto-alegre");
     assert.ok(stockPosition > 0, `${city.slug}: stock preview missing`);
     assert.ok(
       html.indexOf(`Atalhos por preço e categoria para ${city.name}`) <

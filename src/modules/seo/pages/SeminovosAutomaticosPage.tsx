@@ -131,6 +131,11 @@ export function SeminovosAutomaticosPage() {
               </Link>
             </div>
           )}
+          <p className="mt-8 text-sm leading-relaxed text-gray-600">
+            Avaliamos seu usado na troca por qualquer carro do estoque, inclusive financiado e com{" "}
+            <Link to="/troca-com-troco" className="font-semibold underline underline-offset-2">possibilidade de troco</Link>.
+            A proposta considera o modelo, o estado e a documentação.
+          </p>
         </div>
       </section>
 

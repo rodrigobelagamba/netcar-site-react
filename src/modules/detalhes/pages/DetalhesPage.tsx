@@ -869,7 +869,8 @@ function ContactButton({
         {activeTab === "troca" && (
           <div className="space-y-2">
             <p className="text-[11px] font-semibold text-[#075E54]">
-              Avaliação na hora · Aceita financiado · Troco na troca
+              Avaliação na hora · Aceita financiado ·{" "}
+              <Link to="/troca-com-troco" className="underline underline-offset-2">Troco na troca</Link>
             </p>
             <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-[1.4fr_0.7fr_0.9fr]">
               <input

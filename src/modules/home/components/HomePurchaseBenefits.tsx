@@ -1,3 +1,4 @@
+import { TradeChangeMention } from "@/components/TradeChangeMention";
 import { Calculator, CreditCard, RefreshCw, FileCheck } from "lucide-react";
 
 const benefits = [
@@ -44,7 +45,7 @@ export function HomePurchaseBenefits() {
                 {item.title}
               </h3>
               <p className="mt-1 text-xs leading-relaxed text-gray-600">
-                {item.desc}
+                <TradeChangeMention text={item.desc} />
               </p>
             </div>
           </li>

@@ -1,7 +1,9 @@
+import { TradeChangeMention } from "@/components/TradeChangeMention";
 import { Link } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import type { BlogCar, BlogPost, BlogSection } from "@/data/seo/types";
 import { blogPosts } from "@/data/seo/blog";
+import { tradeChangeParagraphIndex } from "@/lib/tradeChangeMention.mjs";
 import { relatedReading } from "@/lib/blogRelated.mjs";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
 import { trackBlogDiscoveryClick } from "@/lib/analytics";
@@ -58,6 +60,7 @@ function renderSection(
   index: number,
   articleSlug: string,
   stock: ReturnType<typeof useVehiclesQuery>,
+  tradeParagraph: number,
 ) {
   if (section.type === "h2" && section.text) {
     return (
@@ -73,7 +76,7 @@ function renderSection(
   if (section.type === "p" && section.text) {
     return (
       <p key={index} className="text-gray-600 leading-relaxed mb-4">
-        {section.text}
+        {index === tradeParagraph ? <TradeChangeMention text={section.text} /> : section.text}
       </p>
     );
   }
@@ -189,6 +192,8 @@ interface BlogArticleBodyProps {
 
 export function BlogArticleBody({ post }: BlogArticleBodyProps) {
   const reading = relatedReading(post, blogPosts);
+  const tradeParagraph = post.ctaHref === "/troca-com-troco" || reading.some((item) => item.href === "/troca-com-troco")
+    ? -1 : tradeChangeParagraphIndex(post.sections);
   const stock = useVehiclesQuery(
     { fetchAll: true },
     {
@@ -230,7 +235,7 @@ export function BlogArticleBody({ post }: BlogArticleBodyProps) {
 
       <div className="prose-netcar">
         {post.sections.map((section, index) =>
-          renderSection(section, index, post.slug, stock),
+          renderSection(section, index, post.slug, stock, tradeParagraph),
         )}
       </div>
 

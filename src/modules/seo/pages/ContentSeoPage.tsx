@@ -1,3 +1,4 @@
+import { TradeChangeMention } from "@/components/TradeChangeMention";
 import { useEffect, useMemo } from "react";
 import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import type { ContentSeoPage as ContentSeoPageData } from "@/data/seo/types";
@@ -160,7 +161,7 @@ export function ContentSeoPage({ page }: { page: ContentSeoPageData }) {
                   >
                     <h3 className="mb-2 font-semibold text-fg">{item.q}</h3>
                     <p className="text-sm leading-relaxed text-gray-600">
-                      {item.a}
+                      <TradeChangeMention text={item.a} />
                     </p>
                   </div>
                 ))}

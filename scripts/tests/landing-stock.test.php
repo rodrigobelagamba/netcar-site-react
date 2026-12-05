@@ -49,7 +49,10 @@ $landing = array(
     'slug' => 'chery', 'type' => 'marca', 'name' => 'Chery', 'h1' => 'Chery seminovos', 'description' => 'Compare Chery', 'filters' => array('marca' => 'CHERY'),
     'paragraphs' => array('Consulte as unidades anunciadas nesta página.'),
     'paragraphTemplates' => array('De {{minPrice}} a {{maxPrice}}; anos {{minYear}} a {{maxYear}}; {{count}} unidades.'),
-    'faq' => array(array('q' => 'Há carros?', 'a' => 'Veja os carros disponíveis hoje.')),
+    'faq' => array(
+        array('q' => 'Há carros?', 'a' => 'Veja os carros disponíveis hoje.'),
+        array('q' => 'Há troca?', 'a' => 'A < B & C: possibilidade de troco conforme avaliação.'),
+    ),
 );
 $selected = netcar_landing_selection($current, $landing);
 check_landing(count($selected) === 3 && array_column($selected, 'id') === array('11', '12', '13'), 'sold unit absent from current selection');
@@ -72,6 +75,10 @@ check_landing($html !== null && strpos($html, 'stale') === false, 'runtime rende
 check_landing(strpos($html, '151.900') === false && strpos($html, '149.900') !== false, 'sold maximum absent from HTML');
 check_landing(substr_count($html, 'class="blog-car"') === 3, 'initial HTML has same three cards');
 check_landing(strpos($html, 'numberOfItems":3') !== false && strpos($html, 'tiggo-14') === false, 'schema matches available cards');
+check_landing(substr_count($html, 'href="' . SEO_SITE_URL . '/troca-com-troco"') === 1, 'live FAQ links to the simulator once');
+check_landing(strpos($html, 'A &lt; B &amp; C: <a href="' . SEO_SITE_URL . '/troca-com-troco">possibilidade de troco</a> conforme avaliação.') !== false, 'FAQ preserves escaped text around the link');
+preg_match('#<script[^>]*data-netcar-landing-faq[^>]*>(.*?)</script>#s', $html, $faqSchema);
+check_landing(json_decode($faqSchema[1], true)['mainEntity'][1]['acceptedAnswer']['text'] === $landing['faq'][1]['a'], 'JSON-LD retains the plain text answer');
 check_landing(netcar_landing_html('<html>old unmarked template</html>', $landing, $current) === null, 'missing template markers fail closed');
 $emptyHtml = netcar_landing_html($template, $landing, array(landing_vehicle(11, 0)));
 check_landing(strpos($emptyHtml, 'Nenhum veículo anunciado') !== false && strpos($emptyHtml, 'numberOfItems":0') !== false, 'confirmed empty selection has coherent markup and schema');

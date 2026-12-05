@@ -24,6 +24,8 @@ type ApiData = { numero: string } | undefined;
 type Intent = "direct_purchase" | "trade_in";
 const pagePath = "/vender-carro-canoas";
 
+class AnchorTarget {}
+
 class InputTarget {
   name: string;
   value: string;
@@ -143,6 +145,7 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
         return dependencies[name];
       },
       HTMLInputElement: InputTarget,
+      HTMLAnchorElement: AnchorTarget,
       window: { location: { pathname: routePath } },
     },
     { filename: path },
@@ -224,6 +227,8 @@ for (const fixture of cases) {
     const render = () =>
       harness.render("QuickSellForm", { cityName: "Canoas" });
     let form = render();
+    form.props.onFocusCapture({ target: new AnchorTarget() });
+    assert.equal(harness.events.length, 0, "Consultar o simulador não inicia uma avaliação");
     const radio = find(
       form,
       (element) => element.type === "input" && element.props.value === intent,
@@ -237,6 +242,9 @@ for (const fixture of cases) {
       `${fixture.label}: primeiro foco registrou a intenção errada`,
     );
     form = render();
+    const simulatorLinks = descendants(form).filter((item) => item.type === "router-link" && item.props.to === "/troca-com-troco");
+    assert.equal(simulatorLinks.length, 1);
+    assert.equal(text(simulatorLinks[0]), "possibilidade de troco");
     assert.equal(
       text(form).includes("No máximo 6 anos de uso"),
       intent === "direct_purchase",

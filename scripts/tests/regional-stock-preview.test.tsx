@@ -11,7 +11,13 @@ import { isAvailableHomeStockVehicle } from "../../src/lib/homeStock";
 import { sortShowroomVehicles } from "../../src/lib/showroomStock";
 import { emptySeminovosSearch } from "../../src/lib/seminovos-search";
 
+import { matchesLandingFilters } from "../../src/data/seo";
+import { selectPortoAlegreStock } from "../../src/lib/portoAlegreStock.mjs";
+import { priceSelectionSearch, verifiedStock } from "../../src/lib/stockPriceSelection.mjs";
+
 type QueryState = {
+  dataUpdatedAt?: number;
+  isPlaceholderData?: boolean;
   data?: Vehicle[];
   isLoading?: boolean;
   isError?: boolean;
@@ -33,7 +39,11 @@ function vehicle(id: string, modelo: string, price = 79_900): Vehicle {
 
 // Execute the real component with an isolated query response and UI leaves.
 // No network request, analytics call or browser navigation happens here.
-function renderPreview(state: QueryState, props: Record<string, unknown> = {}) {
+function renderPreview(
+  state: QueryState,
+  props: Record<string, unknown> = {},
+  component: "RegionalStockPreview" | "PortoAlegreStockPreview" = "RegionalStockPreview",
+) {
   const calls: unknown[][] = [];
   let retryCount = 0;
   const dependencies: Record<string, unknown> = {
@@ -54,6 +64,8 @@ function renderPreview(state: QueryState, props: Record<string, unknown> = {}) {
           isLoading: false,
           isError: false,
           isFetching: false,
+          dataUpdatedAt: 1,
+          isPlaceholderData: false,
           ...state,
           refetch: () => {
             retryCount += 1;
@@ -75,11 +87,14 @@ function renderPreview(state: QueryState, props: Record<string, unknown> = {}) {
     },
     "@/lib/seminovos-search": { emptySeminovosSearch },
     "@/lib/homeStock": { isAvailableHomeStockVehicle },
+    "@/data/seo": { matchesLandingFilters },
+    "@/lib/portoAlegreStock.mjs": { selectPortoAlegreStock },
+    "@/lib/stockPriceSelection.mjs": { priceSelectionSearch, verifiedStock },
     "@/lib/showroomStock": { sortShowroomVehicles },
   };
   const source = readFileSync(
     new URL(
-      "../../src/modules/seo/components/RegionalStockPreview.tsx",
+      `../../src/modules/seo/components/${component}.tsx`,
       import.meta.url,
     ),
     "utf8",
@@ -99,7 +114,7 @@ function renderPreview(state: QueryState, props: Record<string, unknown> = {}) {
       return dependencies[name];
     },
   });
-  const element = exports.RegionalStockPreview(props);
+  const element = exports[component](props);
   return {
     html: renderToStaticMarkup(element),
     element,
@@ -184,6 +199,54 @@ test("regional preview follows inventory entry, removal and changed presentation
   const changed = renderPreview({ data: [{ ...entered, price: 87900, km: 23000, year: 2025 }] });
   assert.doesNotMatch(changed.html, /20018|156900|vendid/i);
   assert.match(changed.html, /data-vehicle-id="20019"[^>]*data-price="87900"[^>]*data-year="2025"[^>]*data-km="23000"/);
+});
+
+test("Porto Alegre shows purchasable stock in three price-ordered groups and links to matching full selections", () => {
+  const cvt = (id: string, price: number) => ({ ...vehicle(id, "SEDAN", price), cambio: "CVT" });
+  const suv = (id: string, price: number) => ({ ...vehicle(id, "SUV", price), categoria: "SUV" });
+  const result = renderPreview({
+    data: [
+      suv("30", 110000), suv("20", 90000), { ...cvt("10", 85000), modelo: "KICKS", categoria: "OUTROS" },
+      cvt("7", 75000), cvt("5", 65000), { ...cvt("1", 50000), cambio: "Automático" },
+      vehicle("11", "HATCH", 60000), vehicle("2", "HATCH", 60000), vehicle("0", "SOLD", 0),
+      vehicle("2", "DUPLICATE", 60000), cvt("9", 74000),
+    ],
+  }, {}, "PortoAlegreStockPreview");
+  assert.equal(JSON.stringify(result.calls), JSON.stringify([[{ fetchAll: true }, { refreshImmediately: true }]]));
+  assert.deepEqual(
+    [...result.html.matchAll(/data-vehicle-id="([^"]+)"/g)].map((m) => m[1]),
+    ["1", "2", "11", "5", "9", "7", "10", "20", "30"],
+  );
+  assert.match(result.html, />Até R\$ 60 mil<\/a>/);
+  assert.match(result.html, />Automáticos<\/a>/);
+  const anchors = [...result.html.matchAll(/href="#(estoque-[^"]+)"/g)].map((match) => match[1]);
+  assert.deepEqual(anchors, ["estoque-ate-60-mil", "estoque-automaticos", "estoque-suv"]);
+  for (const id of anchors) assert.ok(result.html.includes(`<h3 id="${id}"`));
+  const searches = [...result.html.matchAll(/data-test-search="([^"]+)"/g)]
+    .map((match) => JSON.parse(match[1].replaceAll("&quot;", '"')));
+  const allAvailable = { ordem: "preco-asc", disponiveis: "1" };
+  assert.deepEqual(searches, [
+    { precoMax: "60000", ...allAvailable },
+    { cambio: "Automatico", ...allAvailable },
+    { categoria: "SUV", ...allAvailable },
+  ]);
+});
+
+test("Porto Alegre separates fresh, unavailable and partial inventory from unverified prices", () => {
+  const entry = { ...vehicle("3", "T-CROSS", 50000), categoria: "SUV" };
+  const render = (state: QueryState) => renderPreview(state, {}, "PortoAlegreStockPreview");
+  const limited = render({ data: [entry] });
+  assert.equal((limited.html.match(/data-vehicle-id="3"/g) ?? []).length, 2);
+  assert.equal((limited.html.match(/Nenhum veículo disponível/g) ?? []).length, 1);
+  for (const state of [{ dataUpdatedAt: 0 }, { isPlaceholderData: true }]) {
+    const { html } = render({ data: [entry], ...state });
+    assert.match(html, /Carregando estoque/);
+    assert.doesNotMatch(html, /data-vehicle-id|Nenhum veículo disponível/);
+  }
+  const failed = render({ data: [entry], isError: true });
+  assert.doesNotMatch(failed.html, /data-vehicle-id|Nenhum veículo disponível/);
+  findElement(failed.element, "button").props.onClick();
+  assert.equal(failed.retryCount, 1);
 });
 
 test("regional focus preserves existing markets and resolves every unique city slug", () => {

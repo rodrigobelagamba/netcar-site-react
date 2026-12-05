@@ -14,9 +14,11 @@ import { factoryWarrantyCatalogFromApi } from "./lib/factory-warranty-catalog.js
 import { sanitizeVehicleImages } from "../src/lib/vehicleImagePolicy.mjs";
 import { resolveLandingParagraphs, resolveLandingFaq, resolveModelSearchContact } from "../src/lib/landingStockCopy.mjs";
 import { privacyPage } from "../src/data/legal/privacy.mjs";
+import { splitTradeChangeMention, tradeChangeParagraphIndex } from "../src/lib/tradeChangeMention.mjs";
 import { relatedReading } from "../src/lib/blogRelated.mjs";
 import { matchesLandingModel } from "../src/lib/landingModelMatch.mjs";
 import { compareStockPrice, isAutomaticFamilyFilter, isAutomaticTransmission, isPriceSelection, priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
+import { selectPortoAlegreStock } from "../src/lib/portoAlegreStock.mjs";
 import {
   homeHeroRotationDay,
   selectHomeHeroVehicles,
@@ -486,6 +488,13 @@ function escapeHtml(value) {
     .replace(/"/g, "&quot;");
 }
 
+function tradeChangeMentionHtml(text) {
+  const parts = splitTradeChangeMention(text);
+  if (!parts) return escapeHtml(text);
+  const [before, mention, after] = parts.map(escapeHtml);
+  return `${before}<a href="${SITE}/troca-com-troco">${mention}</a>${after}`;
+}
+
 function liveShowcaseMarker(config, html) {
   const encoded = Buffer.from(JSON.stringify({ version: 1, ...config }), "utf8").toString("base64");
   return `<!--netcar:showcase:${encoded}:start-->${html}<!--netcar:showcase:end-->`;
@@ -500,14 +509,14 @@ function editorialVehicleIds(cars) {
   });
 }
 
-function renderSections(sections, liveCars = false) {
+function renderSections(sections, liveCars = false, tradeParagraph = -1) {
   return sections
-    .map((section) => {
+    .map((section, index) => {
       if (section.type === "h2") {
         return `<h2>${escapeHtml(section.text)}</h2>`;
       }
       if (section.type === "p") {
-        return `<p>${escapeHtml(section.text)}</p>`;
+        return `<p>${index === tradeParagraph ? tradeChangeMentionHtml(section.text) : escapeHtml(section.text)}</p>`;
       }
       if (section.type === "ul" && section.items) {
         return `<ul>${section.items.map((item) => `<li>${escapeHtml(item)}</li>`).join("")}</ul>`;
@@ -524,7 +533,7 @@ function renderSections(sections, liveCars = false) {
               .map(escapeHtml)
               .join(" &middot; ");
             const img = car.img
-              ? `<img src="${escapeHtml(car.img)}" alt="${escapeHtml(car.modelo)}" loading="lazy" />`
+              ? `<img src="${escapeHtml(car.img)}" alt="${escapeHtml(car.stockImageAlt || car.modelo)}" loading="lazy" />`
               : "";
             const preco = car.preco
               ? `<strong>${escapeHtml(car.preco)}</strong>`
@@ -863,32 +872,67 @@ function stockShowcase({
   liveSelection = null,
 }) {
   if (!vehicles.length && !liveSelection) return "";
+  const groupId = liveSelection?.groupId;
   // Carro com foto real na frente: vitrine sem imagem converte muito pior.
   const ordered = preserveOrder ? vehicles : showcaseVehicleOrder(vehicles);
-  const cars = ordered.slice(0, limit).map((vehicle) => ({
-    modelo: vehicleDisplayName(vehicle),
-    url: `${SITE}/veiculo/${generateVehicleSlug(vehicle)}`,
-    ano: vehicle.ano ? String(vehicle.ano) : "",
-    km:
-      Number(vehicle.km) > 0
-        ? `${Number(vehicle.km).toLocaleString("pt-BR")} km`
-        : "",
-    cambio: vehicle.cambio ? titleCase(vehicle.cambio) : "",
-    preco: `R$ ${Number(vehicle.valor).toLocaleString("pt-BR")}`,
-    img: vehicleCardImage(vehicle),
-  }));
+  const cars = ordered.slice(0, limit).map((vehicle) => {
+    const modelo = vehicleDisplayName(vehicle);
+    const photo = vehicleCardImage(vehicle);
+    const cover = groupId && !photo
+      ? normalizeBootstrapImage(vehicle.imagens_site?.capa_thumb || vehicle.imagens_site?.capa || vehicle.imagens?.thumb?.[0]) || "/images/semcapa.webp"
+      : photo;
+    return {
+      modelo,
+      url: `${SITE}/veiculo/${generateVehicleSlug(vehicle)}`,
+      ano: vehicle.ano ? String(vehicle.ano) : "",
+      km: Number(vehicle.km) > 0 ? `${Number(vehicle.km).toLocaleString("pt-BR")} km` : "",
+      cambio: vehicle.cambio ? titleCase(vehicle.cambio) : "",
+      preco: `R$ ${Number(vehicle.valor).toLocaleString("pt-BR")}`,
+      img: cover,
+      stockImageAlt: groupId && (!photo || Number(vehicle.imagens_site?.tem_fotos) === 0)
+        ? `Fotos em preparação — ${modelo}` : undefined,
+    };
+  });
+  const accessibleLabel = groupId ? ` aria-label="${escapeHtml(`Ver todos: ${heading}`)}"` : "";
   const cta = ctaHref
-    ? `<p><a href="${escapeHtml(ctaHref)}">${escapeHtml(ctaLabel || "Ver estoque completo")}</a></p>`
+    ? `<p><a href="${escapeHtml(ctaHref)}"${accessibleLabel}>${escapeHtml(ctaLabel || "Ver estoque completo")}</a></p>`
     : "";
   const summary = showPriceCount && vehicles.length > limit
     ? `<p>Mostrando ${limit} de ${vehicles.length} veículos, do menor para o maior preço.</p>` : "";
-  const html = `<h2>${escapeHtml(heading)}</h2>${summary}
-      ${renderSections([{ type: "cars", cars }])}
+  const headingHtml = groupId
+    ? `<h3 id="estoque-${escapeHtml(groupId)}">${escapeHtml(heading)}</h3>`
+    : `<h2>${escapeHtml(heading)}</h2>`;
+  const stockHtml = groupId && !cars.length
+    ? "<p>Nenhum veículo anunciado nesta seleção no momento. Consulte o estoque atual ou fale com a equipe.</p>"
+    : renderSections([{ type: "cars", cars }]);
+  const html = `${headingHtml}${summary}
+      ${stockHtml}
       ${cta}`;
   return liveSelection ? liveShowcaseMarker({
     mode: "selection", heading, limit, ctaLabel, ctaHref,
     ...liveSelection,
   }, html) : html;
+}
+
+function portoAlegreStockHtml() {
+  const groups = selectPortoAlegreStock(stock, matchesLandingFilters);
+  const shortcuts = groups.map((group) =>
+    `<a href="#estoque-${escapeHtml(group.id)}">${escapeHtml(group.shortLabel)}</a>`
+  ).join(" · ");
+  const sections = groups.map((group) =>
+    stockShowcase({
+      heading: group.title,
+      vehicles: group.vehicles,
+      limit: 3,
+      preserveOrder: true,
+      ctaLabel: "Ver todos",
+      ctaHref: SITE + priceSelectionPath(group.filters),
+      liveSelection: { mode: "price-group", groupId: group.id, filters: group.filters },
+    }),
+  ).join("\n");
+  return `<h2>Seminovos para quem vem de Porto Alegre</h2>
+    <nav aria-label="Ir para uma seleção de veículos">${shortcuts}</nav>
+    ${sections}`;
 }
 
 function landingCollectionSchema(landing, canonical, vehicles) {
@@ -1117,6 +1161,8 @@ for (const post of blogPosts) {
   const updatedAt = post.updatedAt ?? post.publishedAt;
   const cover = postCoverImage(post);
   const related = relatedReading(post, blogPosts);
+  const tradeParagraph = post.ctaHref === "/troca-com-troco" || related.some((r) => r.href === "/troca-com-troco")
+    ? -1 : tradeChangeParagraphIndex(post.sections);
   const relatedHtml = related.length
     ? `<nav aria-label="Leia também"><h2>Leia também</h2><ul>${related
         .map(
@@ -1136,7 +1182,7 @@ for (const post of blogPosts) {
       <h1>${escapeHtml(post.title)}</h1>${byline}
       <!--netcar:blog-cover:start-->${cover ? `<img src="${escapeHtml(cover)}" alt="${escapeHtml(post.title)}" loading="lazy" style="width:100%;border-radius:16px;margin:16px 0" />` : ""}<!--netcar:blog-cover:end-->
       <p>${escapeHtml(post.description)}</p>
-      ${renderSections(post.sections, true)}
+      ${renderSections(post.sections, true, tradeParagraph)}
       <p><a href="${SITE}${post.ctaHref}">${escapeHtml(post.ctaLabel)}</a></p>
       ${relatedHtml}
     </article>`;
@@ -1335,7 +1381,7 @@ function regionalCustomerProofHtml(city) {
 for (const city of cities) {
   const canonical = `${SITE}/seminovos-${city.slug}`;
   const faqHtml = city.faq
-    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
+    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${tradeChangeMentionHtml(item.a)}</p>`)
     .join("");
   const paragraphs = city.paragraphs
     .map((p) => `<p>${escapeHtml(p)}</p>`)
@@ -1352,7 +1398,7 @@ for (const city of cities) {
         <a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar com a Netcar</a>
       </p>
       <section id="estoque-regional">
-        ${stockShowcase({
+        ${city.slug === "porto-alegre" ? portoAlegreStockHtml() : stockShowcase({
           heading: `Seminovos para quem vem de ${city.name}`,
           vehicles: recommendedStockOrder(stock.filter(hasHomePhoto)),
           preserveOrder: true,
@@ -1460,7 +1506,7 @@ for (const city of cities) {
           <li>Sem passagem por leilão, sinistro, furto ou roubo.</li>
         </ul>
         <p>Carro financiado pode ser avaliado; o saldo para quitação entra na negociação. Atender aos critérios permite iniciar a análise, mas não garante a compra.</p>
-        <p><strong>Vai usar o carro na troca?</strong> Os limites de ano e quilometragem não se aplicam. Avaliamos seu usado por qualquer carro do estoque, inclusive com possibilidade de troco. O recebimento depende do modelo, do estado, da documentação e do interesse da loja.</p>
+        <p><strong>Vai usar o carro na troca?</strong> Os limites de ano e quilometragem não se aplicam. Avaliamos seu usado por qualquer carro do estoque, inclusive com <a href="${SITE}/troca-com-troco">possibilidade de troco</a>. O recebimento depende do modelo, do estado, da documentação e do interesse da loja.</p>
         <p><a href="${cityWhatsAppLink(city.name, "sell")}" data-wa-source="form" data-wa-intent="sell_evaluation">Enviar dados no WhatsApp</a></p>
         <p>A proposta final depende da vistoria, dos documentos e do interesse da loja no veículo.</p>
       </section>
@@ -1600,7 +1646,7 @@ for (const landing of landings) {
   const stockLabel = byPrice ? "Ver todos desta seleção" : "Ver todo o estoque";
   const currentFaq = resolveLandingFaq(landing, landingStock);
   const faqHtml = currentFaq
-    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
+    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${tradeChangeMentionHtml(item.a)}</p>`)
     .join("");
   const paragraphs = resolveLandingParagraphs(landing, landingStock)
     .map((p) => `<p>${escapeHtml(p)}</p>`)
@@ -1991,7 +2037,7 @@ for (const page of contentPages) {
   const automatic = page.slug === "seminovos-automaticos";
   const stockHref = SITE + (automatic ? priceSelectionPath({ cambio: "Automatico" }) : "/seminovos");
   const faqHtml = (page.faq || [])
-    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
+    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${tradeChangeMentionHtml(item.a)}</p>`)
     .join("");
   const stockMatches = (vehicle) => {
     if (automatic) return isAutomaticTransmission(vehicle.cambio);

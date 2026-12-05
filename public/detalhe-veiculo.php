@@ -940,7 +940,7 @@ header('Vary: User-Agent');
         na vitrine. Você recebe garantia e, quando o carro tem i-CHECK, o histórico consultado
         nas bases DEKRA / CheckAuto. Também pode comparar condições
         de financiamento entre bancos e financeiras parceiras, conforme análise de crédito.
-        Avaliamos seu usado na troca por qualquer carro do estoque, inclusive com possibilidade de troco.
+        Avaliamos seu usado na troca por qualquer carro do estoque, inclusive com <a href="/troca-com-troco">possibilidade de troco</a>.
         O recebimento depende do modelo, do estado, da documentação e do interesse da loja.</p>
 
         <h2>Onde ver este carro</h2>

@@ -6,6 +6,7 @@ import React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import TestRenderer, { act } from "react-test-renderer";
 import ts from "typescript";
+import { splitTradeChangeMention, tradeChangeParagraphIndex } from "../../src/lib/tradeChangeMention.mjs";
 import { relatedReading, saleReading } from "../../src/lib/blogRelated.mjs";
 
 const sale = [
@@ -46,7 +47,7 @@ test("post de financiamento segue para a troca, não para o começo da lista", (
   );
 });
 
-test("somente o artigo de troca financiada encaminha ao simulador", () => {
+test("somente o artigo de troca financiada indica o simulador no Leia também", () => {
   for (const post of sale) {
     const reading = relatedReading(post, sale);
     assert.equal(reading.some((item) => item.href === "/troca-com-troco"), post.slug === "trocar-carro-financiado");
@@ -190,6 +191,11 @@ function articleFixture(post) {
   };
 }
 
+const mentionSource = ts.transpileModule(
+  readFileSync(new URL("../../src/components/TradeChangeMention.tsx", import.meta.url), "utf8"),
+  { compilerOptions: { jsx: ts.JsxEmit.ReactJSX, module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2020 } },
+).outputText;
+
 function loadArticle(corpus) {
   const module = { exports: {} };
   const dependencies = {
@@ -199,19 +205,21 @@ function loadArticle(corpus) {
     "@/lib/analytics": { trackBlogDiscoveryClick() {} },
     "@/lib/blogNavigation": { getBlogVehicleTarget: () => null },
     "@/lib/blogRelated.mjs": { relatedReading, saleReading },
+    "@/lib/tradeChangeMention.mjs": { tradeChangeParagraphIndex },
+    "../lib/tradeChangeMention.mjs": { splitTradeChangeMention },
     "@/data/seo/blog": { blogPosts: corpus },
     "./BlogVehicleWarranty": { BlogVehicleWarranty: () => null },
     "@/catalog/queries/useVehiclesQuery": { useVehiclesQuery: () => ({ data: [] }) },
     "@/lib/blogStock": { resolveBlogStockCars: () => [] },
   };
-  runInNewContext(componentSource, {
-    module,
-    exports: module.exports,
-    require(name) {
-      assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
-      return dependencies[name];
-    },
-  });
+  const require = (name) => {
+    assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
+    return dependencies[name];
+  };
+  const mention = {};
+  runInNewContext(mentionSource, { exports: mention, require });
+  dependencies["@/components/TradeChangeMention"] = mention;
+  runInNewContext(componentSource, { module, exports: module.exports, require });
   return module.exports.BlogArticleBody;
 }
 
@@ -241,6 +249,30 @@ test("o React usa a seleção compartilhada após o CTA, com rotas de blog e com
       const children = renderer.toJSON().children;
       assert.equal(children.at(-1).type, "nav");
       assert.ok(JSON.stringify(children.at(-2)).includes("Veja também na Netcar"));
+    } finally {
+      act(() => renderer?.unmount());
+    }
+  }
+});
+
+test("cada artigo com menção remete ao simulador uma vez e preserva a redação e o CTA", () => {
+  const posts = JSON.parse(readFileSync(new URL("../../src/data/seo/blog-posts.json", import.meta.url), "utf8"));
+  const Article = loadArticle(posts);
+  for (const post of posts.filter((item) => tradeChangeParagraphIndex(item.sections) >= 0)) {
+    let renderer;
+    try {
+      act(() => { renderer = TestRenderer.create(React.createElement(Article, { post })); });
+      const links = renderer.root.findAllByType("router-link").filter((node) => node.props.to === "/troca-com-troco");
+      assert.equal(links.length, 1, post.slug);
+      const related = relatedReading(post, posts).some((item) => item.href === "/troca-com-troco");
+      if (!related) {
+        assert.equal(links[0].children.join(""), "possibilidade de troco");
+        const index = tradeChangeParagraphIndex(post.sections);
+        const paragraph = renderer.root.findAllByType("p").find((p) => p.findAllByType("router-link").includes(links[0]));
+        assert.ok(paragraph);
+        const text = paragraph.children.map((child) => typeof child === "string" ? child : child.props.text).join("");
+        assert.equal(text, post.sections[index].text);
+      }
     } finally {
       act(() => renderer?.unmount());
     }

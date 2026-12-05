@@ -114,6 +114,48 @@ check_showcase(strpos($pendingHtml, 'src="/imagens/banner/preparacao.png"') !== 
 check_showcase(strpos($pendingHtml, 'src="/images/semcapa.webp"') !== false, 'missing cover renders the official local artwork');
 check_showcase(substr_count($pendingHtml, 'alt="Fotos em preparação') === 2, 'pending art is not described as an actual vehicle photo');
 
+$priceGroups = array(
+    array('ate-60-mil', 'Carros até R$ 60 mil', array('precoMax' => 60000)),
+    array('automaticos', 'Automáticos e CVT', array('cambio' => 'Automatico')),
+    array('suv', 'SUVs', array('categoria' => 'SUV')),
+);
+$groupTemplate = $head;
+foreach ($priceGroups as list($groupId, $heading, $filters)) {
+    $groupTemplate .= showcase_marker(array('version' => 1, 'mode' => 'price-group',
+        'groupId' => $groupId, 'heading' => $heading, 'filters' => $filters, 'limit' => 3,
+        'ctaLabel' => 'Ver todos', 'ctaHref' => netcar_price_selection_url($filters)));
+}
+$groupTemplate .= '</body></html>';
+$groupStock = array();
+foreach (array(
+    array(12, 45000, 'SUV', 'MANUAL'), array(2, 45000, 'HATCH', 'CVT'),
+    array(31, 60000, 'SUV', 'AUTOMÁTICO'), array(30, 61000, 'HATCH', 'CVT'),
+    array(32, 62000, 'SEDAN', 'AUTOMÁTICO'), array(33, 70000, 'SUV', 'CVT'),
+    array(40, 72000, 'SUV', 'MANUAL'), array(41, 77000, 'SUV', 'MANUAL'),
+    array(45, 93000, 'SUV', 'MANUAL'), array(1, 0, 'SUV', 'CVT'),
+) as list($id, $price, $category, $transmission)) {
+    $car = showcase_vehicle($id, 'Modelo ' . $id, $price);
+    $car['categoria'] = $category;
+    $car['cambio'] = $transmission;
+    $groupStock[] = $car;
+}
+$portoCanonical = SEO_SITE_URL . '/seminovos-porto-alegre';
+$porto = netcar_showcase_html($groupTemplate, $groupStock, $portoCanonical);
+preg_match_all('/data-stock-vehicle="(\d+)"/', $porto, $matches);
+check_showcase($matches[1] === array('2', '12', '31', '30', '32', '33', '40', '41', '45'),
+    'regional groups include the exact price ceiling and CVT, break ties by ID and prefer unseen units');
+check_showcase(showcase_schema($porto)['numberOfItems'] === 9, 'schema contains all nine distinct units');
+foreach ($priceGroups as list($id, $title, $filters)) {
+    check_showcase(strpos($porto, 'id="estoque-' . $id . '"') !== false
+        && strpos($porto, 'href="' . seo_h(netcar_price_selection_url($filters)) . '"') !== false,
+        'group headings and links preserve the catalog selection');
+}
+$thin = netcar_showcase_html($groupTemplate, array($groupStock[0], $groupStock[1], $groupStock[3]), $portoCanonical);
+preg_match_all('/data-stock-vehicle="(\d+)"/', $thin, $matches);
+check_showcase($matches[1] === array('2', '12', '2', '30', '12'),
+    'when few units qualify, groups reuse only the needed entries and retain price order');
+check_showcase(showcase_schema($thin)['numberOfItems'] === 3, 'schema counts repeated units once');
+
 $empty = netcar_showcase_html($template, array($noPrice), $canonical);
 check_showcase(is_string($empty) && strpos($empty, 'STALE-') === false && strpos($empty, 'class="blog-car"') === false, 'confirmed zero active units clear old offer cards');
 check_showcase(showcase_schema($empty)['numberOfItems'] === 0, 'empty current selection has zero schema offers');

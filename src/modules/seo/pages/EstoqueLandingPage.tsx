@@ -1,3 +1,4 @@
+import { TradeChangeMention } from "@/components/TradeChangeMention";
 import { Link, useParams } from "@tanstack/react-router";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { useEffect, useMemo } from "react";
@@ -482,7 +483,7 @@ export function EstoqueLandingPage() {
               >
                 <h3 className="font-semibold text-fg mb-2">{item.q}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">
-                  {item.a}
+                  <TradeChangeMention text={item.a} />
                 </p>
               </div>
             ))}

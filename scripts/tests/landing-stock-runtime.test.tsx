@@ -137,6 +137,7 @@ function loadPage(initial: State, currentLanding = landing) {
     },
     "@/design-system/components/layout/IanBot": { IanBot: empty },
     "@/components/NotFoundRedirect": { NotFoundRedirect: empty },
+    "@/components/TradeChangeMention": { TradeChangeMention: ({ text }: { text: string }) => text },
     "@/lib/seminovos-search": { emptySeminovosSearch },
     "@/lib/stockPriceSelection.mjs": stockPriceSelection,
     "@/modules/seo/components/RegionalActionCtas": {

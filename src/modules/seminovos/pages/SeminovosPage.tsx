@@ -1397,7 +1397,7 @@ export function SeminovosPage() {
                 <p>
                   Estoque disponível nas duas lojas da Netcar, na Av. Presidente
                   Vargas, em Esteio. Avaliamos seu usado na troca por qualquer
-                  carro do estoque, inclusive com possibilidade de troco.
+                  carro do estoque, inclusive com <Link to="/troca-com-troco" className="font-semibold underline underline-offset-2">possibilidade de troco</Link>.
                 </p>
                 <nav
                   aria-label="Atalhos do estoque"

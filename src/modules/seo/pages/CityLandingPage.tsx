@@ -1,3 +1,4 @@
+import { TradeChangeMention } from "@/components/TradeChangeMention";
 import { Link, useParams } from "@tanstack/react-router";
 import { CalendarCheck, Car, Clock, MapPin, Search } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -9,6 +10,7 @@ import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { trackTrustSectionView } from "@/lib/analytics";
 import { RelatedCitiesNav } from "@/modules/seo/components/RelatedCitiesNav";
 import { RegionalActionCtas } from "@/modules/seo/components/RegionalActionCtas";
+import { PortoAlegreStockPreview } from "@/modules/seo/components/PortoAlegreStockPreview";
 import { RegionalStockPreview } from "@/modules/seo/components/RegionalStockPreview";
 import { RegionalTrustSignals } from "@/modules/seo/components/RegionalTrustSignals";
 import { RegionalSeoHero } from "@/modules/seo/components/RegionalSeoHero";
@@ -93,11 +95,15 @@ export function CityLandingPage() {
         <GoogleReviewsHighlight className="mt-5" />
       </RegionalSeoHero>
 
-      <RegionalStockPreview
-        id="estoque-regional"
-        title={`Seminovos para quem vem de ${city.name}`}
-        limit={8}
-      />
+      {city.slug === "porto-alegre" ? (
+        <PortoAlegreStockPreview />
+      ) : (
+        <RegionalStockPreview
+          id="estoque-regional"
+          title={`Seminovos para quem vem de ${city.name}`}
+          limit={8}
+        />
+      )}
 
       <RegionalSelectionNote />
       <RegionalCustomerProof citySlug={city.slug} cityName={city.name} />
@@ -241,7 +247,7 @@ export function CityLandingPage() {
               >
                 <h3 className="font-semibold text-fg mb-2">{item.q}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">
-                  {item.a}
+                  <TradeChangeMention text={item.a} />
                 </p>
               </div>
             ))}

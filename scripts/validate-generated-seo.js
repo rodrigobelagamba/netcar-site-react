@@ -10,6 +10,8 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BRAND_BUYER_GUIDES } from "./lib/brand-buyer-guides.mjs";
 import { MODEL_BUYER_GUIDES } from "./lib/model-buyer-guides.mjs";
+import { PORTO_ALEGRE_STOCK_GROUPS } from "../src/lib/portoAlegreStock.mjs";
+import { priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const root = join(__dirname, "..");
@@ -292,7 +294,23 @@ function validateRegionalExperience(html, city, variant, label) {
   const stockHrefs = anchorHrefs(stockSection).filter((href) =>
     href.startsWith(`${site}/veiculo/`),
   );
-  if (stockHrefs.length < 1 || stockHrefs.length > 8) {
+  if (variant === "buy" && city.slug === "porto-alegre") {
+    const groups = stockSection.split(/(?=<h3 id="estoque-)/).slice(1);
+    if (groups.length !== PORTO_ALEGRE_STOCK_GROUPS.length) {
+      errors.push(`${label}: quantidade de seleções de estoque inesperada`);
+    }
+    for (const [index, { id, title, filters }] of PORTO_ALEGRE_STOCK_GROUPS.entries()) {
+      const group = groups[index] || "";
+      const hrefs = anchorHrefs(group);
+      if (
+        !group.startsWith(`<h3 id="estoque-${id}">${escapeHtml(title)}</h3>`) ||
+        !hrefs.includes(escapeHtml(site + priceSelectionPath(filters))) ||
+        hrefs.filter((href) => href.startsWith(`${site}/veiculo/`)).length > 3
+      ) {
+        errors.push(`${label}: seleção de estoque inválida (${title})`);
+      }
+    }
+  } else if (stockHrefs.length < 1 || stockHrefs.length > 8) {
     errors.push(
       `${label}: vitrine regional precisa ter de 1 a 8 veículos reais`,
     );
@@ -373,6 +391,10 @@ function validateRegionalExperience(html, city, variant, label) {
         `${label}: CTA e pré-avaliação local devem preceder conteúdo e estoque de troca`,
       );
     }
+    const evaluationText = evaluation.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    if (!anchorHrefs(evaluation).includes(`${site}/troca-com-troco`)) {
+      errors.push(`${label}: pré-avaliação sem link para o simulador de troca com troco`);
+    }
     for (const criterion of [
       "Critérios para a Netcar comprar o seu carro",
       "No máximo 6 anos de uso",
@@ -387,7 +409,7 @@ function validateRegionalExperience(html, city, variant, label) {
       "inclusive com possibilidade de troco",
       "O recebimento depende do modelo, do estado, da documentação e do interesse da loja",
     ]) {
-      if (!evaluation.includes(criterion)) {
+      if (!evaluationText.includes(criterion)) {
         errors.push(
           `${label}: pré-avaliação sem critério ou distinção de troca: ${criterion}`,
         );
