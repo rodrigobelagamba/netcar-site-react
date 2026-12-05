@@ -40,6 +40,7 @@ const novemberUnitsAudit = read("../../docs/audits/factory-warranty-nivus-creta-
 const fastbackAudit = read("../../docs/audits/factory-warranty-fastback-20050-2026-11-04.json");
 const c3XtrAudit = read("../../docs/audits/factory-warranty-c3-xtr-20153-2026-11-19.json");
 const kicks20162Audit = read("../../docs/audits/factory-warranty-kicks-20162-2026-12-02.json");
+const renegade20194Audit = read("../../docs/audits/factory-warranty-renegade-20194-2026-12-05.json");
 const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-02.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
@@ -369,6 +370,7 @@ const currentRecord = (id: string) =>
   current.records.find((record) => record.vehicle.vehicleId === id)!;
 const observed = (id: string) => {
   const vehicle = (id === "20176" ? tiggo20176Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20194" ? renegade20194Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20162" ? kicks20162Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20149" ? havalPhevAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1409,6 +1411,24 @@ test("Kicks Advance 20162 uses the common 2024 mileage ceiling and an estimated 
   assert.equal(resolveFactoryWarranty(vehicle, current, "2027-01-01") == null, true);
   for (const changes of [{ unitKey: keyFor("different") }, { motor: "1.0" },
     { year: 2025 }, { km: 47770 }, { km: 100001 }, { diferenciais: [] }, { price: 0 }]) {
+    assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
+  }
+});
+
+test("Renegade Longitude 20194 retains its individual unlimited basic warranty and estimated end year", () => {
+  const vehicle = observed("20194");
+  const at = "2026-12-05";
+  const stamp = resolveFactoryWarranty(vehicle, current, at);
+  assert.equal(stamp?.estimatedEndYear, 2029);
+  assert.deepEqual(currentRecord("20194").mileage, { kind: "unlimited" });
+  assert.ok(resolveFactoryWarranty({ ...vehicle, km: 150000 }, current, at));
+  assert.equal(resolveFactoryWarranty(vehicle, current, "2029-01-01"), undefined);
+  assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, at), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(vehicle, current, at), undefined);
+  for (const changes of [
+    { id: "another-renegade" }, { unitKey: keyFor("different") }, { modelo: "RENEGADE T270 TURBO" },
+    { year: 2024 }, { km: 38469 }, { diferenciais: [] }, { price: 0 },
+  ]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }
 });

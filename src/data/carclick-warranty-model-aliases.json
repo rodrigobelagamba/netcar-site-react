@@ -124,5 +124,11 @@
     "canonicalModel": "CRETA ULTIMATE TURBO",
     "rawModel": "CRETA ULTIMATE",
     "unitKey": "plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4"
+  },
+  {
+    "vehicleId": "20194",
+    "canonicalModel": "RENEGADE LONGITUDE T270 TURBO",
+    "rawModel": "RENEGADE LONGITUDE T270",
+    "unitKey": "plate-sha256:2010172e237d287d5dad5174f82113d9820b03f62a483027d8d0c70d3c3ca8c8"
   }
 ]
