@@ -188,7 +188,53 @@ $tie1 = $sync->sync(true)['videos'];
 $feed->items = array_reverse($feed->items);
 expectVideo($sync->sync(true)['videos'] === $tie1, 'Empate de timestamp deve ter resultado deterministico independente da ordem.');
 
+// A origem identifica a publicação exata, mesmo quando as legendas são idênticas.
+$indexPath = dirname($cachePath) . '/presenter-reels.json';
+$presenter = videoFixture('#netcar19299', '18001234567890200', '2026-09-07T10:00:00Z');
+$other = videoFixture('#netcar19299', '18001234567890201');
+$receipt = json_encode((object) [$presenter['id'] => '19299']);
+VehiclePresenterReels::import($indexPath, $receipt);
+$savedIndex = file_get_contents($indexPath);
+foreach (['[]', '{broken', '{"1":19299}', '{"1":"invalid"}'] as $invalidIndex) {
+    $refused = false;
+    try { VehiclePresenterReels::import($indexPath, $invalidIndex); } catch (RuntimeException $error) { $refused = true; }
+    expectVideo($refused && file_get_contents($indexPath) === $savedIndex, 'Importação inválida deve preservar os recibos.');
+}
+VehiclePresenterReels::import($indexPath, '{}');
+foreach ([[$presenter, $other], [$other, $presenter]] as $order) {
+    $feed->items = $order;
+    $winner = $sync->sync()['videos'];
+    expectVideo(count($winner) === 1 && $winner[0]['permalink'] === $presenter['permalink']
+        && $winner[0]['coverImage'] === '/social/v1/instagram-post-media.php?id=' . $presenter['id'],
+        'O Reel com locutor e sua própria capa devem vencer o comum mais recente nas duas ordens.');
+}
+$feed->items = [array_merge($presenter, ['caption' => 'R$ 80.900 #netcar19299']), $other];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $other['permalink'], 'Preço divergente deve excluir o Reel com locutor.');
+$feed->items = [$other];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $other['permalink'], 'Um Reel com recibo, fora do feed, deve dar lugar ao disponível.');
+$feed->items = [array_merge($presenter, ['caption' => '#netcar19974 #netcarlocutor']), array_merge($other, ['caption' => '#netcar19974'])];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $other['permalink'], 'O recibo de outra unidade não deve dar prioridade.');
+
+$manual = videoFixture('#netcar19299 (#NETCARLOCUTOR)', '18001234567890202', '2026-09-08T10:00:00Z');
+$feed->items = [$other, $manual, $presenter];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $manual['permalink'], 'Entre vídeos com locutor deve vencer o narrado mais recente, inclusive post manual.');
+$feed->items = [$presenter, array_merge($manual, ['publishedAt' => $presenter['publishedAt']])];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $manual['permalink'], 'Dois locutores na mesma data devem desempatar pelo ID.');
+foreach (['locutor', 'prefix#netcarlocutor', '#netcarlocutores'] as $text) {
+    $feed->items = [array_merge($manual, ['caption' => '#netcar19299 ' . $text]), $other];
+    expectVideo($sync->sync(true)['videos'][0]['permalink'] === $other['permalink'], 'Texto livre não deve identificar locução.');
+}
+VehiclePresenterReels::import($indexPath, '{"18001234567890200":"19974","18122180815985608":null}');
+VehiclePresenterReels::import($indexPath, $receipt);
+$index = VehiclePresenterReels::load($indexPath);
+expectVideo(array_key_exists($presenter['id'], $index) && $index[$presenter['id']] === null
+    && array_key_exists('18122180815985608', $index) && $index['18122180815985608'] === null,
+    'Conflito de unidade ou de formato deve suspender a preferência e prevalecer sobre o cadastro anterior.');
+$feed->items = [array_merge($presenter, ['caption' => '#netcar19299 #netcarlocutor']), $other];
+expectVideo($sync->sync(true)['videos'][0]['permalink'] === $other['permalink'], 'Hashtag não reativa recibo conflitante.');
+
 // Paginacao nunca considera total_results como total geral e nao aceita estoque parcial.
+$feed->items = [$other];
 $paged = new VideoPagedStock($feed, $mediaCache, null, $cachePath, static fn (): int => $now);
 $paged->pages = [
     ['status' => 200, 'body' => ['success' => true, 'data' => [$stock[0]], 'total_results' => 1]],

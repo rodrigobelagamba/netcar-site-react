@@ -9,6 +9,10 @@ por `#netcar<ID>` ou pelo link exato do anúncio na legenda. Não infere pelo mo
 
 - O vídeo aparece no início da galeria apenas para uma unidade com preço positivo e
   associação única, conferida, mesmo quando não há fotos na galeria.
+- Se a unidade tiver mais de um Reel elegível, a ficha mostra o **vídeo com
+  locutor**, mesmo quando outro vídeo foi publicado depois. Entre dois vídeos com
+  locutor, ou quando nenhum foi identificado, vale o mais recente. Se os horários
+  coincidirem, desempata o ID da publicação. A capa acompanha o Reel escolhido.
 - O início da ficha tem um atalho “Ver vídeo” para a capa em destaque. No
   desktop, o vídeo ocupa duas colunas e duas linhas junto às fotos; no celular,
   aparece antes do carrossel de fotos. A capa mantém a fotografia clara, com selo
@@ -45,6 +49,20 @@ Para uma nova publicação, incluir `#netcar19978` (substituindo pelo ID correto
 ou o link exato do anúncio. Depois que o Reel estiver publicado, a próxima
 sincronização o inclui automaticamente se a unidade e a oferta conferirem.
 
+O site identifica o locutor nos Reels do AUTOADS cruzando o ID de mídia publicado
+no Instagram, o ID da unidade e o formato do vídeo nos registros do publicador.
+Para um vídeo postado manualmente, a equipe pode incluir **`#netcarlocutor`**
+na legenda junto à referência da unidade. A preferência só se aplica aos vídeos
+presentes no feed que passaram pela conferência de estoque e preço.
+
+A rotina `Atualizar Reels publicados com locutor` está programada para os minutos
+12 e 42 de cada hora. Ela lê os recibos do AUTOADS na VPS e envia somente o
+índice de IDs à hospedagem. A próxima sincronização do feed aplica os novos
+vínculos. Em caso de falha na leitura ou transferência, fica disponível o
+último índice importado. Evidências contraditórias suspendem a preferência
+da publicação afetada. O histórico inicial de Reels conferidos fica em
+`docs/social/lib/VehiclePresenterReels.php`.
+
 O painel DevOps permite executar o script `social:sync-vehicle-videos`. Ele usa
 o SSH já configurado e executa somente a atualização dos vídeos do site, sem
 publicar no Instagram ou no Google. Pela CLI da hospedagem:
@@ -58,8 +76,9 @@ O GET público de `vehicle-videos.php` apenas lê dados; não inicia sincroniza�
 O modo HTTP `sync-social.php?vehicle_videos_only=1` exige a autenticação social
 existente. O token do painel DevOps é separado dessa autenticação.
 
-Verificação: `npm run stock:validate-video`, `php docs/social/tests/VehicleVideoSyncTest.php`
-e `npm run build`. O endpoint público informa `syncedAt` e `stale`; erros detalhados
+Verificação: `npm run stock:validate-video`, `php docs/social/tests/VehicleVideoSyncTest.php`,
+`python3 scripts/tests/test_export_presenter_reels.py` e `npm run build`.
+O endpoint público informa `syncedAt` e `stale`; erros detalhados
 de sincronização não são expostos nele.
 
 ## Histórico: conferência manual de 05/09/2026 (horário de Brasília)
@@ -101,11 +120,10 @@ Fontes públicas:
 Essas publicações não foram editadas. Conferir a oferta na legenda e no vídeo
 antes de liberar o vínculo.
 
-## Integração futura com manifestos AUTOADS/YouTube
+## Possível ampliação para YouTube
 
-A integração direta com manifestos AUTOADS/YouTube continua sendo uma evolução
-possível. A atualização automática pelo feed Instagram descrita acima já utiliza
-a referência de unidade que o AUTOADS publica nas legendas.
+O Instagram já fornece o link e a capa que a ficha utiliza. Uma futura integração
+com YouTube poderia aproveitar os manifestos do AUTOADS para incluir esse destino.
 
 1. Na preparação, manter `listing.id`, arquivo final e hash do vídeo.
 2. Somente após a confirmação da plataforma, registrar ID da unidade, provedor,
@@ -130,8 +148,8 @@ a referência de unidade que o AUTOADS publica nas legendas.
   suficientes e não deve ser utilizado sozinho como ponte.
 - A capa precisa passar a fazer parte do registro; esse campo não existia nos
   manifestos examinados.
-- Publicações fora do AUTOADS precisam de um cadastro manual com ID da unidade
-  e link, sujeito às mesmas conferências. Não inferir pelo nome do modelo.
+- Para o YouTube, publicações fora do AUTOADS precisariam de um cadastro com
+  ID da unidade e link, sujeito às mesmas conferências.
 
 Não há publicação automática no Instagram/YouTube nem alteração no AUTOADS
 incluída nesta entrega do site.

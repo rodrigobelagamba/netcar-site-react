@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+require_once __DIR__ . '/VehiclePresenterReels.php';
+
 /** Importa vinculos exatos do Instagram; nao publica nem altera posts nas redes sociais. */
 class VehicleVideoSync
 {
@@ -72,6 +74,7 @@ class VehicleVideoSync
 
             $now = ($this->clock)();
             $syncedAt = gmdate('c', $now);
+            $presenterReels = VehiclePresenterReels::load(dirname($this->cachePath) . '/presenter-reels.json');
             $selected = [];
             $rejected = [];
             $idCounts = [];
@@ -110,12 +113,16 @@ class VehicleVideoSync
                 }
                 $vehicle = $match['vehicle'];
                 $vehicleId = (string) $vehicle['id'];
-                $candidate = ['media' => $item, 'vehicle' => $vehicle, 'timestamp' => $publishedAt];
+                // Para posts manuais, a equipe também pode identificar o locutor na legenda.
+                $hasPresenter = array_key_exists($id, $presenterReels)
+                    ? $presenterReels[$id] === $vehicleId
+                    : preg_match('/(?<![\pL\pN_])#netcarlocutor(?![\pL\pN_])/iu', (string) ($item['caption'] ?? '')) === 1;
+                $priority = [$hasPresenter, $publishedAt];
                 $current = $selected[$vehicleId] ?? null;
-                if ($current === null || $publishedAt > $current['timestamp']
-                    || ($publishedAt === $current['timestamp'] && strcmp($id, (string) $current['media']['id']) > 0)
+                if ($current === null || $priority > $current['priority']
+                    || ($priority === $current['priority'] && strcmp($id, (string) $current['media']['id']) > 0)
                 ) {
-                    $selected[$vehicleId] = $candidate;
+                    $selected[$vehicleId] = ['media' => $item, 'vehicle' => $vehicle, 'priority' => $priority];
                 }
             }
 

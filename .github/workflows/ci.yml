@@ -143,6 +143,7 @@ jobs:
         run: node --test scripts/tests/blog-related.test.mjs
       - name: Validate vehicle video synchronization
         run: |
+          python3 scripts/tests/test_export_presenter_reels.py
           find docs/social -name '*.php' -type f -print0 | xargs -0 -n1 php -l
           php docs/social/tests/VehicleVideoSyncTest.php
           php docs/social/tests/InstagramGbpSyncTest.php

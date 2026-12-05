@@ -39,6 +39,7 @@ const manifest = [
   "lib/GoogleLocalPostsClient.php",
   "lib/InstagramPostMediaCache.php",
   "lib/VehicleDestinationResolver.php",
+  "lib/VehiclePresenterReels.php",
   "lib/VehicleVideoSync.php",
   "lib/InstagramGbpPostFactory.php",
   "lib/GooglePostsStateStore.php",

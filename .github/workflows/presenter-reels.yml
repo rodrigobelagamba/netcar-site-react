@@ -1,0 +1,42 @@
+name: Atualizar Reels publicados com locutor
+
+on:
+  schedule:
+    - cron: '12,42 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netcar-presenter-reels
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Importar recibos de Reels publicados
+        uses: appleboy/ssh-action@v1.2.0
+        env:
+          EXPECTED_SHA: ${{ github.sha }}
+          SSH_HOST_FINGERPRINT: ${{ secrets.KINGHOST_SSH_HOST_FINGERPRINT }}
+        with:
+          host: ${{ secrets.DEVOPS_VPS_HOST }}
+          username: ${{ secrets.DEVOPS_VPS_USER }}
+          key: ${{ secrets.DEVOPS_VPS_SSH_KEY }}
+          envs: EXPECTED_SHA,SSH_HOST_FINGERPRINT
+          command_timeout: 8m
+          script: |
+            set -euo pipefail
+            cd /opt/netcar-site-react
+            git fetch origin master
+            test "$EXPECTED_SHA" = "$(git rev-parse origin/master)"
+            test "$EXPECTED_SHA" = "$(git rev-parse HEAD)"
+            git diff --quiet "$EXPECTED_SHA" -- scripts/export-presenter-reels.py scripts/sync-vehicle-videos-remote.mjs scripts/publish-icheck-metadata.mjs
+            # Aguarda o sucesso da leitura antes de encaminhar qualquer linha.
+            reels=$(docker exec -i netcar-stories-bot python3 - < scripts/export-presenter-reels.py)
+            printf '%s\n' "$reels" | docker exec -i -w /workspace -e SSH_HOST_FINGERPRINT="$SSH_HOST_FINGERPRINT" netcar-devops \
+              node scripts/sync-vehicle-videos-remote.mjs --import-presenters

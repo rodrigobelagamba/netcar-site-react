@@ -16,16 +16,16 @@ const fail = (message) => { throw new SafeOperationError(message); };
 const quote = (value) => `'${String(value).replaceAll("'", `'"'"'`)}'`;
 
 function argumentsForRun(args) {
-  if (args.some((arg) => !['--dry-run', '--status', '--help'].includes(arg))
-    || new Set(args).size !== args.length
-    || (args.includes('--status') && args.includes('--dry-run'))
-    || (args.includes('--help') && args.length !== 1)) {
-    fail('Use somente --dry-run, --status ou nenhum argumento.');
+  if (args.length > 1 || args.some((arg) => !['--dry-run', '--status', '--import-presenters', '--help'].includes(arg))) {
+    fail('Use somente --dry-run, --status, --import-presenters ou nenhum argumento.');
   }
-  return { help: args.includes('--help'), status: args.includes('--status'), dryRun: args.includes('--dry-run') };
+  return {
+    help: args.includes('--help'), status: args.includes('--status'),
+    dryRun: args.includes('--dry-run'), importPresenters: args.includes('--import-presenters'),
+  };
 }
 
-function configuration() {
+async function configuration(mode) {
   let source;
   try { source = readFileSync(join(root, '.env.local'), 'utf8'); }
   catch { fail('Ambiente privado de deploy indisponivel.'); }
@@ -50,6 +50,18 @@ function configuration() {
     || remoteRoot.split('/').some((part, index) => part === '.' || part === '..' || (part === '' && index !== 0))) fail('Diretorio remoto invalido.');
   const php = value('SSH_PHP_BIN', 'php');
   if (!/^(?:\/[a-zA-Z0-9_.-]+)*\/?php[0-9.]*$/.test(php)) fail('Executavel PHP invalido.');
+
+  if (mode.importPresenters) {
+    // Mesma negociação de chaves e fingerprint já usada pelo i-CHECK na hospedagem.
+    const { configurePublicationNetwork, deploymentConfiguration } = await import('./publish-icheck-metadata.mjs');
+    configurePublicationNetwork();
+    const { ssh } = deploymentConfiguration({
+      SSH_HOST: host, SSH_USER: username, SSH_PORT: String(port), SSH_DIR: remoteRoot,
+      SSH_KEY_PATH: value('SSH_KEY_PATH'), SSH_PASSWORD: value('SSH_PASSWORD'),
+      SSH_HOST_FINGERPRINT: value('SSH_HOST_FINGERPRINT'), SSH_KNOWN_HOSTS_PATH: value('SSH_KNOWN_HOSTS_PATH'),
+    });
+    return { remoteRoot, php, ssh };
+  }
 
   const password = value('SSH_PASSWORD');
   const keyPath = value('SSH_KEY_PATH') || ['id_netcar', 'id_ed25519', 'id_rsa'].map((name) => join(homedir(), '.ssh', name)).find(existsSync);
@@ -113,13 +125,34 @@ foreach ($lines as $line) {
 echo json_encode(['success' => true, 'statusOnly' => true, 'cache' => $cache, 'cronReadable' => $exit === 0, 'schedules' => $schedules], JSON_UNESCAPED_SLASHES);`;
 }
 
-async function execute(config, mode) {
+async function presenterInput() {
+  const chunks = [];
+  let bytes = 0;
+  for await (const chunk of process.stdin) {
+    bytes += chunk.length;
+    if (bytes > 1024 * 1024) fail('Indice de locutores excedeu 1 MiB.');
+    chunks.push(chunk);
+  }
+  if (!bytes) fail('Indice de locutores ausente.');
+  return Buffer.concat(chunks);
+}
+
+function remoteCommand(config, mode) {
+  const socialRoot = `${config.remoteRoot}/social/v1`;
+  if (mode.importPresenters) {
+    const code = `require_once ${JSON.stringify(socialRoot + '/lib/VehiclePresenterReels.php')};
+$count = VehiclePresenterReels::import(${JSON.stringify(socialRoot + '/data/cache/presenter-reels.json')}, stream_get_contents(STDIN));
+echo json_encode(['success' => true, 'presenterReels' => $count]);`;
+    return `${quote(config.php)} -r ${quote(code)}`;
+  }
+  if (mode.status) return `${quote(config.php)} -r ${quote(statusCode(socialRoot))}`;
+  return `${quote(config.php)} ${quote(`${socialRoot}/sync-social.php`)} --vehicle-videos-only${mode.dryRun ? ' --dry-run' : ''}`;
+}
+
+async function execute(config, mode, input) {
   let Client;
   try { ({ Client } = await import('ssh2')); } catch { fail('Dependencia SSH de deploy indisponivel.'); }
-  const socialRoot = `${config.remoteRoot}/social/v1`;
-  const command = mode.status
-    ? `${quote(config.php)} -r ${quote(statusCode(socialRoot))}`
-    : `${quote(config.php)} ${quote(`${socialRoot}/sync-social.php`)} --vehicle-videos-only${mode.dryRun ? ' --dry-run' : ''}`;
+  const command = remoteCommand(config, mode);
   return new Promise((resolvePromise, reject) => {
     const connection = new Client();
     let complete = false;
@@ -141,12 +174,14 @@ async function execute(config, mode) {
         if (output.length > 2_000_000) { stream.close(); finish('Resposta remota excedeu o limite permitido.'); }
       });
       stream.stderr.on('data', () => {}); // Mensagens da API podem conter tokens; nunca retransmitir.
+      stream.on('error', () => finish('Falha ao comunicar com a rotina remota.'));
       stream.on('close', (code) => {
         if (code !== 0) { finish('Rotina remota falhou; consulte o estado privado da integracao.'); return; }
         let result;
         try { result = JSON.parse(output); } catch { finish('Rotina remota nao devolveu JSON valido.'); return; }
         finish(null, result);
       });
+      if (input) stream.end(input);
     }));
     try { connection.connect(config.ssh); } catch { finish('Configuracao SSH recusada.'); }
   });
@@ -154,6 +189,10 @@ async function execute(config, mode) {
 
 function summary(result, mode) {
   if (result?.success !== true) fail('Rotina nao confirmou sucesso.');
+  if (mode.importPresenters) {
+    if (!Number.isSafeInteger(result.presenterReels) || result.presenterReels < 0) fail('Importacao nao confirmou o total de Reels.');
+    return { success: true, presenterReels: result.presenterReels };
+  }
   if (mode.status) {
     if (result.statusOnly !== true) fail('Consulta nao confirmou modo somente leitura.');
     const cache = {};
@@ -185,10 +224,11 @@ function summary(result, mode) {
 try {
   const mode = argumentsForRun(process.argv.slice(2));
   if (mode.help) {
-    console.log('npm run social:sync-vehicle-videos [-- --dry-run | -- --status]\nSincroniza apenas videos dos carros; --status consulta caches e agendas sem alterar estado.');
+    console.log('npm run social:sync-vehicle-videos [-- --dry-run | --status | --import-presenters]\n--status consulta caches e agendas. --import-presenters recebe o indice de Reels com locutor via stdin.');
   } else {
-    const config = configuration();
-    console.log(JSON.stringify(summary(await execute(config, mode), mode), null, 2));
+    const input = mode.importPresenters ? await presenterInput() : undefined;
+    const config = await configuration(mode);
+    console.log(JSON.stringify(summary(await execute(config, mode, input), mode), null, 2));
   }
 } catch (error) {
   // Todas as mensagens sao definidas acima; dados/erros brutos de SSH e PHP ficam privados.
