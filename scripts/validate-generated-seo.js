@@ -10,6 +10,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BRAND_BUYER_GUIDES } from "./lib/brand-buyer-guides.mjs";
 import { MODEL_BUYER_GUIDES } from "./lib/model-buyer-guides.mjs";
+import { regionalTradeChange } from "../src/lib/tradeChangeMention.mjs";
 import { PORTO_ALEGRE_STOCK_GROUPS } from "../src/lib/portoAlegreStock.mjs";
 import { priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
 
@@ -163,6 +164,7 @@ const expectedRegionalSlugs = [
   "guaiba",
   "campo-bom",
   "estancia-velha",
+  "ivoti",
   "montenegro",
   "taquara",
   "igrejinha",
@@ -176,7 +178,7 @@ if (
   cities.filter((city) => city.sell).length !== expectedRegionalSlugs.length
 ) {
   errors.push(
-    "Páginas regionais: preservar as 19 cidades e suas 38 URLs de compra/venda",
+    `Páginas regionais: preservar as ${expectedRegionalSlugs.length} cidades e suas URLs de compra e venda`,
   );
 }
 const tractionRecoverySlugs = new Set([
@@ -270,8 +272,18 @@ function anchorHrefs(html) {
   );
 }
 
+function validateRegionalTradeChange(html, label) {
+  if (
+    anchorHrefs(html).filter((href) => href === site + regionalTradeChange.href).length !== 1 ||
+    !html.includes(escapeHtml(regionalTradeChange.text))
+  ) {
+    errors.push(`${label}: o simulador regional precisa ter uma explicação e um único link para a rota canônica`);
+  }
+}
+
 function validateRegionalExperience(html, city, variant, label) {
   const body = html.match(/<main>([\s\S]*?)<\/main>/i)?.[1] || "";
+  validateRegionalTradeChange(body, label);
   const ctas = body.match(/<p data-regional-ctas>([\s\S]*?)<\/p>/)?.[0] || "";
   const stockSection =
     body.match(/<section id="estoque-regional">([\s\S]*?)<\/section>/)?.[0] ||
@@ -1567,6 +1579,7 @@ const regionsHub = readFileSync(
   join(root, "public/seo-static/regions-hub.html"),
   "utf8",
 );
+validateRegionalTradeChange(regionsHub, "hub regional");
 const hubHrefs = anchorHrefs(regionsHub);
 for (const city of cities) {
   for (const route of [

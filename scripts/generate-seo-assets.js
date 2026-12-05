@@ -14,7 +14,7 @@ import { factoryWarrantyCatalogFromApi } from "./lib/factory-warranty-catalog.js
 import { sanitizeVehicleImages } from "../src/lib/vehicleImagePolicy.mjs";
 import { resolveLandingParagraphs, resolveLandingFaq, resolveModelSearchContact } from "../src/lib/landingStockCopy.mjs";
 import { privacyPage } from "../src/data/legal/privacy.mjs";
-import { splitTradeChangeMention, tradeChangeParagraphIndex } from "../src/lib/tradeChangeMention.mjs";
+import { regionalTradeChange, splitTradeChangeMention, tradeChangeParagraphIndex } from "../src/lib/tradeChangeMention.mjs";
 import { relatedReading } from "../src/lib/blogRelated.mjs";
 import { matchesLandingModel } from "../src/lib/landingModelMatch.mjs";
 import { compareStockPrice, isAutomaticFamilyFilter, isAutomaticTransmission, isPriceSelection, priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
@@ -486,6 +486,12 @@ function escapeHtml(value) {
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
+}
+
+function regionalTradeChangeHtml(keepFormOpen = false) {
+  const target = keepFormOpen ? ' target="_blank" rel="noopener noreferrer"' : "";
+  const suffix = keepFormOpen ? " (nova aba)" : "";
+  return `<div data-regional-trade-change><p><a href="${SITE}${regionalTradeChange.href}" data-regional-action="simulate_trade_change"${target}>${escapeHtml(regionalTradeChange.label)}${suffix}</a></p><p>${escapeHtml(regionalTradeChange.text)}</p></div>`;
 }
 
 function tradeChangeMentionHtml(text) {
@@ -1091,6 +1097,7 @@ const regionsHubBody = `
     <h1>Seminovos para Grande Porto Alegre, Vales e Serra Gaúcha</h1>
     <p>Consulte estoque, preços e condições antes de viajar. Simulação de financiamento e pré-avaliação da troca podem começar remotamente.</p>
     <p>A Netcar possui lojas físicas somente na Av. Presidente Vargas, em Esteio. Test drive, vistoria e fechamento são presenciais.</p>
+    ${regionalTradeChangeHtml()}
     <h2>Como planejar a visita</h2>
     <ol>
       <li>Pesquise veículos, fotos e preços no estoque online.</li>
@@ -1381,7 +1388,7 @@ function regionalCustomerProofHtml(city) {
 for (const city of cities) {
   const canonical = `${SITE}/seminovos-${city.slug}`;
   const faqHtml = city.faq
-    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${tradeChangeMentionHtml(item.a)}</p>`)
+    .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
     .join("");
   const paragraphs = city.paragraphs
     .map((p) => `<p>${escapeHtml(p)}</p>`)
@@ -1397,6 +1404,7 @@ for (const city of cities) {
         ·
         <a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar com a Netcar</a>
       </p>
+      ${regionalTradeChangeHtml()}
       <section id="estoque-regional">
         ${city.slug === "porto-alegre" ? portoAlegreStockHtml() : stockShowcase({
           heading: `Seminovos para quem vem de ${city.name}`,
@@ -1506,7 +1514,8 @@ for (const city of cities) {
           <li>Sem passagem por leilão, sinistro, furto ou roubo.</li>
         </ul>
         <p>Carro financiado pode ser avaliado; o saldo para quitação entra na negociação. Atender aos critérios permite iniciar a análise, mas não garante a compra.</p>
-        <p><strong>Vai usar o carro na troca?</strong> Os limites de ano e quilometragem não se aplicam. Avaliamos seu usado por qualquer carro do estoque, inclusive com <a href="${SITE}/troca-com-troco">possibilidade de troco</a>. O recebimento depende do modelo, do estado, da documentação e do interesse da loja.</p>
+        <p><strong>Vai usar o carro na troca?</strong> Os limites de ano e quilometragem não se aplicam. Avaliamos seu usado por qualquer carro do estoque, inclusive com possibilidade de troco. O recebimento depende do modelo, do estado, da documentação e do interesse da loja.</p>
+        ${regionalTradeChangeHtml(true)}
         <p><a href="${cityWhatsAppLink(city.name, "sell")}" data-wa-source="form" data-wa-intent="sell_evaluation">Enviar dados no WhatsApp</a></p>
         <p>A proposta final depende da vistoria, dos documentos e do interesse da loja no veículo.</p>
       </section>

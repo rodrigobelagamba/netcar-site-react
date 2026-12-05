@@ -1,4 +1,4 @@
-import { TradeChangeMention } from "@/components/TradeChangeMention";
+import { RegionalTradeChange } from "@/components/TradeChangeMention";
 import { Link, useParams } from "@tanstack/react-router";
 import { CalendarCheck, Car, Clock, MapPin, Search } from "lucide-react";
 import { useEffect, useRef } from "react";
@@ -92,6 +92,7 @@ export function CityLandingPage() {
           stockSubtitle="Estoque das duas lojas em Esteio"
           waSubtitle="Consulte compra, troca e financiamento"
         />
+        <RegionalTradeChange />
         <GoogleReviewsHighlight className="mt-5" />
       </RegionalSeoHero>
 
@@ -247,7 +248,7 @@ export function CityLandingPage() {
               >
                 <h3 className="font-semibold text-fg mb-2">{item.q}</h3>
                 <p className="text-gray-600 text-sm leading-relaxed">
-                  <TradeChangeMention text={item.a} />
+                  {item.a}
                 </p>
               </div>
             ))}

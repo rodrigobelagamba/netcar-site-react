@@ -1016,6 +1016,73 @@
     }
   },
   {
+    "slug": "ivoti",
+    "name": "Ivoti",
+    "regionName": "Vale dos Sinos",
+    "distanceKm": 35,
+    "travelTime": "40 min",
+    "routeNote": "Uma opção saindo de Ivoti é acessar a BR-116 pela Avenida Bom Jardim e seguir no sentido de Porto Alegre até Esteio. A distância e o tempo mudam conforme o ponto de partida e o trânsito na rodovia.",
+    "routeOrigins": [
+      {
+        "id": "centro",
+        "label": "Centro de Ivoti",
+        "query": "Centro, Ivoti, RS"
+      },
+      {
+        "id": "portico",
+        "label": "Pórtico de Ivoti",
+        "query": "Pórtico de Ivoti, Avenida Bom Jardim, Ivoti, RS"
+      }
+    ],
+    "visitPlanning": "Envie a ficha do carro à equipe e confirme em qual endereço de Esteio ele está antes de abrir a rota.",
+    "relatedSlugs": [
+      "estancia-velha",
+      "novo-hamburgo",
+      "campo-bom",
+      "sao-leopoldo"
+    ],
+    "title": "Carros seminovos para quem vem de Ivoti | Netcar",
+    "description": "Veja os seminovos da Netcar antes de sair de Ivoti. Consulte preço e fotos, confirme a unidade onde o carro está e abra a rota até a loja em Esteio.",
+    "h1": "Seminovos para quem vem de Ivoti",
+    "stockHeading": "Escolha os carros que quer ver em Esteio",
+    "contentHeading": "Como escolher o carro antes de sair de Ivoti",
+    "intro": "O estoque abaixo é o das lojas da Netcar em Esteio. Se você vem de Ivoti, abra a ficha do seminovo para consultar preço, ano, câmbio e fotos. Depois, confirme com a equipe onde pode vê-lo.",
+    "paragraphs": [
+      "Se dois carros entraram na sua lista, envie os links das duas fichas pelo WhatsApp. A equipe pode conferir a disponibilidade de cada um e dizer se estão no mesmo endereço. As lojas ficam na Av. Presidente Vargas, nos números 740 e 1106, em Esteio.",
+      "Para quem faz o trajeto entre Ivoti e a região metropolitana com frequência, vale olhar além do ano do carro. Na ficha, confira a versão e o câmbio. Se uma medida de porta-malas, um item de segurança ou o histórico de revisão for decisivo, peça a confirmação para aquela unidade antes de pegar a BR-116."
+    ],
+    "faq": [
+      {
+        "q": "Como descubro em qual loja posso ver o carro que escolhi?",
+        "a": "Envie o link da ficha pelo WhatsApp da Netcar e peça a confirmação do endereço e do horário. Com essa informação, abra a rota para a unidade de Esteio que vai atender você."
+      },
+      {
+        "q": "Posso começar a negociação de Ivoti se pretendo dar meu carro na troca?",
+        "a": "Sim. Envie o link do carro de interesse e informe modelo, ano, quilometragem e placa do seu usado. A equipe orienta a pré-avaliação à distância e confirma a proposta depois de examinar o veículo."
+      }
+    ],
+    "sell": {
+      "title": "Vender carro em Ivoti com avaliação em Esteio | Netcar",
+      "description": "Quer vender seu carro e mora em Ivoti? Envie modelo, ano, km e placa pelo WhatsApp para a Netcar verificar o interesse antes da vistoria em Esteio.",
+      "h1": "Vender carro saindo de Ivoti",
+      "intro": "Quem mora em Ivoti pode consultar o interesse da Netcar antes de levar o carro a Esteio. Escolha venda direta ou troca no formulário e comece a pré-avaliação pelo WhatsApp.",
+      "paragraphs": [
+        "Para vender sem comprar outro carro, informe modelo, versão, ano, quilometragem e placa. Tenha à mão uma foto atual do painel e imagens que mostrem o estado da lataria e do interior. Isso ajuda a equipe a verificar se o veículo se enquadra nos critérios de compra.",
+        "Se o carro está financiado, avise já na conversa e, se possível, tenha o saldo de quitação atualizado. Antes de sair de Ivoti para a vistoria, confirme o endereço, o horário combinado e os documentos necessários para o seu caso."
+      ],
+      "faq": [
+        {
+          "q": "Preciso dirigir até Esteio para saber se há interesse no meu carro?",
+          "a": "Você pode começar em Ivoti, enviando as informações e fotos pelo WhatsApp. Se houver interesse, a equipe combina com você o local da vistoria em Esteio. A proposta final depende da avaliação presencial e da documentação."
+        },
+        {
+          "q": "O que informo se quiser trocar meu carro por um do estoque?",
+          "a": "Escolha troca no formulário e envie também o link do seminovo que você quer conhecer. Assim a equipe pode conferir a disponibilidade dele e orientar a avaliação do seu usado na mesma conversa."
+        }
+      ]
+    }
+  },
+  {
     "slug": "montenegro",
     "name": "Montenegro",
     "regionName": "Vale do Caí",

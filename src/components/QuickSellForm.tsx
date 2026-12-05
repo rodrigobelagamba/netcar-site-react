@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { RegionalTradeChange } from "@/components/TradeChangeMention";
 import { useRef, useState } from "react";
 import { motion } from "@/design-system/components/utils/StaticMotion";
 import { Banknote, CheckCircle2 } from "lucide-react";
@@ -30,16 +30,7 @@ const purchaseCriteria = [
   "Sem leilão, sinistro, furto ou roubo",
 ] as const;
 
-function tradeChangeLabel(linked: boolean) {
-  return linked
-    ? <Link to="/troca-com-troco" className="font-semibold underline underline-offset-2">possibilidade de troco</Link>
-    : "possibilidade de troco";
-}
-
-export function PurchaseCriteriaCard({ className, linkTradeChange = false }: {
-  className?: string;
-  linkTradeChange?: boolean;
-}) {
+export function PurchaseCriteriaCard({ className }: { className?: string }) {
   return (
     <div
       className={cn(
@@ -69,8 +60,8 @@ export function PurchaseCriteriaCard({ className, linkTradeChange = false }: {
       <p className="mt-3 rounded-lg bg-secondary/10 px-3 py-2 text-sm leading-relaxed text-fg">
         <strong>Vai usar o carro na troca?</strong> Os limites de ano e
         quilometragem não se aplicam.
-        Avaliamos seu usado por qualquer carro do estoque, inclusive com{" "}
-        {tradeChangeLabel(linkTradeChange)}. O recebimento depende do modelo, do estado,
+        Avaliamos seu usado por qualquer carro do estoque, inclusive com
+        possibilidade de troco. O recebimento depende do modelo, do estado,
         da documentação e do interesse da loja.
       </p>
     </div>
@@ -208,16 +199,18 @@ export function QuickSellForm({
       </fieldset>
 
       {showCriteria && evaluationType === "direct_purchase" && (
-        <PurchaseCriteriaCard className="mb-5" linkTradeChange={Boolean(cityName)} />
+        <PurchaseCriteriaCard className="mb-5" />
       )}
       {evaluationType === "trade_in" && (
         <p className="mb-5 rounded-xl border border-secondary/20 bg-secondary/10 p-4 text-sm leading-relaxed text-fg">
           Na troca, os limites de ano e quilometragem da compra direta não se
           aplicam. Avaliamos seu usado por qualquer carro do estoque, inclusive
-          com {tradeChangeLabel(Boolean(cityName))}. O recebimento depende do modelo, do estado,
+          com possibilidade de troco. O recebimento depende do modelo, do estado,
           da documentação e do interesse da loja.
         </p>
       )}
+
+      {cityName && <RegionalTradeChange keepFormOpen />}
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
         <input

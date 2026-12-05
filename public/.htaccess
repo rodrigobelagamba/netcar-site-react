@@ -269,7 +269,7 @@ RedirectMatch 404 ^/api/?$
 
   # Cidade no formato legado com barra (/seminovos/canoas) caía no shell do SPA
   # e virava soft 404. O canônico é /seminovos-{cidade}.
-  RewriteRule ^seminovos/(alvorada|bento-goncalves|cachoeirinha|campo-bom|canoas|caxias-do-sul|estancia-velha|gramado|gravatai|guaiba|igrejinha|montenegro|nova-santa-rita|novo-hamburgo|porto-alegre|sao-leopoldo|sapucaia-do-sul|taquara|viamao)/?$ /seminovos-$1 [R=301,L,QSD,NC]
+  RewriteRule ^seminovos/(alvorada|bento-goncalves|cachoeirinha|campo-bom|canoas|caxias-do-sul|estancia-velha|gramado|gravatai|guaiba|igrejinha|ivoti|montenegro|nova-santa-rita|novo-hamburgo|porto-alegre|sao-leopoldo|sapucaia-do-sul|taquara|viamao)/?$ /seminovos-$1 [R=301,L,QSD,NC]
   # Qualquer outro /seminovos/algo sem extensão volta para a listagem.
   # A checagem de ponto preserva arquivos reais da pasta legada seminovos/.
   RewriteCond %{REQUEST_URI} !\.

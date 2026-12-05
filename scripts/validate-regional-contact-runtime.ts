@@ -12,6 +12,7 @@ import { runInNewContext } from "node:vm";
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
+import * as tradeChangeMentions from "../src/lib/tradeChangeMention.mjs";
 import * as whatsappMessages from "../src/lib/whatsappMessages";
 import * as vehicleSearch from "../src/lib/vehicleSearch";
 import { cn } from "../src/lib/cn";
@@ -82,6 +83,7 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
     "@/lib/showroomStock": {
       sortShowroomVehicles: (vehicles: unknown[]) => vehicles,
     },
+    "../lib/tradeChangeMention.mjs": tradeChangeMentions,
     "@/lib/whatsappMessages": whatsappMessages,
     "@/lib/vehicleSearch": vehicleSearch,
     "@/lib/formatters": { buildLojaMapsUrl },
@@ -125,31 +127,36 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
     },
     "@/assets/images/logo-netcar.png": "logo-test.png",
   };
-  const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
-  const { outputText } = ts.transpileModule(source, {
-    fileName: path,
-    compilerOptions: {
-      jsx: ts.JsxEmit.ReactJSX,
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-  });
-  const module = { exports: {} as Record<string, (props: Props) => Element> };
-  runInNewContext(
-    outputText,
-    {
-      module,
-      exports: module.exports,
-      require: (name: string) => {
-        assert.ok(name in dependencies, `Dependência sem isolamento: ${name}`);
-        return dependencies[name];
+  function loadComponent(path: string) {
+    const source = readFileSync(new URL(`../${path}`, import.meta.url), "utf8");
+    const { outputText } = ts.transpileModule(source, {
+      fileName: path,
+      compilerOptions: {
+        jsx: ts.JsxEmit.ReactJSX,
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020,
       },
-      HTMLInputElement: InputTarget,
-      HTMLAnchorElement: AnchorTarget,
-      window: { location: { pathname: routePath } },
-    },
-    { filename: path },
-  );
+    });
+    const module = { exports: {} as Record<string, (props: Props) => Element> };
+    runInNewContext(
+      outputText,
+      {
+        module,
+        exports: module.exports,
+        require: (name: string) => {
+          assert.ok(name in dependencies, `Dependência sem isolamento: ${name}`);
+          return dependencies[name];
+        },
+        HTMLInputElement: InputTarget,
+        HTMLAnchorElement: AnchorTarget,
+        window: { location: { pathname: routePath } },
+      },
+      { filename: path },
+    );
+    return module.exports;
+  }
+  dependencies["@/components/TradeChangeMention"] = loadComponent("src/components/TradeChangeMention.tsx");
+  const components = loadComponent(path);
 
   return {
     events,
@@ -159,7 +166,7 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
     },
     render(name: string, props: Props = {}) {
       cursor = 0;
-      return module.exports[name](props);
+      return components[name](props);
     },
   };
 }
@@ -244,7 +251,9 @@ for (const fixture of cases) {
     form = render();
     const simulatorLinks = descendants(form).filter((item) => item.type === "router-link" && item.props.to === "/troca-com-troco");
     assert.equal(simulatorLinks.length, 1);
-    assert.equal(text(simulatorLinks[0]), "possibilidade de troco");
+    assert.ok(text(simulatorLinks[0]).includes(tradeChangeMentions.regionalTradeChange.label));
+    assert.equal(simulatorLinks[0].props.target, "_blank", "O formulário continua aberto com os dados preenchidos");
+    assert.ok(text(form).includes(tradeChangeMentions.regionalTradeChange.text));
     assert.equal(
       text(form).includes("No máximo 6 anos de uso"),
       intent === "direct_purchase",

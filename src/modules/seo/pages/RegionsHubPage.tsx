@@ -1,3 +1,4 @@
+import { RegionalTradeChange } from "@/components/TradeChangeMention";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight, Clock, MapPin, Search, Store } from "lucide-react";
 import { useEffect } from "react";
@@ -72,6 +73,7 @@ export function RegionsHubPage() {
           waText="vim pela página de regiões atendidas e quero ajuda com seminovos ou venda do meu carro."
           primary="whatsapp"
         />
+        <RegionalTradeChange />
       </RegionalSeoHero>
 
       <RegionalTrustSignals />

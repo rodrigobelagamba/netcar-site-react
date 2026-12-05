@@ -11,7 +11,7 @@ import {
   landingPages,
   regionalInventoryPages,
 } from "../../src/data/seo";
-import { splitTradeChangeMention } from "../../src/lib/tradeChangeMention.mjs";
+import { regionalTradeChange, splitTradeChangeMention } from "../../src/lib/tradeChangeMention.mjs";
 import regionalFocus from "../../src/data/seo/regional-focus.json";
 
 function loadComponent(path: string, dependencies: Record<string, unknown>) {
@@ -64,7 +64,7 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
     },
     "@/data/seo/regional-focus.json": { default: regionalFocus },
     "@/hooks/useMetaTags": { useMetaTags: () => {} },
-    "../lib/tradeChangeMention.mjs": { splitTradeChangeMention },
+    "../lib/tradeChangeMention.mjs": { regionalTradeChange, splitTradeChangeMention },
     "@/modules/seo/useRegionalPageSchema": { useRegionalPageSchema: () => {} },
     "@/lib/analytics": { trackTrustSectionView: () => {} },
     "@/lib/regionalCustomerProof": { getRegionalCustomerStories: () => [] },
@@ -110,8 +110,8 @@ test("city pages move four existing budget/category shortcuts before stock witho
   const introSlugs = new Set(regionalFocus.inventorySlugs.slice(0, 4));
   for (const city of cityPages) {
     const html = renderCity(city.slug);
-    const eligible = city.faq.some((item) => splitTradeChangeMention(item.a));
-    assert.equal((html.match(/href="\/troca-com-troco"/g) ?? []).length, eligible ? 1 : 0, city.slug);
+    assert.equal((html.match(/href="\/troca-com-troco"/g) ?? []).length, 1, city.slug);
+    assert.ok(html.includes(regionalTradeChange.text), city.slug);
     const stockPosition = html.indexOf('data-test-stock="true"');
     assert.equal(html.includes("data-porto-alegre"), city.slug === "porto-alegre");
     assert.ok(stockPosition > 0, `${city.slug}: stock preview missing`);
@@ -140,7 +140,7 @@ test("city pages move four existing budget/category shortcuts before stock witho
     }
     assert.match(
       html,
-      /<\/nav><\/div><\/div><\/section><section data-test-stock="true"/,
+      /<\/section><section data-test-stock="true"/,
     );
   }
 });
