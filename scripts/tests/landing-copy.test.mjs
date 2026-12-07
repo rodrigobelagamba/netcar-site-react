@@ -229,8 +229,9 @@ test("Aircross keeps its own Citroën selection without guessing C3 or C4 aliase
 });
 
 
-test("208, 3008, ix35, GLB and Sportage hubs preserve the exact family, brand and body style", () => {
+test("Model hubs preserve the exact family, brand and body style", () => {
   const cases = [
+    { slug: "honda-fit", marca: "HONDA", modelo: "FIT", categoria: "HATCH", accepted: ["FIT LX", "HONDA FIT EX"], rejected: ["CITY HATCHBACK", "WRV EX", "HRV EX", "FITPLUS"] },
     { slug: "kia-sportage", marca: "KIA", modelo: "SPORTAGE", categoria: "SUV", accepted: ["SPORTAGE EX2", "KIA SPORTAGE LX"], rejected: ["SORENTO", "STONIC", "CERATO", "SPORTAGEPLUS"] },
     { slug: "mercedes-benz-glb", marca: "MERCEDES BENZ", modelo: "GLB", categoria: "SUV", accepted: ["GLB 200 PROGRESSIVE TURBO", "MERCEDES BENZ GLB 250"], rejected: ["GLA 200", "GLC 300", "GLE 350", "EQB 250", "GLB2000"] },
     { slug: "peugeot-208", marca: "PEUGEOT", modelo: "208", categoria: "HATCH", accepted: ["208 STYLE", "PEUGEOT 208 ALLURE"], rejected: ["2008 ALLURE", "2080"] },

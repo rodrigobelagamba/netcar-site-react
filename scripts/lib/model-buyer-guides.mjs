@@ -1,6 +1,21 @@
 // Permanent model entry pages lead to live stock, the exact vehicle listing and contact.
 // Titles and metadata are independent of the offers available on a particular day.
 export const MODEL_BUYER_GUIDES = {
+  "honda-fit": {
+    "title": "Honda Fit usado e seminovo em Esteio | Netcar",
+    "description": "Confira os Honda Fit à venda na Netcar em Esteio. Veja fotos, versões e preços e combine uma visita para conhecer o hatch na Grande Porto Alegre.",
+    "intro": "Veja quais Honda Fit estão disponíveis em Esteio e abra o anúncio para consultar a ficha e as fotos de cada carro.",
+    "guideTitle": "O que avaliar em um Honda Fit usado",
+    "paragraphs": [
+      "Se o espaço é importante na sua escolha, experimente os bancos traseiros e confira o acesso ao porta-malas do Fit durante a visita. Pela ficha, você pode consultar o câmbio e a quilometragem da unidade que pretende conhecer."
+    ],
+    "faq": [
+      {
+        "q": "Como combinar uma visita para ver o Honda Fit?",
+        "a": "Abra o anúncio do Fit escolhido e fale com a equipe pelo WhatsApp da ficha para confirmar a disponibilidade e o horário da visita em Esteio."
+      }
+    ]
+  },
   "kia-sportage": {
     "title": "Kia Sportage usado e seminovo em Esteio | Netcar",
     "description": "Consulte os Kia Sportage anunciados pela Netcar em Esteio. Veja o ano, a versão e o preço de cada SUV e combine uma visita na Grande Porto Alegre.",

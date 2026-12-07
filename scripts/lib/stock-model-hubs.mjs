@@ -48,6 +48,7 @@ export const MODEL_HUBS = [
   { slug: "ford-territory", marca: "FORD", modelo: "TERRITORY", name: "Ford Territory", category: "SUV" },
   // A fonte ainda classifica WR-V como HATCH. Não ligar a um recorte que o exclui.
   { slug: "honda-wr-v", marca: "HONDA", modelo: "WRV", name: "Honda WR-V" },
+  { slug: "honda-fit", marca: "HONDA", modelo: "FIT", name: "Honda Fit", categoria: "HATCH", category: "HATCH" },
   { slug: "honda-city", marca: "HONDA", modelo: "CITY", name: "Honda City", category: "SEDAN" },
   { slug: "honda-civic", marca: "HONDA", modelo: "CIVIC", name: "Honda Civic", category: "SEDAN" },
   { slug: "jeep-commander", marca: "JEEP", modelo: "COMMANDER", name: "Jeep Commander", category: "SUV" },
