@@ -189,6 +189,9 @@ function netcar_landing_model_matches($value, $filter, $brand = '')
     if ($prefix === 'COROLLA' && preg_match('/^COROLLA CROSS(?: |$)/', $model)) {
         return false;
     }
+    if ($prefix === 'CORSA SEDAN' && preg_match('/\bCLASSIC\b/', $model)) {
+        return false;
+    }
     return $prefix !== '' && ($model === $prefix || strpos($model, $prefix . ' ') === 0);
 }
 

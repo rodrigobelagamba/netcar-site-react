@@ -33,6 +33,7 @@ export const MODEL_HUBS = [
   { slug: "fiat-fastback", marca: "FIAT", modelo: "FASTBACK", name: "Fiat Fastback", category: "SUV" },
   { slug: "chevrolet-onix", marca: "CHEVROLET", modelo: "ONIX", name: "Chevrolet Onix hatch", categoria: "HATCH", category: "HATCH" },
   { slug: "chevrolet-onix-plus", marca: "CHEVROLET", modelo: "ONIX", name: "Chevrolet Onix Plus", categoria: "SEDAN", category: "SEDAN" },
+  { slug: "chevrolet-corsa-sedan", marca: "CHEVROLET", modelo: "CORSA SEDAN", name: "Chevrolet Corsa Sedan", categoria: "SEDAN", category: "SEDAN" },
   { slug: "chevrolet-prisma", marca: "CHEVROLET", modelo: "PRISMA", name: "Chevrolet Prisma", category: "SEDAN" },
   { slug: "chevrolet-cruze", marca: "CHEVROLET", modelo: "CRUZE", name: "Chevrolet Cruze sedan", categoria: "SEDAN", category: "SEDAN" },
   { slug: "hyundai-hb20", marca: "HYUNDAI", modelo: "HB20", name: "Hyundai HB20 hatch", categoria: "HATCH", category: "HATCH" },

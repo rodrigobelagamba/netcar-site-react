@@ -231,6 +231,7 @@ test("Aircross keeps its own Citroën selection without guessing C3 or C4 aliase
 
 test("Model hubs preserve the exact family, brand and body style", () => {
   const cases = [
+    { slug: "chevrolet-corsa-sedan", marca: "CHEVROLET", modelo: "CORSA SEDAN", categoria: "SEDAN", accepted: ["CORSA SEDAN PREMIUM", "CHEVROLET CORSA SEDAN MAXX"], rejected: ["CORSA HATCH PREMIUM", "CORSA CLASSIC", "CORSA SEDAN CLASSIC LIFE", "CLASSIC LS", "PRISMA LT"] },
     { slug: "honda-fit", marca: "HONDA", modelo: "FIT", categoria: "HATCH", accepted: ["FIT LX", "HONDA FIT EX"], rejected: ["CITY HATCHBACK", "WRV EX", "HRV EX", "FITPLUS"] },
     { slug: "kia-sportage", marca: "KIA", modelo: "SPORTAGE", categoria: "SUV", accepted: ["SPORTAGE EX2", "KIA SPORTAGE LX"], rejected: ["SORENTO", "STONIC", "CERATO", "SPORTAGEPLUS"] },
     { slug: "mercedes-benz-glb", marca: "MERCEDES BENZ", modelo: "GLB", categoria: "SUV", accepted: ["GLB 200 PROGRESSIVE TURBO", "MERCEDES BENZ GLB 250"], rejected: ["GLA 200", "GLC 300", "GLE 350", "EQB 250", "GLB2000"] },
@@ -244,7 +245,7 @@ test("Model hubs preserve the exact family, brand and body style", () => {
       ...accepted.map((name) => vehicle({ marca, modelo: name, categoria })),
       ...rejected.map((name) => vehicle({ marca, modelo: name, categoria })),
       vehicle({ marca: "OTHER", modelo, categoria }),
-      vehicle({ marca, modelo, categoria: "SEDAN" }),
+      vehicle({ marca, modelo, categoria: categoria === "SEDAN" ? "HATCH" : "SEDAN" }),
     ];
     const stocked = modelLanding(config, rows);
     assert.equal(stocked.count, accepted.length, slug);

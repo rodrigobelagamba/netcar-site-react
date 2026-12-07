@@ -34,6 +34,7 @@ export function matchesLandingModel(value, filter, brand = "") {
   if (prefix === "KWID" && /^KWID E TECH(?: |$)/.test(model)) return false;
   // Corolla Cross is a separate family even when the source category is wrong.
   if (prefix === "COROLLA" && /^COROLLA CROSS(?: |$)/.test(model)) return false;
+  if (prefix === "CORSA SEDAN" && /\bCLASSIC\b/.test(model)) return false;
   return Boolean(
     prefix && (model === prefix || model.startsWith(`${prefix} `)),
   );

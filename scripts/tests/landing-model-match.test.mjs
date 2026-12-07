@@ -87,6 +87,8 @@ const fixtures = [
   ["POLO TRACK FIRST EDITION", "POLO TRACK", "VOLKSWAGEN", true],
   ["POLO HIGHLINE TURBO", "POLO TRACK", "VOLKSWAGEN", false],
   ["Citroën C3 TENDANCE", "C3", "CITROEN", true],
+  ["CORSA SEDAN PREMIUM", "CORSA SEDAN", "CHEVROLET", true],
+  ["CORSA SEDAN CLASSIC LIFE", "CORSA SEDAN", "CHEVROLET", false],
   [undefined, "HB20", "HYUNDAI", false],
   ["HB20", "", "HYUNDAI", false],
 ];

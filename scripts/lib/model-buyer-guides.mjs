@@ -658,6 +658,22 @@ export const MODEL_BUYER_GUIDES = {
     ],
     "guideLinks": []
   },
+  "chevrolet-corsa-sedan": {
+    "title": "Chevrolet Corsa Sedan em Esteio | Netcar",
+    "description": "Procura um Chevrolet Corsa Sedan usado? Consulte as unidades anunciadas pela Netcar em Esteio, veja a ficha de cada carro e converse com a equipe sobre a troca.",
+    "intro": "Veja os Chevrolet Corsa Sedan disponíveis na Netcar em Esteio.",
+    "guideTitle": "Como escolher seu Corsa Sedan",
+    "paragraphs": [
+      "Abra a ficha do sedã que chamou sua atenção para conferir versão, ano e preço. Se quiser conhecer o carro de perto, fale com a equipe pelo anúncio e combine uma visita à loja."
+    ],
+    "faq": [
+      {
+        "q": "Posso oferecer meu usado na troca por um Corsa Sedan?",
+        "a": "Sim. Escolha o Corsa Sedan que deseja e use o contato da ficha para pedir uma avaliação do seu usado."
+      }
+    ],
+    "guideLinks": []
+  },
   "chevrolet-prisma": {
     "title": "Chevrolet Prisma na Grande Porto Alegre | Netcar",
     "description": "Chevrolet Prisma usado e seminovo na Netcar em Esteio, na Grande Porto Alegre. Veja fotos, ano, versão e preço e consulte a troca.",
