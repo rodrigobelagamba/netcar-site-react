@@ -40,6 +40,7 @@ const novemberUnitsAudit = read("../../docs/audits/factory-warranty-nivus-creta-
 const fastbackAudit = read("../../docs/audits/factory-warranty-fastback-20050-2026-11-04.json");
 const c3XtrAudit = read("../../docs/audits/factory-warranty-c3-xtr-20153-2026-11-19.json");
 const kicks20162Audit = read("../../docs/audits/factory-warranty-kicks-20162-2026-12-02.json");
+const decemberWarrantyVehicles = read("../../docs/audits/factory-warranty-20140-20147-2026-12-07.json").publicVehicles as WarrantyCatalogVehicle[];
 const renegade20194Audit = read("../../docs/audits/factory-warranty-renegade-20194-2026-12-05.json");
 const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-02.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
@@ -370,6 +371,7 @@ const currentRecord = (id: string) =>
   current.records.find((record) => record.vehicle.vehicleId === id)!;
 const observed = (id: string) => {
   const vehicle = (id === "20176" ? tiggo20176Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? decemberWarrantyVehicles.find((entry) => entry.id === id)
     ?? (id === "20194" ? renegade20194Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20162" ? kicks20162Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1431,4 +1433,31 @@ test("Renegade Longitude 20194 retains its individual unlimited basic warranty a
   ]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }
+});
+
+test("Peugeot 20140 and BYD 20147 require their own bound unit and current warranty flag", () => {
+  const today = "2026-12-07";
+  for (const vehicle of decemberWarrantyVehicles) {
+    const record = currentRecord(vehicle.id);
+    assert.equal(record.approvedFingerprint, factoryWarrantyReviewFingerprint(record));
+    assert.deepEqual(record.mileage, { kind: "unlimited" });
+    assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, today), undefined);
+    for (const change of [{ diferenciais: [] }, { price: 0 }, { unitKey: keyFor("different") }]) {
+      const changed = { ...vehicle, ...change };
+      assert.equal(resolveFactoryWarranty(changed, current, today), undefined);
+      assert.equal(resolveFactoryTractionBatteryWarranty(changed, current, today), undefined);
+    }
+  }
+
+  const peugeot = observed("20140");
+  assert.equal(resolveFactoryWarranty(peugeot, current, today)?.estimatedEndYear, 2027);
+  assert.equal(resolveFactoryWarranty(peugeot, current, "2027-01-01"), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(peugeot, current, today), undefined);
+
+  const byd = observed("20147");
+  assert.equal(resolveFactoryWarranty(byd, current, today)?.estimatedEndYear, 2031);
+  assert.equal(resolveFactoryWarranty(byd, current, "2031-01-01"), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(byd, current, today)?.estimatedEndYear, 2033);
+  assert.equal(resolveFactoryTractionBatteryWarranty(byd, current, "2031-01-01")?.estimatedEndYear, 2033);
+  assert.equal(resolveFactoryTractionBatteryWarranty(byd, current, "2033-01-01"), undefined);
 });

@@ -130,5 +130,11 @@
     "canonicalModel": "RENEGADE LONGITUDE T270 TURBO",
     "rawModel": "RENEGADE LONGITUDE T270",
     "unitKey": "plate-sha256:2010172e237d287d5dad5174f82113d9820b03f62a483027d8d0c70d3c3ca8c8"
+  },
+  {
+    "vehicleId": "20140",
+    "canonicalModel": "2008 ALLURE TURBO",
+    "rawModel": "2008 ALLURE",
+    "unitKey": "plate-sha256:7fae31c617b19e5655c82e7b43958012257c38026d18ba4f635bfad955291b93"
   }
 ]

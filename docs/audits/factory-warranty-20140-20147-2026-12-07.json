@@ -1,0 +1,67 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-07",
+  "publicVehicles": [
+    {
+      "id": "20140",
+      "marca": "PEUGEOT",
+      "modelo": "2008 ALLURE TURBO",
+      "price": 114900,
+      "year": 2025,
+      "anoFabricacao": 2024,
+      "motor": "1.0",
+      "cambio": "AUTOMATICO",
+      "km": 33180,
+      "unitKey": "plate-sha256:7fae31c617b19e5655c82e7b43958012257c38026d18ba4f635bfad955291b93",
+      "diferenciais": [
+        {
+          "tag": "garantia_fabrica",
+          "descricao": ""
+        }
+      ]
+    },
+    {
+      "id": "20147",
+      "marca": "BYD",
+      "modelo": "SONG PRO GS",
+      "price": 177900,
+      "year": 2026,
+      "anoFabricacao": 2025,
+      "motor": "1.5",
+      "cambio": "AUTOMATICO",
+      "km": 23662,
+      "unitKey": "plate-sha256:868c37366f2edf2ecc2d6de8766906a52c29a8303d10eb6ad01f208628280402",
+      "diferenciais": [
+        {
+          "tag": "garantia_fabrica",
+          "descricao": ""
+        }
+      ]
+    }
+  ],
+  "usageEvidence": "Uso particular conforme ateste operacional da Netcar para o estoque.",
+  "estimatedTerms": {
+    "20140": {
+      "basicVehicle": 2027
+    },
+    "20147": {
+      "basicVehicle": 2031,
+      "tractionBattery": 2033
+    }
+  },
+  "startDate": null,
+  "confirmedExpiryDate": null,
+  "method": "Anos estimados a partir da fabricação e dos prazos documentados para cada escopo. O prazo contratual começa na primeira entrega. As condições e fontes específicas estão em cada registro.",
+  "carclickModelMatch": {
+    "20140": {
+      "apiModel": "2008 ALLURE TURBO",
+      "xmlModel": "2008 ALLURE",
+      "unitIdentityVerified": true
+    },
+    "20147": {
+      "apiModel": "SONG PRO GS",
+      "xmlModel": "SONG PRO GS",
+      "unitIdentityVerified": true
+    }
+  }
+}
