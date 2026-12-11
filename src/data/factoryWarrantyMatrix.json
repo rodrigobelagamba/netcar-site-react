@@ -2317,6 +2317,64 @@
         ]
       },
       "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261211-20165\",\"reviewedAt\":\"2026-12-11\",\"vehicle\":{\"vehicleId\":\"20165\",\"manufactureYear\":2024,\"modelYear\":2025,\"brand\":\"HYUNDAI\",\"modelVersion\":\"HB20 PLATINUM SAFETY\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:d9d8d44bd69685d629d1d1d0aeaf032e01ef2ebad26119215ff57ef80362b279\",\"engine\":\"1.0\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"unknown\",\"commonPolicy\":{\"kind\":\"documented-regime-intersection\",\"reviewId\":\"warranty-20261211-20165\",\"basis\":\"HMB mantém 60 meses para particular e comercial no manual A1XW-PB2308A e no catálogo Platinum Safety 2025. O teto comercial 100.000 km é a interseção conservadora de exibição, sem alterar o prazo básico nem declarar uso real.\",\"branches\":[{\"category\":\"non-commercial\",\"condition\":\"particular\",\"scope\":\"basic-vehicle\",\"termYears\":5,\"mileage\":{\"kind\":\"unlimited\"},\"sourceIds\":[\"20165-manual-hb20-creta-a1xw\",\"20165-catalog-platinum-safety-2025\"]},{\"category\":\"commercial\",\"condition\":\"comercial\",\"scope\":\"basic-vehicle\",\"termYears\":5,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"sourceIds\":[\"20165-manual-hb20-creta-a1xw\",\"20165-catalog-platinum-safety-2025\"]}]},\"reviewedMileageKm\":20710,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"20165-manual-hb20-creta-a1xw\",\"label\":\"Manual de Garantia Hyundai HB20 e Creta A1XW-PB2308A\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/Manual_Garantia_HB20_e_Creta_A1XW-PB2308A_Site.pdf\",\"locator\":\"Impressas 8–10 e 14; PDF 12–14 e 18 (1-based). Cobertura básica 60 meses: particular sem limite de km; comercial 60 meses ou 100.000 km. Início na entrega ao primeiro proprietário. Código A1XW-PB2308A; impresso em 08/2023. Escopo HMB HB20 2024/2024–2025 conforme revisão 03/10/2026.\",\"revision\":\"A1XW-PB2308A; data editorial expressa não localizada\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"A1XW-PB2308A\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}},{\"sourceId\":\"20165-catalog-platinum-safety-2025\",\"label\":\"Catálogo Digital Novo HB20 Platinum Safety 2025\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/cars/hb20/2024-2025/catalog/13012025/Catalogo_Digital_Novo_HB20_Platinum_Safety_2025.pdf\",\"locator\":\"Aviso legal do catálogo. Garantia Hyundai de 5 anos desde a entrega ao primeiro proprietário. Particular: 5 anos sem limite de km. Comercial: 5 anos ou 100.000 km. Condicionada ao plano de manutenções e ao manual de garantia. Documento específico do Platinum Safety MY2025.\",\"revision\":\"HMB-HB20-PLATINUM-SAFETY-2025; Catalogo_Digital_Novo_HB20_Platinum_Safety_2025; last-modified 2025-01-13\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-HB20-PLATINUM-SAFETY-2025\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}},{\"sourceId\":\"netcar-owner-20261211-hb20-20165\",\"label\":\"Netcar — marcação no estoque e ordem de carimbo 20165\",\"url\":\"https://www.netcarmultimarcas.com.br/veiculo/20165\",\"locator\":\"Em 11/12/2026 o responsável Marcelo marcou garantia_fabrica no estoque desta unidade e ordenou a aplicação do carimbo. Ateste operacional da marcação e da publicação; não é documento da montadora nem data de entrega.\",\"revision\":\"NETCAR-20165-20261211, ateste operacional individual.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"NETCAR-20165-20261211\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}}]}"
+    },
+    {
+      "recordId": "reviewed-v2-20261211-20210",
+      "status": "approved",
+      "reviewedAt": "2026-12-11",
+      "vehicle": {
+        "vehicleId": "20210",
+        "brand": "FIAT",
+        "modelVersion": "FASTBACK TURBO T200",
+        "manufactureYear": 2025,
+        "modelYear": 2026
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:11b1fd96a5f11d5b7917cb0735dc6ab21b97ed9b7e5d0cb20de44a9d5128ba0e",
+        "engine": "1.0",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "basic-vehicle",
+      "termYears": 3,
+      "usage": "private",
+      "reviewedMileageKm": 7072,
+      "mileage": {
+        "kind": "unlimited"
+      },
+      "sources": [
+        {
+          "sourceId": "fiat-fastback-my2025-context-20210",
+          "label": "Fiat — manual brasileiro Fastback 2024/2025, somente contexto",
+          "url": "https://servicos.fiat.com.br/content/dam/fiat/products/handbooks/376/2025/handbook-fastback-2024_2025.pdf",
+          "locator": "Manual brasileiro Fastback2024/2025, edição10/10/2024: identifica o modelo e remete os termos ao Manual de Garantia separado. Edição MY2026 dedicada não localizada publicamente em11/12/2026; esta fonte serve só de contexto do modelo. Não comprova quilometragem ilimitada nem vigência individual desta unidade T200.",
+          "revision": "FASTBACK-2024-2025; contexto documental MY disponível; sem transferência de termos de outras unidades.",
+          "verification": {
+            "status": "verified",
+            "documentCode": "FASTBACK-2024-2025",
+            "modelYear": 2026,
+            "reviewId": "warranty-20261211-20210",
+            "reviewedAt": "2026-12-11"
+          }
+        },
+        {
+          "sourceId": "netcar-owner-20261211-fastback-20210",
+          "label": "Netcar — confirmação operacional da garantia geral de20210",
+          "url": "https://www.netcarmultimarcas.com.br/veiculo/20210",
+          "locator": "Em11/12/2026 às14:49 o responsável Marcelo ordenou a atualização e o carimbo deste Fastback Turbo T20020210, confirmando prazo Fiat de três anos sem limite de km para uso particular nesta unidade. Ateste operacional individual; não é documento da Fiat. Não transfere confirmações dos Fastback20050 nem20137. Flag atual garantia_fabrica e vínculo físico da placa permanecem obrigatórios. Sem primeira entrega ou vencimento confirmado.",
+          "revision": "NETCAR-20210-20261211; ateste operacional individual netcar-owner-20261211-fastback-20210; escopo somente garantia geral, sem regra genérica de Fastback.",
+          "verification": {
+            "status": "verified",
+            "documentCode": "NETCAR-20210-20261211",
+            "modelYear": 2026,
+            "reviewId": "warranty-20261211-20210",
+            "reviewedAt": "2026-12-11"
+          }
+        }
+      ],
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261211-20210\",\"reviewedAt\":\"2026-12-11\",\"vehicle\":{\"vehicleId\":\"20210\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"FIAT\",\"modelVersion\":\"FASTBACK TURBO T200\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:11b1fd96a5f11d5b7917cb0735dc6ab21b97ed9b7e5d0cb20de44a9d5128ba0e\",\"engine\":\"1.0\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":3,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":7072,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"fiat-fastback-my2025-context-20210\",\"label\":\"Fiat — manual brasileiro Fastback 2024/2025, somente contexto\",\"url\":\"https://servicos.fiat.com.br/content/dam/fiat/products/handbooks/376/2025/handbook-fastback-2024_2025.pdf\",\"locator\":\"Manual brasileiro Fastback2024/2025, edição10/10/2024: identifica o modelo e remete os termos ao Manual de Garantia separado. Edição MY2026 dedicada não localizada publicamente em11/12/2026; esta fonte serve só de contexto do modelo. Não comprova quilometragem ilimitada nem vigência individual desta unidade T200.\",\"revision\":\"FASTBACK-2024-2025; contexto documental MY disponível; sem transferência de termos de outras unidades.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"FASTBACK-2024-2025\",\"modelYear\":2026,\"reviewId\":\"warranty-20261211-20210\",\"reviewedAt\":\"2026-12-11\"}},{\"sourceId\":\"netcar-owner-20261211-fastback-20210\",\"label\":\"Netcar — confirmação operacional da garantia geral de20210\",\"url\":\"https://www.netcarmultimarcas.com.br/veiculo/20210\",\"locator\":\"Em11/12/2026 às14:49 o responsável Marcelo ordenou a atualização e o carimbo deste Fastback Turbo T20020210, confirmando prazo Fiat de três anos sem limite de km para uso particular nesta unidade. Ateste operacional individual; não é documento da Fiat. Não transfere confirmações dos Fastback20050 nem20137. Flag atual garantia_fabrica e vínculo físico da placa permanecem obrigatórios. Sem primeira entrega ou vencimento confirmado.\",\"revision\":\"NETCAR-20210-20261211; ateste operacional individual netcar-owner-20261211-fastback-20210; escopo somente garantia geral, sem regra genérica de Fastback.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"NETCAR-20210-20261211\",\"modelYear\":2026,\"reviewId\":\"warranty-20261211-20210\",\"reviewedAt\":\"2026-12-11\"}}]}"
     }
   ],
   "requireUnitBinding": true,

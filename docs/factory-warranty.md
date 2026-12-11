@@ -8,6 +8,19 @@ mantêm os prazos e bloqueios anteriores. O histórico, a aprovação da unidade
 o cadastro e a projeção CarClick permanecem independentes da exibição.
 Não solicitar data de entrega apenas para exibir um carimbo de 2026.
 
+> Revisão individual de 11/12/2026: Fastback Turbo T200 20210, fabricação
+> 2025/modelo 2026, Flex 1.0 automático, aprovado para garantia geral de três
+> anos e quilometragem ilimitada para uso particular. O responsável confirmou
+> essa condição e autorizou o carimbo/publicação desta unidade em 11/12/2026
+> às 14:49. É um ateste operacional, não uma condição transcrita do manual
+> Fiat; o handbook brasileiro Fastback 2024/2025 serve somente como contexto
+> (edição MY2026 dedicada não localizada publicamente). Não foi transferida a
+> confirmação dos Fastback 20050 nem 20137; não existe regra genérica de
+> Fastback. O selo exige a flag atual e o vínculo físico de 20210, usa a
+> estimativa conservadora 2028* e mantém o bloqueio no ano final sem
+> vencimento confirmado.
+> [Confirmação e limites da unidade](audits/factory-warranty-fastback-20210-2026-12-11.json).
+
 > Em 30/11/2026, o responsável confirmou a vigência e a ausência de limite de
 > km do Tiggo 5X Pro Turbo 20176 (FAB 2024/MY 2025) e autorizou a publicação.
 > A resposta da CAOA para o mesmo modelo/ano documenta cinco anos para motor
