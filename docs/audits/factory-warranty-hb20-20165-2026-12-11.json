@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-11",
+  "publicVehicle": {
+    "id": "20165",
+    "marca": "HYUNDAI",
+    "modelo": "HB20 PLATINUM SAFETY",
+    "price": 93900,
+    "year": 2025,
+    "anoFabricacao": 2024,
+    "motor": "1.0",
+    "cambio": "AUTOMATICO",
+    "km": 20710,
+    "unitKey": "plate-sha256:d9d8d44bd69685d629d1d1d0aeaf032e01ef2ebad26119215ff57ef80362b279",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica"
+      }
+    ]
+  },
+  "usageEvidence": "Uso particular conforme ateste operacional da Netcar para o estoque. O carimbo exibe a interseção documental particular/comercial (teto de 100.000 km), sem declarar o uso real da unidade.",
+  "manufacturerEvidence": "Manual HMB A1XW-PB2308A (HB20/Creta): cobertura básica 60 meses; particular sem limite de km; comercial 60 meses ou 100.000 km. Escopo HB20 2024/2024–2025 na revisão 03/10/2026. Catálogo Digital Novo HB20 Platinum Safety 2025 confirma a mesma regra de 5 anos para esta versão MY2025.",
+  "ownerAttestation": {
+    "confirmedAt": "2026-12-11T14:49:00-03:00",
+    "context": "Ordem do responsável Marcelo em 11/12/2026: marcação garantia_fabrica no estoque do HB20 Platinum Safety 20165 e autorização para aplicar e publicar o carimbo. Ateste operacional da marcação e da publicação; não é documento da montadora nem data de entrega."
+  },
+  "estimatedEndYear": 2029,
+  "confirmedExpiryDate": null,
+  "mileagePolicy": {
+    "kind": "limited",
+    "limitKm": 100000,
+    "note": "Interseção conservadora do regime comercial documentado. Particular permanece sem limite contratual no manual; o teto de exibição não declara uso comercial."
+  },
+  "precedent": "reviewed-v2-20261003-20038 (HB20 LIMITED), mesmo manual A1XW-PB2308A e commonPolicy documented-regime-intersection",
+  "carclickModelMatch": {
+    "apiModel": "HB20 PLATINUM SAFETY",
+    "xmlModel": "HB20 PLATINUM SAFETY",
+    "unitIdentityVerified": true,
+    "aliasRequired": false
+  },
+  "approvedRecordId": "reviewed-v2-20261211-20165"
+}

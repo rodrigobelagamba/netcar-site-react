@@ -2210,6 +2210,113 @@
         }
       ],
       "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261207-20147\",\"reviewedAt\":\"2026-12-07\",\"vehicle\":{\"vehicleId\":\"20147\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"BYD\",\"modelVersion\":\"SONG PRO GS\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:868c37366f2edf2ecc2d6de8766906a52c29a8303d10eb6ad01f208628280402\",\"engine\":\"1.5\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":6,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":23662,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"20147-manual-general-20261207\",\"url\":\"https://www.byd.com/material/byd-site/br/manuais-auto-byd/updates-24-06-2025/DM_MG_25046_scr_Site.pdf\",\"locator\":\"Páginas impressas 32–34. Uso particular, seis anos sem limite de quilometragem, salvo itens especiais. Primeira venda e entrega ao primeiro proprietário e transferência ao subsequente. Revisões conforme o manual.\",\"revision\":\"DM_MG_25046, B4911*66-DM-MG06, edição 04/2025. Catálogo oficial BYD Brasil vincula esta edição ao Song Pro DM-i até 2026/2026, incluindo o 2025/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"DM_MG_25046\",\"modelYear\":2026,\"reviewId\":\"warranty-20261207-20147-general\",\"reviewedAt\":\"2026-12-07\"}}]}"
+    },
+    {
+      "recordId": "reviewed-v2-20261211-20165",
+      "status": "approved",
+      "reviewedAt": "2026-12-11",
+      "vehicle": {
+        "vehicleId": "20165",
+        "brand": "HYUNDAI",
+        "modelVersion": "HB20 PLATINUM SAFETY",
+        "manufactureYear": 2024,
+        "modelYear": 2025
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:d9d8d44bd69685d629d1d1d0aeaf032e01ef2ebad26119215ff57ef80362b279",
+        "engine": "1.0",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "basic-vehicle",
+      "termYears": 5,
+      "usage": "unknown",
+      "reviewedMileageKm": 20710,
+      "mileage": {
+        "kind": "limited",
+        "limitKm": 100000
+      },
+      "sources": [
+        {
+          "sourceId": "20165-manual-hb20-creta-a1xw",
+          "label": "Manual de Garantia Hyundai HB20 e Creta A1XW-PB2308A",
+          "url": "https://www.hyundai.com.br/content/dam/hmb/download-manuais/Manual_Garantia_HB20_e_Creta_A1XW-PB2308A_Site.pdf",
+          "locator": "Impressas 8–10 e 14; PDF 12–14 e 18 (1-based). Cobertura básica 60 meses: particular sem limite de km; comercial 60 meses ou 100.000 km. Início na entrega ao primeiro proprietário. Código A1XW-PB2308A; impresso em 08/2023. Escopo HMB HB20 2024/2024–2025 conforme revisão 03/10/2026.",
+          "revision": "A1XW-PB2308A; data editorial expressa não localizada",
+          "verification": {
+            "status": "verified",
+            "documentCode": "A1XW-PB2308A",
+            "modelYear": 2025,
+            "reviewId": "warranty-20261211-20165",
+            "reviewedAt": "2026-12-11"
+          }
+        },
+        {
+          "sourceId": "20165-catalog-platinum-safety-2025",
+          "label": "Catálogo Digital Novo HB20 Platinum Safety 2025",
+          "url": "https://www.hyundai.com.br/content/dam/hmb/cars/hb20/2024-2025/catalog/13012025/Catalogo_Digital_Novo_HB20_Platinum_Safety_2025.pdf",
+          "locator": "Aviso legal do catálogo. Garantia Hyundai de 5 anos desde a entrega ao primeiro proprietário. Particular: 5 anos sem limite de km. Comercial: 5 anos ou 100.000 km. Condicionada ao plano de manutenções e ao manual de garantia. Documento específico do Platinum Safety MY2025.",
+          "revision": "HMB-HB20-PLATINUM-SAFETY-2025; Catalogo_Digital_Novo_HB20_Platinum_Safety_2025; last-modified 2025-01-13",
+          "verification": {
+            "status": "verified",
+            "documentCode": "HMB-HB20-PLATINUM-SAFETY-2025",
+            "modelYear": 2025,
+            "reviewId": "warranty-20261211-20165",
+            "reviewedAt": "2026-12-11"
+          }
+        },
+        {
+          "sourceId": "netcar-owner-20261211-hb20-20165",
+          "label": "Netcar — marcação no estoque e ordem de carimbo 20165",
+          "url": "https://www.netcarmultimarcas.com.br/veiculo/20165",
+          "locator": "Em 11/12/2026 o responsável Marcelo marcou garantia_fabrica no estoque desta unidade e ordenou a aplicação do carimbo. Ateste operacional da marcação e da publicação; não é documento da montadora nem data de entrega.",
+          "revision": "NETCAR-20165-20261211, ateste operacional individual.",
+          "verification": {
+            "status": "verified",
+            "documentCode": "NETCAR-20165-20261211",
+            "modelYear": 2025,
+            "reviewId": "warranty-20261211-20165",
+            "reviewedAt": "2026-12-11"
+          }
+        }
+      ],
+      "commonPolicy": {
+        "kind": "documented-regime-intersection",
+        "reviewId": "warranty-20261211-20165",
+        "basis": "HMB mantém 60 meses para particular e comercial no manual A1XW-PB2308A e no catálogo Platinum Safety 2025. O teto comercial 100.000 km é a interseção conservadora de exibição, sem alterar o prazo básico nem declarar uso real.",
+        "branches": [
+          {
+            "category": "non-commercial",
+            "condition": "particular",
+            "scope": "basic-vehicle",
+            "termYears": 5,
+            "mileage": {
+              "kind": "unlimited"
+            },
+            "sourceIds": [
+              "20165-manual-hb20-creta-a1xw",
+              "20165-catalog-platinum-safety-2025"
+            ]
+          },
+          {
+            "category": "commercial",
+            "condition": "comercial",
+            "scope": "basic-vehicle",
+            "termYears": 5,
+            "mileage": {
+              "kind": "limited",
+              "limitKm": 100000
+            },
+            "sourceIds": [
+              "20165-manual-hb20-creta-a1xw",
+              "20165-catalog-platinum-safety-2025"
+            ]
+          }
+        ]
+      },
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261211-20165\",\"reviewedAt\":\"2026-12-11\",\"vehicle\":{\"vehicleId\":\"20165\",\"manufactureYear\":2024,\"modelYear\":2025,\"brand\":\"HYUNDAI\",\"modelVersion\":\"HB20 PLATINUM SAFETY\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:d9d8d44bd69685d629d1d1d0aeaf032e01ef2ebad26119215ff57ef80362b279\",\"engine\":\"1.0\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"unknown\",\"commonPolicy\":{\"kind\":\"documented-regime-intersection\",\"reviewId\":\"warranty-20261211-20165\",\"basis\":\"HMB mantém 60 meses para particular e comercial no manual A1XW-PB2308A e no catálogo Platinum Safety 2025. O teto comercial 100.000 km é a interseção conservadora de exibição, sem alterar o prazo básico nem declarar uso real.\",\"branches\":[{\"category\":\"non-commercial\",\"condition\":\"particular\",\"scope\":\"basic-vehicle\",\"termYears\":5,\"mileage\":{\"kind\":\"unlimited\"},\"sourceIds\":[\"20165-manual-hb20-creta-a1xw\",\"20165-catalog-platinum-safety-2025\"]},{\"category\":\"commercial\",\"condition\":\"comercial\",\"scope\":\"basic-vehicle\",\"termYears\":5,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"sourceIds\":[\"20165-manual-hb20-creta-a1xw\",\"20165-catalog-platinum-safety-2025\"]}]},\"reviewedMileageKm\":20710,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"20165-manual-hb20-creta-a1xw\",\"label\":\"Manual de Garantia Hyundai HB20 e Creta A1XW-PB2308A\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/Manual_Garantia_HB20_e_Creta_A1XW-PB2308A_Site.pdf\",\"locator\":\"Impressas 8–10 e 14; PDF 12–14 e 18 (1-based). Cobertura básica 60 meses: particular sem limite de km; comercial 60 meses ou 100.000 km. Início na entrega ao primeiro proprietário. Código A1XW-PB2308A; impresso em 08/2023. Escopo HMB HB20 2024/2024–2025 conforme revisão 03/10/2026.\",\"revision\":\"A1XW-PB2308A; data editorial expressa não localizada\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"A1XW-PB2308A\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}},{\"sourceId\":\"20165-catalog-platinum-safety-2025\",\"label\":\"Catálogo Digital Novo HB20 Platinum Safety 2025\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/cars/hb20/2024-2025/catalog/13012025/Catalogo_Digital_Novo_HB20_Platinum_Safety_2025.pdf\",\"locator\":\"Aviso legal do catálogo. Garantia Hyundai de 5 anos desde a entrega ao primeiro proprietário. Particular: 5 anos sem limite de km. Comercial: 5 anos ou 100.000 km. Condicionada ao plano de manutenções e ao manual de garantia. Documento específico do Platinum Safety MY2025.\",\"revision\":\"HMB-HB20-PLATINUM-SAFETY-2025; Catalogo_Digital_Novo_HB20_Platinum_Safety_2025; last-modified 2025-01-13\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-HB20-PLATINUM-SAFETY-2025\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}},{\"sourceId\":\"netcar-owner-20261211-hb20-20165\",\"label\":\"Netcar — marcação no estoque e ordem de carimbo 20165\",\"url\":\"https://www.netcarmultimarcas.com.br/veiculo/20165\",\"locator\":\"Em 11/12/2026 o responsável Marcelo marcou garantia_fabrica no estoque desta unidade e ordenou a aplicação do carimbo. Ateste operacional da marcação e da publicação; não é documento da montadora nem data de entrega.\",\"revision\":\"NETCAR-20165-20261211, ateste operacional individual.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"NETCAR-20165-20261211\",\"modelYear\":2025,\"reviewId\":\"warranty-20261211-20165\",\"reviewedAt\":\"2026-12-11\"}}]}"
     }
   ],
   "requireUnitBinding": true,

@@ -43,6 +43,7 @@ const kicks20162Audit = read("../../docs/audits/factory-warranty-kicks-20162-202
 const decemberWarrantyVehicles = read("../../docs/audits/factory-warranty-20140-20147-2026-12-07.json").publicVehicles as WarrantyCatalogVehicle[];
 const renegade20194Audit = read("../../docs/audits/factory-warranty-renegade-20194-2026-12-05.json");
 const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-11.json");
+const hb20Platinum20165Audit = read("../../docs/audits/factory-warranty-hb20-20165-2026-12-11.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
 const fastback20137Audit = read("../../docs/audits/factory-warranty-fastback-20137-2026-11-12.json");
@@ -373,6 +374,7 @@ const observed = (id: string) => {
   const vehicle = (id === "20176" ? tiggo20176Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? decemberWarrantyVehicles.find((entry) => entry.id === id)
     ?? (id === "20194" ? renegade20194Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20165" ? hb20Platinum20165Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20162" ? kicks20162Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20149" ? havalPhevAudit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1431,6 +1433,30 @@ test("Renegade Longitude 20194 retains its individual unlimited basic warranty a
   for (const changes of [
     { id: "another-renegade" }, { unitKey: keyFor("different") }, { modelo: "RENEGADE T270 TURBO" },
     { year: 2024 }, { km: 38469 }, { diferenciais: [] }, { price: 0 },
+  ]) {
+    assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
+  }
+});
+
+test("HB20 Platinum Safety 20165 reuses the HB20 regime intersection and estimates 2029", () => {
+  const vehicle = observed("20165");
+  const at = "2026-12-11";
+  const stamp = resolveFactoryWarranty(vehicle, current, at);
+  const record = currentRecord("20165");
+  assert.equal(stamp?.estimatedEndYear, 2029);
+  assert.equal(record.approvedFingerprint, factoryWarrantyReviewFingerprint(record));
+  assert.equal(record.usage, "unknown");
+  assert.equal(record.commonPolicy?.kind, "documented-regime-intersection");
+  assert.deepEqual(record.mileage, { kind: "limited", limitKm: 100000 });
+  assert.equal(record.reviewedMileageKm, 20710);
+  assert.equal(resolveFactoryWarranty({ ...vehicle, km: 99999 }, current, at)?.estimatedEndYear, 2029);
+  assert.equal(resolveFactoryWarranty(vehicle, current, "2029-01-01"), undefined);
+  assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, at), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(vehicle, current, at), undefined);
+  for (const changes of [
+    { id: "another-hb20" }, { unitKey: keyFor("different") }, { modelo: "HB20 LIMITED" },
+    { cambio: "MANUAL" }, { year: 2024 }, { km: 20709 }, { km: 100001 },
+    { diferenciais: [] }, { price: 0 },
   ]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }
