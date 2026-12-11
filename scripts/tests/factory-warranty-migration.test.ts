@@ -42,7 +42,7 @@ const c3XtrAudit = read("../../docs/audits/factory-warranty-c3-xtr-20153-2026-11
 const kicks20162Audit = read("../../docs/audits/factory-warranty-kicks-20162-2026-12-02.json");
 const decemberWarrantyVehicles = read("../../docs/audits/factory-warranty-20140-20147-2026-12-07.json").publicVehicles as WarrantyCatalogVehicle[];
 const renegade20194Audit = read("../../docs/audits/factory-warranty-renegade-20194-2026-12-05.json");
-const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-02.json");
+const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-11.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
 const fastback20137Audit = read("../../docs/audits/factory-warranty-fastback-20137-2026-11-12.json");
@@ -1397,11 +1397,12 @@ test("Haval H6 PHEV MY2025 has independent general and high-voltage battery term
 
 test("Creta Ultimate 20155 uses the private basic term without inferring a date", () => {
   const vehicle = observed("20155");
-  const at = "2026-12-02";
+  const at = "2026-12-11";
   assert.equal(resolveFactoryWarranty(vehicle, current, at)?.estimatedEndYear, 2030);
+  assert.equal(currentRecord("20155").reviewedMileageKm, 19809);
   assert.equal(resolveFactoryWarranty(vehicle, current, "2030-01-01") == null, true);
   for (const changes of [{ unitKey: keyFor("different") }, { motor: "1.0" },
-    { year: 2025 }, { km: 19809 }, { diferenciais: [] }, { price: 0 }]) {
+    { year: 2025 }, { km: 19808 }, { diferenciais: [] }, { price: 0 }]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }
 });

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "reviewedAt": "2026-12-11",
+  "publicVehicle": {
+    "id": "20155",
+    "marca": "HYUNDAI",
+    "modelo": "CRETA ULTIMATE TURBO",
+    "price": 169900,
+    "year": 2026,
+    "anoFabricacao": 2025,
+    "motor": "1.6",
+    "cambio": "AUTOMATICO",
+    "km": 19809,
+    "unitKey": "plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica"
+      }
+    ]
+  },
+  "usageEvidence": "A Netcar confirmou uso particular para seu estoque.",
+  "ownerAttestation": {
+    "confirmedAt": "2026-12-11T09:56:00-03:00",
+    "context": "Correção operacional da quilometragem revisada da unidade 20155: o cadastro havia registrado 198097 km por erro tipográfico; a API/XML passou a informar 19809 km. Nova revisão autorizada pelo responsável em 11/12/2026 para republicar o carimbo de garantia de fábrica."
+  },
+  "estimatedEndYear": 2030,
+  "confirmedExpiryDate": null,
+  "limitations": "A garantia depende do plano de manutenção e das condições da Hyundai. Não há comprovação individual da data de entrega nem do histórico de revisões no catálogo.",
+  "previousReview": {
+    "recordId": "reviewed-v2-20261202-20155",
+    "reviewedAt": "2026-12-02",
+    "reviewedMileageKm": 198097,
+    "audit": "docs/audits/factory-warranty-creta-20155-2026-12-02.json"
+  }
+}

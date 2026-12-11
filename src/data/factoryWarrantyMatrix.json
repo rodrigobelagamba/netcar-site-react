@@ -1903,7 +1903,7 @@
     {
       "recordId": "reviewed-v2-20261202-20155",
       "status": "approved",
-      "reviewedAt": "2026-12-02",
+      "reviewedAt": "2026-12-11",
       "vehicle": {
         "vehicleId": "20155",
         "brand": "HYUNDAI",
@@ -1922,7 +1922,7 @@
       "scope": "basic-vehicle",
       "termYears": 5,
       "usage": "private",
-      "reviewedMileageKm": 198097,
+      "reviewedMileageKm": 19809,
       "mileage": {
         "kind": "unlimited"
       },
@@ -1937,12 +1937,12 @@
             "status": "verified",
             "documentCode": "HMB-CRETA-ULTIMATE-MY25-26",
             "modelYear": 2026,
-            "reviewId": "warranty-20261202-20155",
-            "reviewedAt": "2026-12-02"
+            "reviewId": "warranty-20261211-20155",
+            "reviewedAt": "2026-12-11"
           }
         }
       ],
-      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261202-20155\",\"reviewedAt\":\"2026-12-02\",\"vehicle\":{\"vehicleId\":\"20155\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"HYUNDAI\",\"modelVersion\":\"CRETA ULTIMATE TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":198097,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"hyundai-creta-ultimate-my25-26\",\"label\":\"Catálogo Hyundai Creta Ultimate 2025/2026\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/creta_25-26/Catalogo_Digital_-_Novo_CRETA_Ultimate_MY_25-26.pdf\",\"locator\":\"PDF, página 19. Garantia básica de cinco anos a partir da entrega ao primeiro proprietário, sem limite de quilometragem para uso particular. Depende do plano de manutenções e das condições do manual. Não há comprovação da data individual de entrega.\",\"revision\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"modelYear\":2026,\"reviewId\":\"warranty-20261202-20155\",\"reviewedAt\":\"2026-12-02\"}}]}"
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261202-20155\",\"reviewedAt\":\"2026-12-11\",\"vehicle\":{\"vehicleId\":\"20155\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"HYUNDAI\",\"modelVersion\":\"CRETA ULTIMATE TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:b5daf349757f3b8f2777ac8a7ce387c710486c40ba6780ef480531ae61b89bc4\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":19809,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"hyundai-creta-ultimate-my25-26\",\"label\":\"Catálogo Hyundai Creta Ultimate 2025/2026\",\"url\":\"https://www.hyundai.com.br/content/dam/hmb/download-manuais/creta_25-26/Catalogo_Digital_-_Novo_CRETA_Ultimate_MY_25-26.pdf\",\"locator\":\"PDF, página 19. Garantia básica de cinco anos a partir da entrega ao primeiro proprietário, sem limite de quilometragem para uso particular. Depende do plano de manutenções e das condições do manual. Não há comprovação da data individual de entrega.\",\"revision\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"HMB-CRETA-ULTIMATE-MY25-26\",\"modelYear\":2026,\"reviewId\":\"warranty-20261211-20155\",\"reviewedAt\":\"2026-12-11\"}}]}"
     },
     {
       "recordId": "reviewed-v2-20261202-20162",
