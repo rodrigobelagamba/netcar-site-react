@@ -1103,5 +1103,21 @@ export const MODEL_BUYER_GUIDES = {
         "label": "Song Plus ou Song Pro? Compare os híbridos"
       }
     ]
+  },
+  "volvo-xc40": {
+    "title": "Volvo XC40 seminovo na Grande Porto Alegre | Netcar",
+    "description": "Veja o Volvo XC40 usado e seminovo na Netcar em Esteio, na Grande Porto Alegre. Consulte fotos, versão e preço e combine uma visita.",
+    "intro": "Confira os anúncios do Volvo XC40 e veja qual SUV cabe nos seus planos.",
+    "guideTitle": "Conheça o Volvo XC40 em Esteio",
+    "paragraphs": [
+      "Abra o anúncio do XC40 para conferir o ano, a versão e o preço. Se o espaço para a família pesa na escolha, veja as fotos do banco traseiro e do porta-malas ou combine uma visita para conhecer o carro de perto."
+    ],
+    "faq": [
+      {
+        "q": "Como consultar o histórico de revisões do XC40?",
+        "a": "Use o WhatsApp da ficha para perguntar à equipe quais registros de manutenção estão disponíveis para aquele XC40."
+      }
+    ],
+    "guideLinks": []
   }
 };

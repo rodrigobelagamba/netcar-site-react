@@ -8,6 +8,25 @@ const hub = { slug: 'honda-city', marca: 'HONDA', modelo: 'CITY', name: 'Honda C
 const options = { hubs: [hub], brandGuides: { HONDA: { intro: 'Honda' } }, modelGuides: { 'honda-city': { intro: 'City' } } };
 const snapshot = (vehicles = [row()]) => ({ generatedAt: at, vehicles });
 
+test('the Volvo XC40 page only selects the correct brand, model and body', () => {
+  const volvo = { marca: 'VOLVO', categoria: 'SUV' };
+  const result = auditStockHubCoverage(snapshot([
+    row({ ...volvo, id: 1, modelo: 'XC40 T5 R-DESIGN TURBO' }),
+    row({ ...volvo, id: 2, modelo: 'VOLVO XC40' }),
+    row({ ...volvo, id: 3, modelo: 'XC60' }),
+    row({ ...volvo, id: 4, modelo: 'XC90' }),
+    row({ ...volvo, id: 5, modelo: 'C40' }),
+    row({ ...volvo, id: 6, modelo: 'EX40' }),
+    row({ ...volvo, id: 7, modelo: 'XC40X' }),
+    row({ ...volvo, id: 8, modelo: 'XC40', marca: 'OUTRA' }),
+    row({ ...volvo, id: 9, modelo: 'XC40', categoria: 'SEDAN' }),
+  ]));
+  assert.deepEqual(result.vehicles.filter(v => v.hubSlugs.includes('volvo-xc40')).map(v => v.id), ['1', '2']);
+  assert.equal(result.counts.multiple, 0);
+  assert.ok(!result.missingBrandGuides.includes('VOLVO'));
+  assert.ok(!result.missingModelGuides.includes('volvo-xc40'));
+});
+
 test('the Nissan Sentra hub selects only Nissan Sentra sedans', () => {
   const nissan = { marca: 'NISSAN', categoria: 'SEDAN' };
   const result = auditStockHubCoverage(snapshot([

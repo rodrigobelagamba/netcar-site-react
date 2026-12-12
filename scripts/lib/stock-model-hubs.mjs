@@ -66,4 +66,5 @@ export const MODEL_HUBS = [
   { slug: "byd-song-pro", marca: "BYD", modelo: "SONG PRO", name: "BYD Song Pro", categoria: "SUV", category: "SUV" },
   { slug: "byd-song-plus", marca: "BYD", modelo: "SONG PLUS", name: "BYD Song Plus", category: "SUV" },
   { slug: "gwm-haval-h6", marca: "GWM", modelo: "HAVAL H6", name: "GWM Haval H6", categoria: "SUV", category: "SUV" },
+  { slug: "volvo-xc40", marca: "VOLVO", modelo: "XC40", name: "Volvo XC40", categoria: "SUV", category: "SUV" },
 ];

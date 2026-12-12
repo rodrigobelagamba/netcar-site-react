@@ -9,6 +9,13 @@ import { matchesLandingModel } from "../../src/lib/landingModelMatch.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const fixtures = [
+  ["XC40 T5 R-DESIGN TURBO", "XC40", "VOLVO", true],
+  ["VOLVO XC40", "XC40", "VOLVO", true],
+  ["XC40X", "XC40", "VOLVO", false],
+  ["XC60", "XC40", "VOLVO", false],
+  ["XC90", "XC40", "VOLVO", false],
+  ["C40", "XC40", "VOLVO", false],
+  ["EX40", "XC40", "VOLVO", false],
   ["KWID OUTSIDER", "KWID", "RENAULT", true],
   ["RENAULT KWID ZEN", "KWID", "RENAULT", true],
   ["KWID INTENSE", "KWID E TECH", "RENAULT", false],

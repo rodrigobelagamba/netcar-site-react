@@ -238,5 +238,19 @@ export const BRAND_BUYER_GUIDES = {
         "a": "Abra a ficha da unidade e fale com a equipe pelo contato daquele carro. Confirme as informações e os acessórios que acompanham a unidade escolhida."
       }
     ]
+  },
+  "VOLVO": {
+    "name": "Volvo",
+    "intro": "Veja os Volvo à venda na Netcar, em Esteio, e escolha qual quer conhecer de perto.",
+    "guideTitle": "Como escolher seu Volvo?",
+    "paragraphs": [
+      "Se você já sabe qual modelo procura, abra a seleção dele. Para comparar os carros da marca, confira as fotos, a versão e o preço de cada anúncio. Antes de vir à loja, fale com a equipe pelo WhatsApp da ficha e combine uma visita."
+    ],
+    "faq": [
+      {
+        "q": "Posso oferecer meu usado na compra de um Volvo?",
+        "a": "Sim. Abra a ficha do Volvo que você escolheu e peça uma avaliação pelo WhatsApp. Informe o modelo, o ano e a quilometragem do seu carro."
+      }
+    ]
   }
 };
