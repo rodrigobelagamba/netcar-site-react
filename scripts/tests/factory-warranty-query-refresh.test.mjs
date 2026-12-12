@@ -24,6 +24,7 @@ let client;
 let renderer;
 let result;
 let requests;
+let factoryRequests;
 let payload;
 let respond;
 
@@ -65,6 +66,10 @@ before(async () => {
     if (!pollCallbacks.delete(handle)) originalClearInterval(handle);
   };
   globalThis.fetch = async (_url, options) => {
+    if (_url === "/factory-equipment.php") {
+      factoryRequests.push(options);
+      return Response.json({ version: 1, rules: {} });
+    }
     requests.push(options);
     return respond();
   };
@@ -89,6 +94,7 @@ before(async () => {
 
 beforeEach(() => {
   requests = [];
+  factoryRequests = [];
   result = undefined;
   payload = { success: true, data: [vehicle()], total_results: 1 };
   respond = async () => new Response(JSON.stringify(payload), {
@@ -289,6 +295,12 @@ for (const kind of ["stock", "detail"]) {
         !result.isFetching,
     );
     assert.ok(requests.length > initialRequests);
+    assert.equal(factoryRequests.length, 2, "One lookup per stock observation, including all API pages");
+    for (const request of factoryRequests) {
+      assert.equal(request.cache, "no-store");
+      assert.equal(request.method, "POST");
+      assert.match(request.body, /^\{"keys":\["[a-f0-9]{64}"\]\}$/);
+    }
     assert.ok(requests.every((options) => options.cache === "no-store"));
   });
 }

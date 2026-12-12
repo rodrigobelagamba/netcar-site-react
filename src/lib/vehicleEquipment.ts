@@ -14,6 +14,12 @@ export interface EquipmentOptional {
   nome?: string | null;
 }
 
+export interface FactoryEquipmentRule {
+  tag: string;
+  descricao: string;
+  mode: "include" | "exclude";
+}
+
 export interface EquipmentVehicle {
   id?: string | number;
   marca?: string;
@@ -31,6 +37,8 @@ export interface EquipmentVehicle {
   motor?: string;
   lugares?: string | number;
   opcionais?: ReadonlyArray<string | EquipmentOptional> | null;
+  /** Live decisions already matched to this physical unit by the catalog adapter. */
+  factoryEquipmentRules?: FactoryEquipmentRule[];
 }
 
 export interface EquipmentDefinition {
@@ -70,6 +78,7 @@ export interface EquipmentSuppression {
     | "manufacturer-correction"
     | "manufacturer-blocked-by-absence"
     | "factory-configuration-conflict"
+    | "factory-excluded"
     | "unit-confirmed-absence";
   replacedBy?: string;
   evidenceIds?: string[];
@@ -668,6 +677,45 @@ function addSources(target: EquipmentItem, source: EquipmentItem): void {
   ];
 }
 
+const explicitAbsence =
+  /^(?:sem_(?!fio(?:_|$))|nao_(?:possui|tem|disponivel)_?|ausencia_de_)(.*)$/;
+
+// Resolve the same supplier wording and local aliases as inventory. A tag alone
+// can have a different meaning from its description in the legacy taxonomy.
+function resolveFactoryRules(
+  vehicle: EquipmentVehicle,
+  unitDefinitions: ReadonlyMap<string, EquipmentDefinition>,
+) {
+  const decisions = new Map<
+    string,
+    {
+      item: EquipmentItem;
+      mode: FactoryEquipmentRule["mode"];
+      evidenceId: string;
+    }
+  >();
+  if (!Array.isArray(vehicle.factoryEquipmentRules)) return decisions;
+  for (const rule of vehicle.factoryEquipmentRules) {
+    if (
+      !rule ||
+      (rule.mode !== "include" && rule.mode !== "exclude") ||
+      typeof rule.tag !== "string" ||
+      typeof rule.descricao !== "string"
+    )
+      continue;
+    const item = resolveOptional(rule, unitDefinitions);
+    if (!item || explicitAbsence.test(normalizeEquipmentTag(item.description)))
+      continue;
+    if (decisions.get(item.id)?.mode === "exclude") continue;
+    decisions.set(item.id, {
+      item,
+      mode: rule.mode,
+      evidenceId: `factory-${vehicle.id}-${normalizeEquipmentTag(rule.tag)}`,
+    });
+  }
+  return decisions;
+}
+
 /** Resolve inventory equipment, reviewed manufacturer evidence and exact-unit confirmations.
  * Only exact identity matches can use approved, sourced records; marketing text,
  * a broad model/year match or the presence of other equipment never adds items. */
@@ -728,6 +776,7 @@ export function resolveVehicleEquipment(
   const scopedDefinition = (tag: string) =>
     definitionForEquipmentTag(tag) ||
     unitDefinitions.get(normalizeEquipmentTag(tag));
+  const factoryRules = resolveFactoryRules(vehicle, unitDefinitions);
   const items = new Map<string, EquipmentItem>();
   const suppressed: EquipmentSuppression[] = [];
   const absentTags = new Set<string>();
@@ -749,9 +798,8 @@ export function resolveVehicleEquipment(
   for (const optional of vehicle.opcionais || []) {
     const item = resolveOptional(optional, unitDefinitions);
     if (!item) continue;
-    const absence = normalizeEquipmentTag(item.description).match(
-      /^(?:sem_(?!fio(?:_|$))|nao_(?:possui|tem|disponivel)_?|ausencia_de_)(.*)$/,
-    );
+    const absence =
+      normalizeEquipmentTag(item.description).match(explicitAbsence);
     if (absence) {
       // Collect every explicit negative before evaluating any affirmative row.
       // Both the supplier tag and the described identity are blocked, so aliases
@@ -790,7 +838,11 @@ export function resolveVehicleEquipment(
   for (const record of evidenceRecords) {
     if (
       !isApprovedEquipmentEvidence(record) ||
-      !evidenceMatchesVehicle(record, vehicle)
+      !evidenceMatchesVehicle(record, vehicle) ||
+      // Never reinterpret a manually decided source as another item, e.g.
+      // turn seven speeds into six and then advertise both.
+      (record.action.fromEquipmentId &&
+        factoryRules.has(record.action.fromEquipmentId))
     )
       continue;
     const definition = definitionForEquipmentTag(record.action.toTag)!;
@@ -920,6 +972,37 @@ export function resolveVehicleEquipment(
         ),
       ),
   );
+  // The latest Fábrica decision is specific to this unit. Apply it after older
+  // attestations, but before deduplication, grouping and feature ranking.
+  for (const [id, { item, mode, evidenceId }] of factoryRules) {
+    // Some imports carry only an opaque tag for a newly registered option.
+    // Do not leave that placeholder beside the resolved label or its exclusion.
+    const [tag] = item.sourceTags;
+    const placeholder = items.get(`other-${tag}`);
+    if (placeholder && placeholder.tag === tag && placeholder.id !== id) {
+      items.delete(placeholder.id);
+      suppress(placeholder, "duplicate", id);
+    }
+    const existing = items.get(id);
+    if (mode === "exclude") {
+      items.delete(id);
+      suppressed.push({
+        id,
+        tag: item.tag,
+        description: item.description,
+        reason: "factory-excluded",
+        evidenceIds: [evidenceId],
+      });
+      continue;
+    }
+    if (existing) addSources(item, existing);
+    items.set(id, {
+      ...item,
+      source: "unit-confirmation",
+      evidenceIds: [evidenceId],
+    });
+    confirmedFactoryExceptions.add(id);
+  }
   for (const rule of matchingEquipmentConflicts(vehicle, conflictRules)) {
     for (const id of rule.equipmentIds) {
       const item = items.get(id);
@@ -952,9 +1035,22 @@ export function resolveVehicleEquipment(
     }
   };
 
-  const counts = [...items.values()].filter(
+  const reportedCounts = [...items.values()].filter(
     (item) => /^airbags-\d+$/.test(item.id) && Number(item.id.slice(8)) > 2,
   );
+  // One explicit number supersedes older numbers. Two opposing decisions still
+  // require review, and positions alone never supply a total.
+  const decidedCounts = reportedCounts.filter(
+    (item) => factoryRules.get(item.id)?.mode === "include",
+  );
+  const counts = decidedCounts.length === 1 ? decidedCounts : reportedCounts;
+  if (decidedCounts.length === 1) {
+    for (const item of reportedCounts) {
+      if (item === counts[0]) continue;
+      suppress(item, "conflicting-airbag-count", counts[0].id);
+      items.delete(item.id);
+    }
+  }
   if (counts.length > 1) {
     const sources = [...new Set(counts.flatMap((item) => item.sourceTags))];
     const conflict: EquipmentItem = {

@@ -923,7 +923,11 @@ header('Vary: User-Agent');
         </ul>
 
         <?php
-        $opcionais = netcarEquipmentDescriptions($vehicle);
+        $opcionais = array();
+        if (is_readable(__DIR__ . '/seo/factory-equipment.php')) {
+            require_once __DIR__ . '/seo/factory-equipment.php';
+            $opcionais = netcarFactorySnapshotItems($vehicle, netcarEquipmentDescriptions($vehicle));
+        }
         ?>
         <?php if (!empty($opcionais)): ?>
         <h2>Itens e opcionais</h2>

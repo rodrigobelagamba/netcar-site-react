@@ -102,3 +102,15 @@ Executar `npm run stock:test-equipment`, `npm run lint` e `npm run build`. Confe
 ## Limite da auditoria de 28/09/2026
 
 Foram comparados XML/API de 69 registros, catalogadas 112 tags e criados testes com 60 veículos ativos. A pesquisa de fábrica foi **pontual**, priorizando T-Cross 19903, Nivus 19788, Fastback 20050 e Civic 20051. Isso não é certificação física nem revisão de todos os catálogos do estoque.
+
+## Decisões por unidade na Fábrica
+
+O catálogo lê o último XML pela API de estoque. A lista e o detalhe consultam também `/factory-equipment.php` por lote de chaves de identidade física. O PHP consulta a Fábrica por HTTPS e devolve apenas os ajustes das chaves solicitadas. A consulta usa a mesma chave de `vehiclePhysicalIdentityKey` e não envia placas ou nomes. O campo `opcionais` original continua intacto.
+
+Na Fábrica, abra o carro em avaliação ou entrega e expanda **Opcionais do carro**. Em **Todos**, cada seletor **Site** controla somente o carro aberto. Use **Forçar inclusão** ou **Forçar exclusão** com confirmação da unidade. **Automático (XML)** apaga a decisão para aquele item e retoma o processamento normal. A chave da ficha é independente. **Ajustes do site** mostra só as exceções. As instruções operacionais completas estão no repositório da Fábrica em `docs/OPCIONAIS_SITE_IA.md`.
+
+O adaptador em `src/catalog/lib/factoryEquipment.ts` junta as decisões de cada unidade em `factoryEquipmentRules`. O resolver aplica a decisão explícita sobre o item correspondente antes da apresentação final. Se duas regras corresponderem ao mesmo equipamento, prevalece a exclusão. O catálogo continua agrupando e deduplicando itens. Uma decisão de unidade não altera o modelo, os XMLs, o cadastro do ERP ou os portais.
+
+O servidor usa cache por 15 segundos e pode reutilizar a última resposta válida por até uma hora em caso de falha. O navegador também conserva as últimas decisões em memória durante falhas temporárias. Na ausência de uma leitura válida, o catálogo mantém a leitura habitual. A versão estática para buscadores omite o bloco de equipamentos se houver ajustes ou se não for possível validar o manifesto com uma consulta recente. O site interativo apresenta os equipamentos resolvidos.
+
+Para verificar o contrato, execute `npm run stock:test-equipment` e `php scripts/tests/factory-equipment.test.php`. Inclua uma prova no navegador com importações simuladas diferentes, sem modificar uma unidade real.

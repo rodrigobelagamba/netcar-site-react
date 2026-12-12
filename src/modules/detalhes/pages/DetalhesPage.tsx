@@ -80,6 +80,7 @@ import { formatCatalogMileage, formatPrice } from "@/lib/formatters";
 import { useIcheckMetadata } from "@/hooks/useIcheckMetadata";
 import { getHistorySummary } from "@/reports/icheck/icheckHistory";
 import { ICHECK_SOURCE_LABEL } from "@/reports/icheck/icheckCopy";
+import { resolveVehicleEquipment, type EquipmentVehicle } from "@/lib/vehicleEquipment";
 import { VEHICLE_EQUIPMENT_NOTICE } from "@/lib/vehicleEquipmentNotice";
 import { canonicalUrl } from "@/lib/seo";
 import {
@@ -101,7 +102,6 @@ import { landingPages, matchesLandingFilters } from "@/data/seo";
 import {
   buildVehicleHighlights,
   getVehicleHeroEquipmentLabels,
-  normalizeVehicleFeatureTag,
   type VehicleHighlight,
   type VehicleHighlightsPresentation,
 } from "@/modules/detalhes/lib/vehicleHighlights";
@@ -132,33 +132,18 @@ const LOW_MILEAGE_HIGHLIGHT_THRESHOLD_KM = 10_000;
 const HIDDEN_RESPONSIVE_IMAGE =
   "data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7";
 
-type EngineVehicle = {
-  modelo?: string;
-  name?: string;
-  motor?: string;
-  opcionais?: Array<{ tag?: string; descricao?: string } | string>;
-};
-
-function hasTurboEngine(vehicle?: EngineVehicle | null): boolean {
-  if (!vehicle) return false;
-
-  const vehicleName = `${vehicle.modelo || ""} ${vehicle.name || ""}`;
-  if (/\bturbo\b/i.test(vehicleName)) return true;
-
-  return (vehicle.opcionais || []).some((optional) => {
-    const value =
-      typeof optional === "string"
-        ? optional
-        : `${optional.tag || ""} ${optional.descricao || ""}`;
-    return normalizeVehicleFeatureTag(value).includes("motor_turbo");
-  });
-}
-
-function formatEngineDisplacement(vehicle?: EngineVehicle | null): string {
+function formatEngineDisplacement(
+  vehicle?: EquipmentVehicle | null,
+  equipment = vehicle && resolveVehicleEquipment(vehicle),
+): string {
   const displacement = String(vehicle?.motor || "").trim();
-  if (!displacement || !hasTurboEngine(vehicle)) return displacement;
-  if (/\bturbo\b/i.test(displacement)) return displacement;
-  return `${displacement} TURBO`;
+  if (!vehicle || !equipment || !displacement || /\bturbo\b/i.test(displacement))
+    return displacement;
+  if (equipment.suppressed.some((item) => item.id === "turbo" && item.reason === "factory-excluded"))
+    return displacement;
+  const vehicleName = `${vehicle.modelo || ""} ${vehicle.name || ""}`;
+  const turbo = /\bturbo\b/i.test(vehicleName) || equipment.items.some((item) => item.id === "turbo");
+  return turbo ? `${displacement} TURBO` : displacement;
 }
 
 const FabricaDeValor = React.lazy(() =>
@@ -2322,7 +2307,8 @@ export function DetalhesPage() {
   const year = vehicleData?.year || "";
   const combustivel = vehicleData?.combustivel || "";
   const cambio = vehicleData?.cambio || "";
-  const motor = formatEngineDisplacement(vehicle);
+  const equipment = useMemo(() => vehicle && resolveVehicleEquipment(vehicle), [vehicle]);
+  const motor = formatEngineDisplacement(vehicle, equipment);
   const potencia = vehicle?.potencia || "";
   const images = vehicleData?.images || [];
 
@@ -2626,16 +2612,21 @@ export function DetalhesPage() {
     : undefined;
   const quickProvenanceItems = (() => {
     const items = ["Origem RS", "Sem enchente", "Sem leilão ou sinistro", "Sem locadora"];
+    const resolved = equipment?.items ?? [];
+    const hasManual = resolved.some((item) => item.id === "owner-manual");
+    const hasSpareKey = resolved.some((item) => item.id === "spare-key");
     const optionalTexts = [
-      ...(vehicle.opcionais ?? []).map((item) =>
-        typeof item === "string" ? item : `${item.tag ?? ""} ${item.descricao ?? ""}`,
-      ),
+      ...resolved.map((item) => item.description),
       ...diferenciais.map((item) => `${item.tag ?? ""} ${item.descricao ?? ""}`),
     ]
       .join(" ")
       .toLowerCase();
-    if (/manual|chave reserva/.test(optionalTexts)) {
+    if (hasManual && hasSpareKey) {
       items.push("Manual e chave reserva");
+    } else if (hasManual) {
+      items.push("Manual do proprietário");
+    } else if (hasSpareKey) {
+      items.push("Chave reserva");
     } else if (/revis[aã]o|revis[oõ]es|revisado/.test(optionalTexts)) {
       items.push("Revisões conferidas");
     } else if (/ipva/.test(optionalTexts)) {

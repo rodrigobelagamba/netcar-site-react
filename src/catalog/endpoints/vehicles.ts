@@ -1,3 +1,5 @@
+import { withFactoryEquipment } from "../lib/factoryEquipment";
+import type { FactoryEquipmentRule } from "@/lib/vehicleEquipment";
 import { axiosInstance } from "../axios-instance";
 import { config } from "../config";
 import { extractVehicleIdFromSlug } from "@/lib/slug";
@@ -49,6 +51,7 @@ export interface Vehicle {
   preco_com_troca_formatado?: string;
   categoria?: string;
   opcionais?: Array<{ tag: string; descricao: string }>;
+  factoryEquipmentRules?: FactoryEquipmentRule[];
   diferenciais?: Array<{ tag: string; descricao: string }>; // Opcionais do tipo Piado (diferenciais)
   pdf?: string; // Nome do arquivo PDF
   pdf_url?: string; // URL relativa do PDF
@@ -437,7 +440,7 @@ export async function fetchVehicles(query?: VehiclesQuery): Promise<Vehicle[]> {
       };
     });
 
-    return vehicles;
+    return await withFactoryEquipment(vehicles);
   } catch (error) {
     console.error("Erro ao buscar veículos:", error);
     // React Query preserva `initialData`/último resultado bem-sucedido quando
@@ -509,7 +512,7 @@ export async function fetchVehicleById(id: string | number): Promise<Vehicle> {
     const pdfAttachment = resolveVehiclePdf(apiVehicle);
 
     // Mapeia os dados da API para a interface Vehicle
-    return {
+    const vehicle: Vehicle = {
       id: String(apiVehicle.id),
       name: `${apiVehicle.marca} ${apiVehicle.modelo}`,
       slug: apiVehicle.link || String(apiVehicle.id),
@@ -549,6 +552,7 @@ export async function fetchVehicleById(id: string | number): Promise<Vehicle> {
       destaque: apiVehicle.destaque,
       promocao: apiVehicle.promocao,
     };
+    return (await withFactoryEquipment([vehicle]))[0];
   } catch (error) {
     console.error("Error fetching vehicle by ID:", error);
     throw error;
