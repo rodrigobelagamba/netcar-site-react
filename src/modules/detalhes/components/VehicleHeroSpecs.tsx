@@ -62,12 +62,12 @@ export function VehicleHeroSpecs({
   return (
     <dl
       aria-label="Características do veículo"
-      className={`order-4 mb-3.5 grid gap-px overflow-hidden rounded-xl border border-[#D9E3E7] bg-[#D9E3E7] sm:order-none ${columns}`}
+      className={`order-4 mb-3.5 grid gap-px overflow-hidden rounded-xl border border-[#D9E3E7] sm:order-none ${columns}`}
     >
       {specs.map(({ label, icon: Icon, value, highlighted }, index) => (
         <div
           key={label}
-          className={`flex min-w-0 flex-col items-center justify-center gap-1 bg-white px-1 py-2.5 text-center ${
+          className={`flex min-w-0 flex-col items-center justify-center gap-1 px-1 py-2.5 text-center shadow-[0_0_0_1px_#D9E3E7] ${
             specs.length === 5 && index === 1 ? "col-span-2" : ""
           }`}
         >
