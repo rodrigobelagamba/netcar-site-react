@@ -28,8 +28,9 @@ const catalogRegistry = () => {
 test('unique exact catalog correspondence is labeled as lookup, not unit evidence', () => {
  const before = structuredClone(vehicle);
  const resolved = resolveVehicleColor(vehicle, catalogRegistry());
- assert.equal(resolved.display, 'Preto Ninja');
+ assert.equal(resolved.display, 'Preta (Preto Ninja)');
  assert.equal(resolved.genericColor, 'PRETA');
+ assert.equal(resolved.officialName, 'Preto Ninja');
  assert.equal(resolved.verificationBasis, 'catalog-match');
  assert.deepEqual(vehicle, before);
 });
@@ -74,8 +75,9 @@ test('unregistered unit preserves original string and does not mutate input', ()
  assert.deepEqual(vehicle, original);
 });
 test('confirmed exact unit replaces display only; repeat import is idempotent', () => {
- assert.equal(resolveVehicleColor(vehicle, registry()).display, 'Preto Ninja');
+ assert.equal(resolveVehicleColor(vehicle, registry()).display, 'Preta (Preto Ninja)');
  assert.equal(resolveVehicleColor(vehicle, registry()).genericColor, 'PRETA');
+ assert.equal(resolveVehicleColor(vehicle, registry()).officialName, 'Preto Ninja');
  assert.equal(resolveVehicleColor(vehicle, registry()).verificationBasis, 'unit-evidence');
  assert.deepEqual(resolveVehicleColor(vehicle, registry()), resolveVehicleColor(structuredClone(vehicle), registry()));
 });
@@ -130,6 +132,33 @@ test('color changes use separate review state and preserve equipment review', as
 
 test('matches redundant model spaces from the public listing and keeps trim-specific records', () => {
  const source = { ...vehicle, modelo: 'Nivus  Highline' };
- assert.equal(resolveVehicleColor(source, registry()).display, 'Preto Ninja');
+ assert.equal(resolveVehicleColor(source, registry()).display, 'Preta (Preto Ninja)');
  assert.equal(resolveVehicleColor({ ...source, modelo: 'Nivus Highline Plus' }, registry()).status, 'blocked');
+});
+
+test('confirmed display keeps cadastro generic with ordinary capitalization plus official name', () => {
+ assert.equal(resolveVehicleColor(vehicle, registry()).display, 'Preta (Preto Ninja)');
+ assert.equal(
+  resolveVehicleColor({ ...vehicle, cor: 'PRATA' }, {
+   schemaVersion: 1,
+   records: [{
+    ...structuredClone(record),
+    vehicle: { ...record.vehicle, genericColor: 'PRATA' },
+    officialName: 'Prata Dublin',
+   }],
+  }).display,
+  'Prata (Prata Dublin)',
+ );
+ assert.equal(
+  resolveVehicleColor({ ...vehicle, cor: 'BRANCA' }, {
+   schemaVersion: 1,
+   records: [{
+    ...structuredClone(record),
+    vehicle: { ...record.vehicle, genericColor: 'BRANCA' },
+    officialName: 'Branco Ágata',
+   }],
+  }).display,
+  'Branca (Branco Ágata)',
+ );
+ assert.equal(resolveVehicleColor(vehicle).display, 'PRETA');
 });

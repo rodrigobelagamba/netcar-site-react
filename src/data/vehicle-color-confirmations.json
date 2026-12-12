@@ -2737,6 +2737,266 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261212-20193",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20193",
+        "brand": "FORD",
+        "model": "ECOSPORT FREESTYLE",
+        "manufactureYear": 2019,
+        "modelYear": 2020,
+        "engine": "1.5",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "PRATA",
+        "physicalIdentityKey": "59bb96fd7537a9589d345ce440c0548e838b69317f439fc886d996c893719265"
+      },
+      "officialName": "Prata Dublin",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261212-20193",
+        "verifiedAt": "2026-12-12",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "FORD",
+          "model": "ECOSPORT FREESTYLE",
+          "modelYear": 2020,
+          "engine": "1.5",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Ebony",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Vermelho Arpoador",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Azul Belize",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Branco Ártico",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Dublin",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Marrom Trancoso",
+              "genericColor": "MARROM"
+            },
+            {
+              "officialName": "Cinza Moscou",
+              "genericColor": "CINZA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.ford.com.br/content/dam/Ford/website-assets/latam/br/nameplate/2020/ecosport/pdf/fbr-ecosport-2020-ficha-tecnica.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261212"
+      }
+    },
+    {
+      "id": "color-20261212-20149",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20149",
+        "brand": "GWM",
+        "model": "HAVAL H6 PHEV E-TRACTION",
+        "manufactureYear": 2024,
+        "modelYear": 2025,
+        "engine": "1.5",
+        "transmission": "AUTOMATICO",
+        "fuel": "HIBRIDO",
+        "genericColor": "BRANCA",
+        "physicalIdentityKey": "d67e6b72dec3b0e1e3d82249e2febf40730ba28696339aeea5da455a54e3736f"
+      },
+      "officialName": "Branco Ágata",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261212-20149",
+        "verifiedAt": "2026-12-12",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "GWM",
+          "model": "HAVAL H6 PHEV E-TRACTION",
+          "modelYear": 2025,
+          "engine": "1.5",
+          "transmission": "AUTOMATICO",
+          "fuel": "HIBRIDO",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Azul Topázio",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Branco Ágata",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Cinza Diamante",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Marrom Citrino",
+              "genericColor": "MARROM"
+            },
+            {
+              "officialName": "Preto Hematita",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Vermelho Granada",
+              "genericColor": "VERMELHA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.gwmmotors.com.br/content/dam/gwm/pages/br/pt/models/h6-phev19/FichaTecnica_Haval_H6_PHEV19_2025.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261212"
+      }
+    },
+    {
+      "id": "color-20261212-20162",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20162",
+        "brand": "NISSAN",
+        "model": "KICKS ADVANCE",
+        "manufactureYear": 2024,
+        "modelYear": 2024,
+        "engine": "1.6",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "CINZA",
+        "physicalIdentityKey": "efdd4741a4bf87f1b63de2569a47b8cedb1b291342b27cfd45b380386c84edb2"
+      },
+      "officialName": "Cinza Grafite",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261212-20162",
+        "verifiedAt": "2026-12-12",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "NISSAN",
+          "model": "KICKS ADVANCE",
+          "modelYear": 2024,
+          "engine": "1.6",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Premium",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Diamond",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Classic",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Grafite",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Vermelho Malbec",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Azul Elétrico",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.nissan-cdn.net/content/dam/Nissan/br/site/veiculos/novo-kicks-24/documentos/Ficha_Tecnica_Kicks_2024.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261212"
+      }
+    },
+    {
+      "id": "color-20261212-20161",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20161",
+        "brand": "JEEP",
+        "model": "RENEGADE SPORT T270 TURBO",
+        "manufactureYear": 2022,
+        "modelYear": 2023,
+        "engine": "1.3",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "PRATA",
+        "physicalIdentityKey": "73a3232f6729b41cad2c524f71f8b75839ce491d71142cd21ff23d43c7e0d584"
+      },
+      "officialName": "Prata Billet",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261212-20161",
+        "verifiedAt": "2026-12-12",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "JEEP",
+          "model": "RENEGADE SPORT T270 TURBO",
+          "modelYear": 2023,
+          "engine": "1.3",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Carbon",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Prata Billet",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Granite",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Branco Polar",
+              "genericColor": "BRANCA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.media.stellantis.com/br-pt/jeep/press/destaque-por-sua-capacidade-off-road-tecnologia-e-performance-do-motor-t270-o-jeep-renegade-ganha-nova-versao"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261212"
+      }
     }
   ]
 }

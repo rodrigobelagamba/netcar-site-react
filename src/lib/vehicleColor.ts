@@ -65,6 +65,14 @@ const meaningful = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 const safeName = (value: unknown): value is string =>
   meaningful(value) && value.length <= 120 && !/[<>\r\n]/.test(value);
+/** Cadastro generic color with ordinary display capitalization: PRETA → Preta. */
+const displayGenericColor = (value: string) => {
+  const trimmed = value.trim().normalize("NFC");
+  if (!trimmed) return trimmed;
+  return trimmed.charAt(0).toLocaleUpperCase("pt-BR") + trimmed.slice(1).toLocaleLowerCase("pt-BR");
+};
+const confirmedColorDisplay = (generic: string, officialName: string) =>
+  `${displayGenericColor(generic)} (${officialName})`;
 const year = (value: unknown) => {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const n = Number(value);
@@ -145,7 +153,7 @@ export function resolveVehicleColor(vehicle: ColorVehicle, input: unknown = regi
   const confirmed = candidates.length === 1 && valid.length === 1 ? valid[0] as ColorConfirmation : null;
   return {
     status: confirmed ? "confirmed" as const : candidates.length ? "blocked" as const : "pending" as const,
-    display: confirmed?.officialName ?? generic,
+    display: confirmed ? confirmedColorDisplay(generic, confirmed.officialName) : generic,
     genericColor: generic,
     officialName: confirmed?.officialName ?? null,
     verificationBasis: confirmed
