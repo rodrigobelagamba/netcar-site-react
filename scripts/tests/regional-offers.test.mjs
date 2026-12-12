@@ -149,3 +149,37 @@ test("PHP live stock agrees with JS before slicing and excludes sold or unphotog
   assert.deepEqual(received, cases.map(({ models, limit }) =>
     [stock.length, ids(regionalStock(stock, models).slice(0, limit))]));
 });
+
+test("city albums expose only the approved public photos with the original framing", () => {
+  const counts = {
+    "sapucaia-do-sul": 3, canoas: 3, gravatai: 2, "porto-alegre": 2,
+    "novo-hamburgo": 1, montenegro: 1, viamao: 1,
+  };
+  const seen = new Set();
+  for (const city of cities) {
+    const { album, history } = regionalOffer(city, []);
+    if (!counts[city.slug]) {
+      assert.equal(album, null, city.slug);
+      continue;
+    }
+    assert.equal(album.title, `Clientes de ${city.name} na Netcar`);
+    assert.equal(album.href, "https://www.netcarmultimarcas.com.br/entregas");
+    assert.equal(album.photos.length, counts[city.slug]);
+    assert.equal(Boolean(history), sales.cities[city.slug]?.sales >= 10);
+    for (const photo of album.photos) {
+      assert.deepEqual(Object.keys(photo).sort(), ["date", "href", "label", "src", "style"]);
+      const match = photo.src.match(/^https:\/\/www\.netcarmultimarcas\.com\.br\/entregas-media\/live\/(delivery-[a-f0-9]{24})-[a-f0-9]{16}-640\.webp$/);
+      assert.ok(match, city.slug);
+      assert.equal(photo.href, album.href + "#foto=" + match[1]);
+      assert.ok(!seen.has(photo.href));
+      seen.add(photo.href);
+      assert.equal(new Date(photo.date).toISOString().slice(0, 10), photo.date);
+      for (const [offset, size] of [["left", "width"], ["top", "height"]]) {
+        const start = parseFloat(photo.style[offset]);
+        const extent = parseFloat(photo.style[size]);
+        assert.ok(start <= 0 && start + extent >= 99.999, city.slug);
+      }
+    }
+  }
+  assert.equal(seen.size, 13);
+});

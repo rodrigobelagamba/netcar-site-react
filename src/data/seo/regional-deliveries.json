@@ -1,0 +1,94 @@
+{
+  "sapucaia-do-sul": [
+    {
+      "id": "delivery-7fd303c8d738d46335388978",
+      "thumb": "/entregas-media/live/delivery-7fd303c8d738d46335388978-e1fe46c1a30d68c0-640.webp",
+      "date": "2026-12-04",
+      "crop": [0.02943, 0.18376, 0.571429, 0.321429]
+    },
+    {
+      "id": "delivery-971e8e7ac4adb150d2892f41",
+      "thumb": "/entregas-media/live/delivery-971e8e7ac4adb150d2892f41-666a1095d814de24-640.webp",
+      "date": "2026-12-09",
+      "crop": [0.197955, 0.098445, 0.571429, 0.321429]
+    },
+    {
+      "id": "delivery-9d170a70cb79d330163740bb",
+      "thumb": "/entregas-media/live/delivery-9d170a70cb79d330163740bb-e0461aa9b08db2db-640.webp",
+      "date": "2026-11-18",
+      "crop": [0.064082, 0.061582, 0.571429, 0.321429]
+    }
+  ],
+  "canoas": [
+    {
+      "id": "delivery-dd7dd104218db406a3e1d96a",
+      "thumb": "/entregas-media/live/delivery-dd7dd104218db406a3e1d96a-f2dc9d6f8b570ef1-640.webp",
+      "date": "2026-11-30",
+      "crop": [0, 0.192439, 0.571429, 0.321429]
+    },
+    {
+      "id": "delivery-d6536f20ccba07c46e7f71f2",
+      "thumb": "/entregas-media/live/delivery-d6536f20ccba07c46e7f71f2-1d2db278b8608625-640.webp",
+      "date": "2026-11-27",
+      "crop": [0.050719, 0.17434, 0.572787, 0.322193]
+    },
+    {
+      "id": "delivery-0f83e31ab4beb7548c83da15",
+      "thumb": "/entregas-media/live/delivery-0f83e31ab4beb7548c83da15-99b94094c685c90b-640.webp",
+      "date": "2026-11-11",
+      "crop": [0.033687, 0.142424, 0.571429, 0.321429]
+    }
+  ],
+  "gravatai": [
+    {
+      "id": "delivery-6a52cc77ecea34d890d92d46",
+      "thumb": "/entregas-media/live/delivery-6a52cc77ecea34d890d92d46-ce721fdda2d06bf5-640.webp",
+      "date": "2026-12-04",
+      "crop": [0.014998, 0.201308, 0.571429, 0.321429]
+    },
+    {
+      "id": "delivery-9607f922caaa767a684e284b",
+      "thumb": "/entregas-media/live/delivery-9607f922caaa767a684e284b-35a48a27e775dd67-640.webp",
+      "date": "2026-11-25",
+      "crop": [0.052486, 0.136197, 0.571429, 0.321429]
+    }
+  ],
+  "porto-alegre": [
+    {
+      "id": "delivery-affb19f3596296ffff642a2a",
+      "thumb": "/entregas-media/live/delivery-affb19f3596296ffff642a2a-fafa13ab7cb1937e-640.webp",
+      "date": "2026-12-08",
+      "crop": [0, 0.176138, 0.571429, 0.321429]
+    },
+    {
+      "id": "delivery-0a4d1fb0183028c31567775f",
+      "thumb": "/entregas-media/live/delivery-0a4d1fb0183028c31567775f-7ad3d5d3cf84b783-640.webp",
+      "date": "2026-11-23",
+      "crop": [0.005563, 0.071119, 0.571429, 0.321429]
+    }
+  ],
+  "novo-hamburgo": [
+    {
+      "id": "delivery-00434cf75b79bef6158ab366",
+      "thumb": "/entregas-media/live/delivery-00434cf75b79bef6158ab366-1b061483f120f9ef-640.webp",
+      "date": "2026-11-17",
+      "crop": [0.088885, 0.141508, 0.571429, 0.321429]
+    }
+  ],
+  "montenegro": [
+    {
+      "id": "delivery-f87176f9ffb92868a0fd51c9",
+      "thumb": "/entregas-media/live/delivery-f87176f9ffb92868a0fd51c9-64ec2d05691107c1-640.webp",
+      "date": "2026-11-09",
+      "crop": [0, 0.154458, 0.571429, 0.321429]
+    }
+  ],
+  "viamao": [
+    {
+      "id": "delivery-210c37c8ef4d62594d98851c",
+      "thumb": "/entregas-media/live/delivery-210c37c8ef4d62594d98851c-d41cf3874c1701c2-640.webp",
+      "date": "2026-12-07",
+      "crop": [0.084725, 0.166124, 0.571429, 0.321429]
+    }
+  ]
+}

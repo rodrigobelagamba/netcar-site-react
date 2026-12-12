@@ -1352,6 +1352,25 @@ function nearbyMarketsHtml(landingName) {
   return `<nav aria-label="Atendimento regional para ${escapeHtml(landingName)}"><h2>${escapeHtml(landingName)} para quem busca na Região Metropolitana</h2><p>As duas lojas ficam em Esteio. Escolha sua cidade para consultar o caminho até a Netcar e fale com a equipe sobre o carro que quer conhecer.</p><ul>${links}</ul></nav>`;
 }
 
+function regionalDeliveriesHtml({ album, history }) {
+  if (!album) return "";
+  return `<div role="region" aria-labelledby="regional-deliveries-title">
+    <p>Entregas Netcar</p>
+    <h2 id="regional-deliveries-title">${escapeHtml(album.title)}</h2>
+    ${history ? `<p>${escapeHtml(history)}</p>` : ""}
+    <p><a href="${escapeHtml(album.href)}">Ver álbum de entregas</a></p>
+    <div style="display:flex;gap:12px;overflow-x:auto">
+      ${album.photos.map(({ href, src, date, label, style }) => `<a href="${escapeHtml(href)}" style="flex:0 0 min(58%,240px)">
+        <span style="display:block;position:relative;overflow:hidden;aspect-ratio:1;border-radius:12px">
+          <img src="${escapeHtml(src)}" alt="Entrega na Netcar" loading="lazy" decoding="async"
+            style="position:absolute;max-width:none;object-fit:fill;left:${style.left};top:${style.top};width:${style.width};height:${style.height}">
+        </span>
+        <time datetime="${escapeHtml(date)}">${escapeHtml(label)}</time>
+      </a>`).join("")}
+    </div>
+  </div>`;
+}
+
 function regionalCustomerProofHtml(city) {
   const stories = regionalCustomerProof.stories
     .filter((story) => story.citySlug === city.slug)
@@ -1392,6 +1411,7 @@ function regionalCustomerProofHtml(city) {
 for (const city of cities) {
   const canonical = `${SITE}/seminovos-${city.slug}`;
   const offer = regionalOffer(city, landings, regionalInventorySlugs);
+  const modelLinks = offer.links.map(({ slug, name }) => `<a href="${SITE}/comprar-${escapeHtml(slug)}">${escapeHtml(name)}</a>`).join(" · ");
   const tradeUrl = `https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(offer.tradeText))}`;
   const faqHtml = city.faq
     .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
@@ -1423,11 +1443,13 @@ for (const city of cities) {
         })}
       </section>
       <section data-regional-trade>
+        ${regionalDeliveriesHtml(offer)}
         <h2>Quanto falta para trocar de carro?</h2>
-        <p>Diga qual carro você escolheu e mande o modelo e o ano do seu. Avaliamos seu usado na troca por qualquer carro do estoque. Se ainda estiver financiado, informe o saldo para quitação.</p>
-        ${offer.history ? `<p>${escapeHtml(offer.history)}</p>` : ""}
-        ${offer.links.map(({ slug, name }) => `<a href="${SITE}/comprar-${escapeHtml(slug)}">${escapeHtml(name)}</a>`).join(" · ")}
+        <p>${escapeHtml(offer.tradeDescription)}</p>
+        ${!offer.album && offer.history ? `<p>${escapeHtml(offer.history)}</p>` : ""}
+        ${!offer.album ? modelLinks : ""}
         <p><a href="${tradeUrl}" data-wa-source="regional_trade" data-wa-intent="trade_in" data-regional-action="trade_whatsapp">Avaliar meu usado</a></p>
+        ${offer.album ? modelLinks : ""}
       </section>
       <section aria-labelledby="selecao-regional-titulo">
         <h2 id="selecao-regional-titulo">${escapeHtml(regionalSelection.heading)}</h2>
