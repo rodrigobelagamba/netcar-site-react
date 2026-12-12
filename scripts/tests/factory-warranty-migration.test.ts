@@ -44,6 +44,7 @@ const decemberWarrantyVehicles = read("../../docs/audits/factory-warranty-20140-
 const renegade20194Audit = read("../../docs/audits/factory-warranty-renegade-20194-2026-12-05.json");
 const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-2026-12-11.json");
 const hb20Platinum20165Audit = read("../../docs/audits/factory-warranty-hb20-20165-2026-12-11.json");
+const kwid20115Audit = read("../../docs/audits/factory-warranty-kwid-20115-2026-12-12.json");
 const fastback20210Audit = read("../../docs/audits/factory-warranty-fastback-20210-2026-12-11.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
@@ -376,6 +377,7 @@ const observed = (id: string) => {
     ?? decemberWarrantyVehicles.find((entry) => entry.id === id)
     ?? (id === "20194" ? renegade20194Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20165" ? hb20Platinum20165Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20115" ? kwid20115Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20210" ? fastback20210Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20162" ? kicks20162Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1461,6 +1463,34 @@ test("HB20 Platinum Safety 20165 reuses the HB20 regime intersection and estimat
     { diferenciais: [] }, { price: 0 },
   ]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
+  }
+});
+
+test("Kwid Outsider 20115 requires its current flag, matching unit and less than 100,000 km", () => {
+  const vehicle = observed("20115");
+  const at = "2026-12-12";
+  const record = currentRecord("20115");
+  assert.deepEqual(record, kwid20115Audit.approvedRecord);
+  assert.equal(record.approvedFingerprint, factoryWarrantyReviewFingerprint(record));
+  assert.deepEqual(record.mileage, { kind: "limited", limitKm: 100000 });
+  assert.equal(record.termYears, 3);
+  assert.equal(record.usage, "private");
+  assert.equal(record.confirmedExpiryDate, undefined);
+  assert.equal(record.confirmedExpiryMonth, undefined);
+  assert.equal(reconcileFactoryWarrantyVehicle(vehicle, current, at).status, "eligible");
+  assert.equal(resolveFactoryWarranty(vehicle, current, at)?.estimatedEndYear, 2028);
+  assert.equal(resolveFactoryWarranty({ ...vehicle, km: 99999 }, current, "2027-12-31")?.estimatedEndYear, 2028);
+  assert.equal(resolveFactoryWarranty(vehicle, current, "2028-01-01"), undefined);
+  assert.equal(reconcileFactoryWarrantyVehicle(vehicle, current, "2028-01-01").reason, "confirmed-expiry-required");
+  assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, at), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(vehicle, current, at), undefined);
+  assert.equal(current.automation!.rules.some((rule) => rule.templateRecordId === record.recordId), false);
+  for (const change of [
+    { id: "another-kwid" }, { unitKey: keyFor("another") }, { modelo: "KWID ZEN" },
+    { cambio: "AUTOMATICO" }, { year: 2025 }, { anoFabricacao: 2024 },
+    { km: 30710 }, { km: 100000 }, { diferenciais: [] }, { price: 0 },
+  ]) {
+    assert.equal(resolveFactoryWarranty({ ...vehicle, ...change }, current, at), undefined);
   }
 });
 

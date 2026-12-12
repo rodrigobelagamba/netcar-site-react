@@ -1,0 +1,132 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "warranty-20261212-20115",
+  "reviewedAt": "2026-12-12",
+  "approvedRecord": {
+    "recordId": "reviewed-v2-20261212-20115",
+    "status": "approved",
+    "reviewedAt": "2026-12-12",
+    "vehicle": {
+      "vehicleId": "20115",
+      "brand": "RENAULT",
+      "modelVersion": "KWID OUTSIDER",
+      "manufactureYear": 2025,
+      "modelYear": 2026
+    },
+    "unitBinding": {
+      "unitKey": "plate-sha256:e38f0cc3357512f329a514835eb2013c893a067683fae68fc8d0b11cdb44af11",
+      "engine": "1.0",
+      "transmission": "MANUAL"
+    },
+    "optionalId": 108,
+    "optionalConfirmed": true,
+    "conditionsConfirmed": true,
+    "scope": "basic-vehicle",
+    "termYears": 3,
+    "usage": "private",
+    "reviewedMileageKm": 30711,
+    "mileage": {
+      "kind": "limited",
+      "limitKm": 100000
+    },
+    "sources": [
+      {
+        "sourceId": "renault-br-kwid-garantia-20115",
+        "label": "Renault do Brasil — garantia de fábrica do Kwid",
+        "url": "https://www.renault.com.br/faq-vehicles/kwid/warranty.html",
+        "locator": "Pergunta sobre a garantia do Kwid. A cobertura de falhas de material ou montagem acompanha o veículo por 36 meses da compra do zero-quilômetro, limitada a 100.000 km. O prazo para táxi, locadora, frota ou uso severo é de 12 meses.",
+        "revision": "RENAULT-BR-FAQ-KWID — identificador da página do modelo sem edição anual indicada, consultado em 12/12/2026.",
+        "verification": {
+          "status": "verified",
+          "documentCode": "RENAULT-BR-FAQ-KWID",
+          "modelYear": 2026,
+          "reviewId": "warranty-20261212-20115",
+          "reviewedAt": "2026-12-12"
+        }
+      },
+      {
+        "sourceId": "renault-br-garantia-prazos-20115",
+        "label": "Renault do Brasil — limite de tempo e quilometragem",
+        "url": "https://www.renault.com.br/nova-faq/revisao-e-manutencao/qual-a-garantia-de-fabrica-dos-veiculos-renault.html",
+        "locator": "Seção de revisão e manutenção. Em uso normal vale o primeiro limite alcançado entre três anos e 100.000 km. O uso severo tem prazo próprio.",
+        "revision": "RENAULT-BR-FAQ-PRAZOS — identificador da página geral sem edição anual indicada, consultado em 12/12/2026.",
+        "verification": {
+          "status": "verified",
+          "documentCode": "RENAULT-BR-FAQ-PRAZOS",
+          "modelYear": 2026,
+          "reviewId": "warranty-20261212-20115",
+          "reviewedAt": "2026-12-12"
+        }
+      },
+      {
+        "sourceId": "renault-br-manual-kwid-2026-20115",
+        "label": "Renault do Brasil — manual do Kwid 2026",
+        "url": "https://www.renault.com.br/manuais/kwid.html",
+        "locator": "Manuais 2026, Manual do Proprietário Completo, características do motor, página 175 do PDF. Identificação do 1.0 12V Flex de 999 cm³. A versão Outsider vem do cadastro da unidade e os termos da garantia vêm das duas páginas de garantia da Renault.",
+        "revision": "NU-1401-7-XBBPH2 — manual brasileiro do Kwid 2026, consultado em 12/12/2026.",
+        "verification": {
+          "status": "verified",
+          "documentCode": "NU-1401-7-XBBPH2",
+          "modelYear": 2026,
+          "reviewId": "warranty-20261212-20115",
+          "reviewedAt": "2026-12-12"
+        }
+      }
+    ],
+    "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261212-20115\",\"reviewedAt\":\"2026-12-12\",\"vehicle\":{\"vehicleId\":\"20115\",\"manufactureYear\":2025,\"modelYear\":2026,\"brand\":\"RENAULT\",\"modelVersion\":\"KWID OUTSIDER\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:e38f0cc3357512f329a514835eb2013c893a067683fae68fc8d0b11cdb44af11\",\"engine\":\"1.0\",\"transmission\":\"MANUAL\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":3,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":30711,\"mileage\":{\"kind\":\"limited\",\"limitKm\":100000},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"renault-br-kwid-garantia-20115\",\"label\":\"Renault do Brasil — garantia de fábrica do Kwid\",\"url\":\"https://www.renault.com.br/faq-vehicles/kwid/warranty.html\",\"locator\":\"Pergunta sobre a garantia do Kwid. A cobertura de falhas de material ou montagem acompanha o veículo por 36 meses da compra do zero-quilômetro, limitada a 100.000 km. O prazo para táxi, locadora, frota ou uso severo é de 12 meses.\",\"revision\":\"RENAULT-BR-FAQ-KWID — identificador da página do modelo sem edição anual indicada, consultado em 12/12/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"RENAULT-BR-FAQ-KWID\",\"modelYear\":2026,\"reviewId\":\"warranty-20261212-20115\",\"reviewedAt\":\"2026-12-12\"}},{\"sourceId\":\"renault-br-garantia-prazos-20115\",\"label\":\"Renault do Brasil — limite de tempo e quilometragem\",\"url\":\"https://www.renault.com.br/nova-faq/revisao-e-manutencao/qual-a-garantia-de-fabrica-dos-veiculos-renault.html\",\"locator\":\"Seção de revisão e manutenção. Em uso normal vale o primeiro limite alcançado entre três anos e 100.000 km. O uso severo tem prazo próprio.\",\"revision\":\"RENAULT-BR-FAQ-PRAZOS — identificador da página geral sem edição anual indicada, consultado em 12/12/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"RENAULT-BR-FAQ-PRAZOS\",\"modelYear\":2026,\"reviewId\":\"warranty-20261212-20115\",\"reviewedAt\":\"2026-12-12\"}},{\"sourceId\":\"renault-br-manual-kwid-2026-20115\",\"label\":\"Renault do Brasil — manual do Kwid 2026\",\"url\":\"https://www.renault.com.br/manuais/kwid.html\",\"locator\":\"Manuais 2026, Manual do Proprietário Completo, características do motor, página 175 do PDF. Identificação do 1.0 12V Flex de 999 cm³. A versão Outsider vem do cadastro da unidade e os termos da garantia vêm das duas páginas de garantia da Renault.\",\"revision\":\"NU-1401-7-XBBPH2 — manual brasileiro do Kwid 2026, consultado em 12/12/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"NU-1401-7-XBBPH2\",\"modelYear\":2026,\"reviewId\":\"warranty-20261212-20115\",\"reviewedAt\":\"2026-12-12\"}}]}"
+  },
+  "publicVehicle": {
+    "id": "20115",
+    "marca": "RENAULT",
+    "modelo": "KWID OUTSIDER",
+    "price": 69900,
+    "year": 2026,
+    "anoFabricacao": 2025,
+    "motor": "1.0",
+    "cambio": "MANUAL",
+    "km": 30711,
+    "unitKey": "plate-sha256:e38f0cc3357512f329a514835eb2013c893a067683fae68fc8d0b11cdb44af11",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica"
+      }
+    ]
+  },
+  "publicStockCheckedAt": "2026-12-12T10:59:59.240Z",
+  "sourceFlag": {
+    "apiDiferenciaisTag": "garantia_fabrica",
+    "checkedAt": "2026-12-12T10:59:59.240Z"
+  },
+  "xmlIdentity": {
+    "checkedAt": "2026-12-12T11:05:29.323138+00:00",
+    "physicalIdentityHashMatched": true,
+    "matchedFields": [
+      "brand",
+      "modelVersion",
+      "manufactureYear",
+      "modelYear",
+      "engine",
+      "transmission",
+      "mileageKm"
+    ],
+    "fuel": "BI-COMBUSTIVEL"
+  },
+  "officialEvidence": {
+    "modelYear": 2026,
+    "manualUrl": "https://cdn.group.renault.com/ren/br/renault-new-cars/product-plans/2026/novo-kwid/MANUAL_BBB_PH3.pdf.asset.pdf/1787751237125.pdf",
+    "scope": "Garantia geral de fábrica do Kwid em uso normal. As condições publicadas abrangem o modelo sem distinção de acabamento. O manual brasileiro de 2026 identifica a motorização."
+  },
+  "operationalEvidence": {
+    "source": "Netcar, ateste de uso particular do estoque reiterado em 10/10/2026. A fonte voltou a indicar garantia de fábrica para esta unidade.",
+    "limits": "A Netcar atesta o uso particular. A documentação da Renault define as condições. A conferência não comprova a execução das revisões ou a data da compra original."
+  },
+  "display": {
+    "scope": "basic-vehicle",
+    "estimatedEndYear": 2028,
+    "calculation": "Fabricação em 2025 mais três anos. A revenda não reinicia a cobertura. Bloqueio ao atingir 100.000 km ou entrar em 2028 sem vencimento confirmado.",
+    "confirmedExpiry": false,
+    "requiresWarrantyFlag": true,
+    "otherScopes": [],
+    "automaticRuleCreated": false
+  }
+}

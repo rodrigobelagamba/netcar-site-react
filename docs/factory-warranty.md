@@ -8,6 +8,15 @@ mantêm os prazos e bloqueios anteriores. O histórico, a aprovação da unidade
 o cadastro e a projeção CarClick permanecem independentes da exibição.
 Não solicitar data de entrega apenas para exibir um carimbo de 2026.
 
+> Em 12/12/2026, a oferta do Kwid Outsider 20115, fabricado em 2025,
+> modelo 2026, passou na revisão individual da garantia geral. A Renault
+> estabelece três anos da compra original ou 100.000 km, o que ocorrer
+> primeiro em uso normal. A Netcar confirmou o uso particular do estoque.
+> A marcação da origem e a identidade da unidade continuam obrigatórias.
+> O ano de 2028 é estimado pela fabricação. Sem vencimento confirmado,
+> o selo deixa de aparecer ao entrar em 2028 ou atingir o limite de km.
+> [Fontes e condições da unidade](audits/factory-warranty-kwid-20115-2026-12-12.json).
+
 > Revisão individual de 11/12/2026: Fastback Turbo T200 20210, fabricação
 > 2025/modelo 2026, Flex 1.0 automático, aprovado para garantia geral de três
 > anos e quilometragem ilimitada para uso particular. O responsável confirmou
