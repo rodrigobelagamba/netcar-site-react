@@ -111,6 +111,7 @@ import {
   LOW_ANNUAL_MILEAGE_DETAIL_LABEL,
   hasVehicleIcheck,
 } from "@/lib/vehicleMerchandising";
+import { VehicleHeroSpecs } from "../components/VehicleHeroSpecs";
 import { VehicleVideoLink } from "../components/VehicleVideoLink";
 import { CustomerDeliveriesCallout } from "../components/CustomerDeliveriesCallout";
 import { selectVehicleInstagramVideo } from "../lib/vehicleInstagramVideos";
@@ -1998,29 +1999,6 @@ function RelatedVehiclesSection({
   );
 }
 
-function formatHeroSpecValue(raw?: string): string {
-  const value = String(raw ?? "").trim();
-  if (!value) return "";
-  const map: Record<string, string> = {
-    AUTOMATICO: "Automático",
-    AUTOMÁTICO: "Automático",
-    MANUAL: "Manual",
-    AUTOMATIZADO: "Automatizado",
-    CVT: "CVT",
-    FLEX: "Flex",
-    GASOLINA: "Gasolina",
-    DIESEL: "Diesel",
-    ETANOL: "Etanol",
-    HIBRIDO: "Híbrido",
-    HÍBRIDO: "Híbrido",
-    ELETRICO: "Elétrico",
-    ELÉTRICO: "Elétrico",
-  };
-  const upper = value.toUpperCase();
-  if (map[upper]) return map[upper];
-  return value.replace(/\bTURBO\b/g, "Turbo");
-}
-
 function VehiclePrice({
   price,
   previousPrice,
@@ -2311,10 +2289,6 @@ export function DetalhesPage() {
   const motor = formatEngineDisplacement(vehicle, equipment);
   const potencia = vehicle?.potencia || "";
   const images = vehicleData?.images || [];
-
-  // Formata motor com potência se disponível (ex: "1.0/240hp" ou "1.0")
-  const motorFormatado =
-    motor && potencia ? `${motor} / ${potencia}hp` : motor || "";
 
   // PRIORIDADE 1: Usa imagens_site.galeria se disponível, senão filtra AVIF das imagens
   const avifImages = useMemo(() => {
@@ -3042,71 +3016,14 @@ export function DetalhesPage() {
               </div>
             )}
 
-            {/* Ficha técnica resumida — alinhada em 2 linhas balanceadas sem célula órfã */}
-            <div className="order-4 sm:order-none mb-3.5 space-y-2.5 border-y border-slate-200/80 py-3">
-              <div className="grid grid-cols-3 gap-x-3">
-                {year && (
-                  <div className="flex min-w-0 flex-col">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#647B86]">
-                      Modelo
-                    </span>
-                    <span className="mt-0.5 text-[14px] font-bold leading-snug tabular-nums text-[#00283C] sm:text-[15px]">
-                      {year}
-                    </span>
-                  </div>
-                )}
-                {mileageFormatted && (
-                  <div className="flex min-w-0 flex-col">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#23747C]">
-                      <Gauge className="h-3 w-3 shrink-0" aria-hidden="true" />
-                      Km
-                    </span>
-                    <span className="mt-0.5 text-[14px] font-bold leading-snug tabular-nums text-[#075E54] sm:text-[15px]">
-                      {mileageFormatted}
-                    </span>
-                  </div>
-                )}
-                {cambio && (
-                  <div className="flex min-w-0 flex-col">
-                    <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#647B86]">
-                      Câmbio
-                    </span>
-                    <span className="mt-0.5 truncate text-[14px] font-bold leading-snug text-[#00283C] sm:text-[15px]">
-                      {formatHeroSpecValue(cambio)}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {(combustivel || motorFormatado) && (
-                <div
-                  className={`grid gap-x-3 border-t border-slate-200/70 pt-2.5 ${
-                    combustivel && motorFormatado ? "grid-cols-2" : "grid-cols-1"
-                  }`}
-                >
-                  {combustivel && (
-                    <div className="flex min-w-0 flex-col">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#647B86]">
-                        Combustível
-                      </span>
-                      <span className="mt-0.5 text-[14px] font-bold leading-snug text-[#00283C] sm:text-[15px]">
-                        {formatHeroSpecValue(combustivel)}
-                      </span>
-                    </div>
-                  )}
-                  {motorFormatado && (
-                    <div className="flex min-w-0 flex-col">
-                      <span className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#647B86]">
-                        Motor
-                      </span>
-                      <span className="mt-0.5 text-[14px] font-bold leading-snug text-[#00283C] sm:text-[15px]">
-                        {formatHeroSpecValue(motorFormatado)}
-                      </span>
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
+            <VehicleHeroSpecs
+              year={year}
+              mileage={mileageFormatted}
+              cambio={cambio}
+              combustivel={combustivel}
+              motor={motor}
+              potencia={potencia}
+            />
 
             {/* Preço, confiança e CTA — tudo alinhado à esquerda com hierarquia limpa */}
             <div className="order-1 sm:order-none flex w-full flex-col items-start gap-1.5">
