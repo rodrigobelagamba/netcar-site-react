@@ -97,7 +97,13 @@ $htaccess = file_get_contents(__DIR__ . '/../../public/.htaccess');
 check_landing(strpos($htaccess, 'RewriteRule ^comprar-([a-z0-9-]+)/?$ seo-landing.php [L]') !== false, 'crawler canonical route uses live renderer');
 check_landing(strpos($htaccess, 'RewriteCond %{DOCUMENT_ROOT}/seo-static/landing-$1.html -f') !== false, 'unknown landing retains existing404 route guard');
 check_landing(preg_match('#<If "%\{THE_REQUEST\} =~ m\#\^\[A-Z\]\+.*?comprar-.*?</If>#s', $htaccess, $cacheBlock) === 1 && strpos($cacheBlock[0], 'Header always set Cache-Control "no-store"') !== false, 'original landing request overrides Apache default HTML cache');
-check_landing(strpos($htaccess, 'Header always set Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=60"') !== false, 'other route cache policy preserved');
+// Live inventory cache policy now belongs to each controller.
+foreach (array('comparison', 'sitemap') as $route) {
+    $controller = file_get_contents(__DIR__ . '/../../public/seo-' . $route . '.php');
+    check_landing(strpos($controller, 'Cache-Control: no-store') !== false, $route . ' defaults to no-store');
+    check_landing(strpos($controller, 'Cache-Control: public, max-age=60, s-maxage=60, must-revalidate') !== false, $route . ' revalidates after one minute');
+}
+check_landing(strpos($htaccess, 'Header always set Cache-Control "public, max-age=60, s-maxage=300, stale-while-revalidate=60"') === false, 'old Apache rule cannot override the live inventory headers');
 
 $landingStockSource = file_get_contents(__DIR__ . '/../../public/seo/landing-stock.php');
 check_landing(strpos($landingStockSource, "CURLOPT_ENCODING => ''") !== false, 'internal stock cURL requests gzip compression');

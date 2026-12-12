@@ -247,6 +247,30 @@ for (const selection of [
   });
 }
 
+test("only the two 80k landing previews prefer real galleries without removing pending cars", () => {
+  const rows = stock.map((vehicle, index) => ({
+    ...vehicle, price: [40000, 50000, 80000, 70000][index],
+    imagens_site: {
+      capa: "/cover.jpg", capa_thumb: null, capa_opengraph: null,
+      tem_fotos: index === 0 ? 0 : 1,
+      galeria: [index === 1 ? "./imagens/banner/pendente.png" : "/imagens/unidade.jpg"],
+    },
+  }));
+  for (const slug of ["carros-ate-80-mil", "automaticos-ate-80-mil", "carros-ate-100-mil"]) {
+    const page = loadPage({ data: rows, dataUpdatedAt: 1 }, { ...landing, type: "faixa", slug });
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => { renderer = TestRenderer.create(<page.Component />); });
+    const preferGallery = slug.endsWith("80-mil");
+    const expected = preferGallery ? ["104", "103", "101", "102"] : ["101", "102", "104", "103"];
+    assert.deepEqual(renderer.root.findAllByType("article").map((el) => el.props["data-vehicle-id"]), expected);
+    assert.deepEqual(page.schema("landing-page").mainEntity.itemListElement.map((el: any) => el.url.split("/").pop()), expected);
+    assert.equal(text(renderer).includes("Carros com fotos primeiro"), preferGallery);
+    act(() => { renderer.unmount(); });
+  }
+  assert.deepEqual(sortShowroomVehicles(rows, "preco-asc").map((v) => v.id), ["101", "102", "104", "103"]);
+  assert.deepEqual(sortShowroomVehicles(rows, "az").map((v) => v.id), ["101", "102", "103", "104"]);
+});
+
 test("model page offers a contextual WhatsApp contact even when the model has no units", () => {
   const model = { ...landing, type: "modelo", name: "Hyundai HB20 hatch", filters: { marca: "HYUNDAI", modelo: "HB20" } };
   const page = loadPage({ data: [] }, model);

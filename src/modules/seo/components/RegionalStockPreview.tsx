@@ -1,3 +1,4 @@
+import { regionalStock } from "@/lib/regionalOffers.mjs";
 import { useMemo } from "react";
 import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
@@ -16,6 +17,7 @@ type RegionalStockPreviewProps = {
   limit?: number;
   stockSearch?: StockSearch;
   moreLabel?: string;
+  localModels?: string[];
   filter?: (vehicle: Vehicle) => boolean;
 };
 
@@ -27,6 +29,7 @@ export function RegionalStockPreview({
   stockSearch = emptySeminovosSearch,
   moreLabel = "Ver mais carros",
   filter,
+  localModels,
 }: RegionalStockPreviewProps) {
   const {
     data: vehicles,
@@ -36,16 +39,18 @@ export function RegionalStockPreview({
     refetch,
   } = useVehiclesQuery({ fetchAll: true }, { refreshImmediately: true });
   const list = useMemo(
-    () =>
-      sortShowroomVehicles(
+    () => {
+      const ordered = sortShowroomVehicles(
         (isError ? [] : (vehicles ?? [])).filter(
           (vehicle) =>
             isAvailableHomeStockVehicle(vehicle) &&
             (!filter || filter(vehicle)),
         ),
         "recomendados",
-      ).slice(0, limit),
-    [vehicles, isError, limit, filter],
+      );
+      return (localModels ? regionalStock(ordered, localModels) : ordered).slice(0, limit);
+    },
+    [vehicles, isError, limit, filter, localModels],
   );
   const hasStockData = Array.isArray(vehicles);
   const waitingForStock =

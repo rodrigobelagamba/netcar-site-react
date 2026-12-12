@@ -27,6 +27,7 @@ type RegionalActionCtasProps = {
   stockSearch?: StockSearch;
   stockLabel?: string;
   stockSubtitle?: string;
+  waLabel?: string;
   waSubtitle?: string;
   sellSubtitle?: string;
   primary?: "stock" | "whatsapp" | "sell";
@@ -78,6 +79,7 @@ export function RegionalActionCtas({
   stockSearch = emptySeminovosSearch,
   stockLabel = "Ver estoque",
   stockSubtitle = "Fotos, preço e km do anúncio",
+  waLabel = "Falar com a Netcar",
   waSubtitle = "Fale sobre um carro do estoque",
   sellSubtitle = "Envie os dados para avaliação",
   primary = "whatsapp",
@@ -161,7 +163,7 @@ export function RegionalActionCtas({
     >
       <CtaContent
         icon={MessageCircle}
-        title="Falar com a Netcar"
+        title={waLabel}
         subtitle={waSubtitle}
         dark
       />

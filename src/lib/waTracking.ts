@@ -461,6 +461,8 @@ export function logWaClick(
       privacy_consent: consent,
       ts: Math.floor(Date.now() / 1000),
       ...context,
+      // O caminho basta para identificar a ficha. Nunca grave parâmetros neste campo.
+      page_path: String(context.page_path ?? window.location.pathname).split(/[?#]/, 1)[0].slice(0, 300),
     });
     // text/plain evita preflight CORS; servidor aceita JSON no body do mesmo jeito
     const deliveredWithBeacon = navigator.sendBeacon

@@ -5,6 +5,8 @@ export function verifiedStock<T>(query: {
   data?: T; dataUpdatedAt: number; isPlaceholderData: boolean; isError: boolean;
 }): T | undefined;
 export function compareStockPrice(left: PriceRow, right: PriceRow): number;
+export function isGalleryFirstLanding(slug?: string): boolean;
+export function compareGalleryThenPrice(left: PriceRow, right: PriceRow): number;
 export function isAutomaticFamilyFilter(value: unknown): boolean;
 export function isAutomaticTransmission(value: unknown): boolean;
 export function isPriceSelection(type: string): boolean;

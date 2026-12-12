@@ -1,4 +1,4 @@
-import { compareStockPrice } from "./stockPriceSelection.mjs";
+import { compareGalleryThenPrice } from "./stockPriceSelection.mjs";
 
 export const PORTO_ALEGRE_STOCK_GROUPS = [
   {
@@ -27,7 +27,7 @@ export function selectPortoAlegreStock(vehicles, matchesFilters) {
       const price = Number(vehicle.price ?? vehicle.valor);
       return vehicle.id != null && Number.isFinite(price) && price > 0;
     })
-    .sort(compareStockPrice);
+    .sort(compareGalleryThenPrice);
   const unique = new Map();
   for (const vehicle of available) {
     const id = String(vehicle.id);
@@ -45,7 +45,7 @@ export function selectPortoAlegreStock(vehicles, matchesFilters) {
     );
     const selected = [...fresh, ...previouslyShown]
       .slice(0, 3)
-      .sort(compareStockPrice);
+      .sort(compareGalleryThenPrice);
     for (const vehicle of selected) shown.add(String(vehicle.id));
     return { ...group, vehicles: selected };
   });

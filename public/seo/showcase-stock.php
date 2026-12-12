@@ -51,6 +51,7 @@ function netcar_showcase_selection($stock, $config, &$total = null, $visible = a
     if ($config['mode'] === 'price-group') {
         if (!is_array($config['filters'] ?? null) || empty($config['groupId'])) return null;
         $matches = netcar_landing_selection($stock, array('type' => 'faixa', 'filters' => $config['filters']));
+        usort($matches, 'netcar_gallery_price_compare');
         $total = count($matches);
         $fresh = array();
         $repeated = array();
@@ -59,7 +60,7 @@ function netcar_showcase_selection($stock, $config, &$total = null, $visible = a
             else $fresh[] = $vehicle;
         }
         $rows = array_slice(array_merge($fresh, $repeated), 0, $limit);
-        usort($rows, 'netcar_stock_price_compare');
+        usort($rows, 'netcar_gallery_price_compare');
         return $rows;
     }
     $rows = array_values(array_filter($stock, function ($vehicle) { return (float) ($vehicle['valor'] ?? 0) > 0; }));
@@ -100,6 +101,54 @@ function netcar_showcase_selection($stock, $config, &$total = null, $visible = a
                 return netcar_showcase_score($b, $priorities) <=> netcar_showcase_score($a, $priorities)
                     ?: (float) $b['id'] <=> (float) $a['id'];
             });
+        }
+        // Mesmos critérios de regionalStock, sempre sobre o estoque vivo.
+        if (isset($config['regionalModels']) && is_array($config['regionalModels'])) {
+            $front = array();
+            $take = function ($match) use (&$rows, &$front) {
+                foreach ($rows as $key => $car) {
+                    if ($match($car)) {
+                        $front[] = $car;
+                        unset($rows[$key]);
+                        break;
+                    }
+                }
+            };
+            $models = array_filter($config['regionalModels'], function ($model) {
+                return is_string($model) && preg_match('/^[A-Z0-9]+$/D', $model);
+            });
+            $family = function ($car, $model) use ($config) {
+                $raw = $car['modelo'] ?? '';
+                $full = $config['regionalNames'][$model] ?? $model;
+                if ($model === 'ONIX' && preg_match('/ONIX(?:SEDAN)?PLUS/', str_replace(' ', '', netcar_landing_normalized($raw)))) return false;
+                return netcar_landing_model_matches($raw, $full, $car['marca'] ?? '');
+            };
+            $automatic = function ($car) {
+                return preg_match('/automatic|cvt/i', netcar_landing_ascii($car['cambio'] ?? ''));
+            };
+            $preferred = function ($car) use ($automatic) {
+                return netcar_landing_normalized($car['categoria'] ?? '') === 'SUV'
+                    && $car['valor'] > 80000 && $car['valor'] <= 120000 && $automatic($car);
+            };
+            $take(function ($car) use ($preferred, $models, $family) {
+                if (!$preferred($car)) return false;
+                foreach ($models as $model) if ($family($car, $model)) return true;
+                return false;
+            });
+            foreach ($models as $model) {
+                if (count($front) >= 2) break;
+                $matches = function ($car) use ($family, $model) { return $family($car, $model); };
+                if (!array_filter($front, $matches)) $take($matches);
+            }
+            while (count($front) < 4 && $rows) {
+                $previous = count($front);
+                $take($preferred);
+                if (count($front) === $previous) $take(function () { return true; });
+            }
+            $take(function ($car) use ($automatic) {
+                return $car['valor'] <= 80000 && $automatic($car);
+            });
+            $rows = array_merge($front, $rows);
         }
         if ($order === 'photos' || !empty($config['photosFirst'])) {
             $rows = array_merge(

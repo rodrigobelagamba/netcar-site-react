@@ -10,6 +10,7 @@ import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BRAND_BUYER_GUIDES } from "./lib/brand-buyer-guides.mjs";
 import { MODEL_BUYER_GUIDES } from "./lib/model-buyer-guides.mjs";
+import { regionalOffer } from "../src/lib/regionalOffers.mjs";
 import { regionalTradeChange } from "../src/lib/tradeChangeMention.mjs";
 import { PORTO_ALEGRE_STOCK_GROUPS } from "../src/lib/portoAlegreStock.mjs";
 import { priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
@@ -328,7 +329,7 @@ function validateRegionalExperience(html, city, variant, label) {
     );
   }
   if (
-    !ctas.includes("Falar com a Netcar") ||
+    !ctas.includes(variant === "buy" ? "Falar no WhatsApp" : "Falar com a Netcar") ||
     /Falar com o iAN|24\/7/.test(ctas)
   ) {
     errors.push(`${label}: CTA regional deve usar atendimento da Netcar`);
@@ -784,11 +785,20 @@ function validatePage({
     const inventoryHrefs = hrefs.filter((href) =>
       href.startsWith(`${site}/comprar-`),
     );
-    if (
-      JSON.stringify(inventoryHrefs) !==
-      JSON.stringify(expectedRegionalInventoryHrefs)
-    ) {
+    const offer = regionalOffer(city, landings, regionalInventorySlugs);
+    const expected = regionalInventorySlugs.slice(0, 4)
+      .map((slug) => site + "/comprar-" + slug)
+      .filter((href) => expectedRegionalInventoryHrefs.includes(href));
+    const personalLinks = offer.links.map(({ slug }) => site + "/comprar-" + slug);
+    const otherLinks = expectedRegionalInventoryHrefs.filter((href) => !expected.includes(href));
+    if (JSON.stringify(inventoryHrefs) !== JSON.stringify([...expected, ...personalLinks, ...otherLinks])) {
       errors.push(`${label}: seleções de estoque regional incompletas`);
+    }
+    const trade = html.match(/<section data-regional-trade>([\s\S]*?)<\/section>/)?.[1] ?? "";
+    const target = anchorHrefs(trade).find((href) => href.startsWith("https://wa.me/"));
+    if (!target || !new URL(target).searchParams.get("text")?.includes(offer.tradeText)
+        || !trade.includes(escapeHtml(offer.history)) || !trade.includes('data-wa-intent="trade_in"')) {
+      errors.push(`${label}: convite de troca ou histórico de vendas ausente`);
     }
   }
   if (variant === "buy" && tractionRecoverySlugs.has(city.slug)) {

@@ -119,6 +119,20 @@ $priceGroups = array(
     array('automaticos', 'Automáticos e CVT', array('cambio' => 'Automatico')),
     array('suv', 'SUVs', array('categoria' => 'SUV')),
 );
+$galleryFixture = array($pending, showcase_vehicle(72, 'Capa', 35000), showcase_vehicle(73, 'Carro A', 60000), showcase_vehicle(74, 'Carro B', 48000));
+$galleryFixture[0]['imagens_site']['galeria'] = array('/imagens/placeholder.jpg');
+$galleryFixture[1]['imagens_site']['galeria'] = array('/imagens/banner/pendente.png', '/images/semcapa.webp');
+$galleryFixture[2]['imagens_site']['galeria'] = array('./imagens/unidade-a.jpg');
+$galleryFixture[3]['imagens_site']['galeria'] = array('./imagens/unidade-b.jpg');
+foreach (array('carros-ate-80-mil', 'automaticos-ate-80-mil', 'carros-ate-100-mil') as $slug) {
+    $selection = netcar_landing_selection($galleryFixture, array('type' => 'faixa', 'slug' => $slug));
+    $expected = $slug === 'carros-ate-100-mil' ? array('70', '72', '74', '73') : array('74', '73', '70', '72');
+    check_showcase(array_column($selection, 'id') === $expected, 'gallery priority limited to selected landings: ' . $slug);
+}
+$preview = netcar_showcase_selection($galleryFixture, array('version' => 1, 'mode' => 'price-group',
+    'groupId' => 'ate-60-mil', 'filters' => array('precoMax' => 60000), 'limit' => 3), $previewCount);
+check_showcase($previewCount === 4 && array_column($preview, 'id') === array('74', '73', '70'),
+    'Porto Alegre prefers real galleries before limiting results and can fill remaining slots with pending units');
 $groupTemplate = $head;
 foreach ($priceGroups as list($groupId, $heading, $filters)) {
     $groupTemplate .= showcase_marker(array('version' => 1, 'mode' => 'price-group',

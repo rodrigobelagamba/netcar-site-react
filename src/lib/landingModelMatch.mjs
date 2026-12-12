@@ -13,6 +13,7 @@ function canonicalModel(value) {
     .replace(/^W\s*R\s*V(?=\s|$)/, "WRV")
     .replace(/^T\s*CROSS(?=\s|$)/, "T CROSS")
     .replace(/^TIGGO\s*5\s*X(?=\s|$)/, "TIGGO 5X")
+    .replace(/^TIGGO\s*8(?=\s|$)/, "TIGGO 8")
     .replace(/^KWID E\s*TECH(?=\s|$)/, "KWID E TECH");
 }
 

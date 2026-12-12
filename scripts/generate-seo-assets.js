@@ -17,7 +17,8 @@ import { privacyPage } from "../src/data/legal/privacy.mjs";
 import { regionalTradeChange, splitTradeChangeMention, tradeChangeParagraphIndex } from "../src/lib/tradeChangeMention.mjs";
 import { relatedReading } from "../src/lib/blogRelated.mjs";
 import { matchesLandingModel } from "../src/lib/landingModelMatch.mjs";
-import { compareStockPrice, isAutomaticFamilyFilter, isAutomaticTransmission, isPriceSelection, priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
+import { compareGalleryThenPrice, compareStockPrice, isAutomaticFamilyFilter, isAutomaticTransmission, isGalleryFirstLanding, isPriceSelection, priceSelectionPath } from "../src/lib/stockPriceSelection.mjs";
+import { regionalOffer, regionalStock } from "../src/lib/regionalOffers.mjs";
 import { selectPortoAlegreStock } from "../src/lib/portoAlegreStock.mjs";
 import {
   homeHeroRotationDay,
@@ -875,6 +876,7 @@ function stockShowcase({
   ctaHref,
   preserveOrder = false,
   showPriceCount = false,
+  galleryFirst = false,
   liveSelection = null,
 }) {
   if (!vehicles.length && !liveSelection) return "";
@@ -903,7 +905,9 @@ function stockShowcase({
   const cta = ctaHref
     ? `<p><a href="${escapeHtml(ctaHref)}"${accessibleLabel}>${escapeHtml(ctaLabel || "Ver estoque completo")}</a></p>`
     : "";
-  const summary = showPriceCount && vehicles.length > limit
+  const summary = galleryFirst
+    ? `<p>${vehicles.length > limit ? `Mostrando ${limit} de ${vehicles.length} veículos. ` : ""}Carros com fotos primeiro, em ordem de preço.</p>`
+    : showPriceCount && vehicles.length > limit
     ? `<p>Mostrando ${limit} de ${vehicles.length} veículos, do menor para o maior preço.</p>` : "";
   const headingHtml = groupId
     ? `<h3 id="estoque-${escapeHtml(groupId)}">${escapeHtml(heading)}</h3>`
@@ -1387,6 +1391,8 @@ function regionalCustomerProofHtml(city) {
 
 for (const city of cities) {
   const canonical = `${SITE}/seminovos-${city.slug}`;
+  const offer = regionalOffer(city, landings, regionalInventorySlugs);
+  const tradeUrl = `https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(offer.tradeText))}`;
   const faqHtml = city.faq
     .map((item) => `<h3>${escapeHtml(item.q)}</h3><p>${escapeHtml(item.a)}</p>`)
     .join("");
@@ -1400,21 +1406,28 @@ for (const city of cities) {
       <p>${escapeHtml(city.intro)}</p>
       ${regionalInventoryHtml(city.name, "intro")}
       <p data-regional-ctas>
-        <a href="#estoque-regional" data-regional-action="view_stock">Ver carros e preços</a>
+        <a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar no WhatsApp</a>
         ·
-        <a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar com a Netcar</a>
+        <a href="#estoque-regional" data-regional-action="view_stock">Ver carros e preços</a>
       </p>
       ${regionalTradeChangeHtml()}
       <section id="estoque-regional">
         ${city.slug === "porto-alegre" ? portoAlegreStockHtml() : stockShowcase({
           heading: `Seminovos para quem vem de ${city.name}`,
-          vehicles: recommendedStockOrder(stock.filter(hasHomePhoto)),
+          vehicles: regionalStock(recommendedStockOrder(stock.filter(hasHomePhoto)), offer.models),
           preserveOrder: true,
-          liveSelection: { order: "recommended", photosOnly: true },
+          liveSelection: { order: "recommended", photosOnly: true, regionalModels: offer.models, regionalNames: offer.names },
           limit: 8,
           ctaLabel: "Ver todo o estoque de seminovos",
           ctaHref: `${SITE}/seminovos`,
         })}
+      </section>
+      <section data-regional-trade>
+        <h2>Quanto falta para trocar de carro?</h2>
+        <p>Diga qual carro você escolheu e mande o modelo e o ano do seu. Avaliamos seu usado na troca por qualquer carro do estoque. Se ainda estiver financiado, informe o saldo para quitação.</p>
+        ${offer.history ? `<p>${escapeHtml(offer.history)}</p>` : ""}
+        ${offer.links.map(({ slug, name }) => `<a href="${SITE}/comprar-${escapeHtml(slug)}">${escapeHtml(name)}</a>`).join(" · ")}
+        <p><a href="${tradeUrl}" data-wa-source="regional_trade" data-wa-intent="trade_in" data-regional-action="trade_whatsapp">Avaliar meu usado</a></p>
       </section>
       <section aria-labelledby="selecao-regional-titulo">
         <h2 id="selecao-regional-titulo">${escapeHtml(regionalSelection.heading)}</h2>
@@ -1650,7 +1663,10 @@ for (const landing of landings) {
     : "";
   const filteredStock = stock.filter((vehicle) => matchesLandingFilters(vehicle, landing.filters));
   const byPrice = isPriceSelection(landing.type);
-  const landingStock = byPrice ? filteredStock.sort(compareStockPrice) : landingStockOrder(filteredStock);
+  const galleryFirst = isGalleryFirstLanding(landing.slug);
+  const landingStock = byPrice
+    ? filteredStock.sort(galleryFirst ? compareGalleryThenPrice : compareStockPrice)
+    : landingStockOrder(filteredStock);
   const stockHref = byPrice ? SITE + priceSelectionPath(landing.filters) : SITE + "/seminovos";
   const stockLabel = byPrice ? "Ver todos desta seleção" : "Ver todo o estoque";
   const currentFaq = resolveLandingFaq(landing, landingStock);
@@ -1668,6 +1684,7 @@ for (const landing of landings) {
         ctaLabel: stockLabel,
         ctaHref: stockHref,
         showPriceCount: byPrice,
+        galleryFirst,
         preserveOrder: true,
       })
     : `<h2>Veículos desta seleção</h2><p>Nenhum veículo anunciado nesta seleção no momento.</p><p>Veja outras opções do estoque ou fale com a equipe sobre o carro e a faixa de preço que procura.</p><p><a href="${SITE}/seminovos">Ver estoque completo</a></p>`;

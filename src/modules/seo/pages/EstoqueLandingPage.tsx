@@ -15,7 +15,13 @@ import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizac
 import { IanBot } from "@/design-system/components/layout/IanBot";
 import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
-import { isPriceSelection, priceSelectionSearch, verifiedStock } from "@/lib/stockPriceSelection.mjs";
+import {
+  compareGalleryThenPrice,
+  isGalleryFirstLanding,
+  isPriceSelection,
+  priceSelectionSearch,
+  verifiedStock,
+} from "@/lib/stockPriceSelection.mjs";
 import { RegionalActionCtas } from "@/modules/seo/components/RegionalActionCtas";
 import { RegionalTrustSignals } from "@/modules/seo/components/RegionalTrustSignals";
 import { GoogleReviewsHighlight } from "@/modules/seo/components/GoogleReviewsHighlight";
@@ -38,6 +44,7 @@ export function EstoqueLandingPage() {
   const { landingSlug } = useParams({ from: "/comprar-{$landingSlug}" });
   const landing = getLandingPage(landingSlug);
   const byPrice = Boolean(landing && isPriceSelection(landing.type));
+  const galleryFirst = isGalleryFirstLanding(landing?.slug);
   const selectionSearch = byPrice && landing
     ? { ...emptySeminovosSearch, ...priceSelectionSearch(landing.filters) }
     : emptySeminovosSearch;
@@ -60,20 +67,15 @@ export function EstoqueLandingPage() {
   );
   const { isLoading, isError, isFetching, refetch } = stock;
   const vehicles = byPrice ? verifiedStock(stock) : stock.data;
-  const availableVehicles = useMemo(
-    () =>
-      landing
-        ? sortShowroomVehicles(
-            (vehicles ?? []).filter(
-              (vehicle) =>
-                Number(vehicle.price || 0) > 0 &&
-                matchesLandingFilters(vehicle, landing.filters),
-            ),
-            byPrice ? "preco-asc" : "az",
-          )
-        : [],
-    [landing, vehicles, byPrice],
-  );
+  const availableVehicles = useMemo(() => {
+    if (!landing) return [];
+    const matches = (vehicles ?? []).filter(
+      (vehicle) => Number(vehicle.price || 0) > 0 && matchesLandingFilters(vehicle, landing.filters),
+    );
+    return galleryFirst
+      ? matches.sort(compareGalleryThenPrice)
+      : sortShowroomVehicles(matches, byPrice ? "preco-asc" : "az");
+  }, [landing, vehicles, byPrice, galleryFirst]);
   const visibleVehicles = useMemo(
     () => availableVehicles.slice(0, 12),
     [availableVehicles],
@@ -190,7 +192,7 @@ export function EstoqueLandingPage() {
           waText={`estou procurando ${landing.name.toLowerCase()} em Esteio.`}
           stockSearch={selectionSearch}
           stockLabel={selectionLabel}
-          stockSubtitle={byPrice ? "Do menor para o maior preço" : "Confira todos os carros da Netcar"}
+          stockSubtitle={galleryFirst ? "Compare os preços no estoque" : byPrice ? "Do menor para o maior preço" : "Confira todos os carros da Netcar"}
           waSubtitle="Consulte troca ou financiamento"
           primary="stock"
         />
@@ -261,7 +263,9 @@ export function EstoqueLandingPage() {
               </Link>
             </div>
             <p className="mt-2 text-sm text-gray-600">
-              {availableVehicles.length > visibleVehicles.length
+              {galleryFirst && visibleVehicles.length > 0
+                ? `${availableVehicles.length > visibleVehicles.length ? `Mostrando ${visibleVehicles.length} de ${availableVehicles.length} anúncios. ` : ""}Carros com fotos primeiro, em ordem de preço.`
+                : availableVehicles.length > visibleVehicles.length
                 ? `Mostrando ${visibleVehicles.length} de ${availableVehicles.length} anúncios, ${byPrice ? "do menor para o maior preço" : "em ordem alfabética"}.`
                 : "Confira o preço e abra a ficha do carro que chamou sua atenção."}
               {landing.type === "faixa" &&

@@ -60,6 +60,8 @@ const fixtures = [
   ["TIGGO5X PRO", "TIGGO 5X", "CHERY", true],
   ["TIGGO 5 X PRO", "TIGGO5X", "CHERY", true],
   ["TIGGO 5X PRO", "TIGGO 5", "CHERY", false],
+  ["TIGGO 8 MAX", "Tiggo8", "CHERY", true],
+  ["TIGGO 80", "Tiggo8", "CHERY", false],
   ["TIGGO 8", "TIGGO 7", "CHERY", false],
   ["C4 CACTUS SHINE PACK", "C4 CACTUS", "CITROEN", true],
   ["C4 LOUNGE", "C4 CACTUS", "CITROEN", false],

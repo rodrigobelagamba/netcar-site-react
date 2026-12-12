@@ -2,7 +2,9 @@ import { RegionalTradeChange } from "@/components/TradeChangeMention";
 import { Link, useParams } from "@tanstack/react-router";
 import { CalendarCheck, Car, Clock, MapPin, Search } from "lucide-react";
 import { useEffect, useRef } from "react";
-import { getCityPage } from "@/data/seo";
+import { regionalOffer } from "@/lib/regionalOffers.mjs";
+import { RegionalTradeContact } from "@/modules/seo/components/RegionalTradeContact";
+import { getCityPage, landingPages, regionalInventoryPages } from "@/data/seo";
 import { useMetaTags } from "@/hooks/useMetaTags";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
@@ -61,6 +63,7 @@ export function CityLandingPage() {
     return <NotFoundRedirect />;
   }
 
+  const offer = regionalOffer(city, landingPages, regionalInventoryPages.map(({ slug }) => slug));
   return (
     <main className="flex-1 overflow-x-hidden max-w-full bg-white pt-16 sm:pt-0">
       <RegionalBreadcrumbs cityName={city.name} variant="buy" />
@@ -86,11 +89,12 @@ export function CityLandingPage() {
           className="mt-6"
           waText={`vi a página da Netcar para ${city.name} e estou procurando um seminovo.`}
           sellCitySlug={city.slug}
-          primary="stock"
+          primary="whatsapp"
+          waLabel="Falar no WhatsApp"
           stockAnchor="estoque-regional"
           stockLabel="Ver carros e preços"
           stockSubtitle="Estoque das duas lojas em Esteio"
-          waSubtitle="Consulte compra, troca e financiamento"
+          waSubtitle="Confirme se o carro está disponível"
         />
         <RegionalTradeChange />
         <GoogleReviewsHighlight className="mt-5" />
@@ -103,9 +107,12 @@ export function CityLandingPage() {
           id="estoque-regional"
           title={`Seminovos para quem vem de ${city.name}`}
           limit={8}
+          moreLabel="Ver todo o estoque"
+          localModels={offer.models}
         />
       )}
 
+      <RegionalTradeContact offer={offer} />
       <RegionalSelectionNote />
       <RegionalCustomerProof citySlug={city.slug} cityName={city.name} />
       {getRegionalCustomerStories(city.slug).length === 0 && (

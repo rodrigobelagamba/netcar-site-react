@@ -12,6 +12,7 @@ import { sortShowroomVehicles } from "../../src/lib/showroomStock";
 import { emptySeminovosSearch } from "../../src/lib/seminovos-search";
 
 import { loadLandingFilters } from "./helpers/landing-filters.mjs";
+import { regionalStock } from "../../src/lib/regionalOffers.mjs";
 import { selectPortoAlegreStock } from "../../src/lib/portoAlegreStock.mjs";
 import { priceSelectionSearch, verifiedStock } from "../../src/lib/stockPriceSelection.mjs";
 
@@ -90,6 +91,7 @@ function renderPreview(
     "@/lib/seminovos-search": { emptySeminovosSearch },
     "@/lib/homeStock": { isAvailableHomeStockVehicle },
     "@/data/seo": { matchesLandingFilters },
+    "@/lib/regionalOffers.mjs": { regionalStock },
     "@/lib/portoAlegreStock.mjs": { selectPortoAlegreStock },
     "@/lib/stockPriceSelection.mjs": { priceSelectionSearch, verifiedStock },
     "@/lib/showroomStock": { sortShowroomVehicles },
@@ -234,6 +236,18 @@ test("Porto Alegre shows purchasable stock in three price-ordered groups and lin
   ]);
 });
 
+test("Porto Alegre prefers real galleries before the cap and keeps pending cars available", () => {
+  const data = [33000, 38000, 42000, 59000].map((price, i) => ({
+    ...vehicle(String(i + 1), "HATCH", price),
+    imagens_site: {
+      tem_fotos: 1, capa: "/cover.jpg", capa_thumb: null, capa_opengraph: null,
+      galeria: i < 2 ? [] : ["/imagens/photo.jpg"],
+    },
+  }));
+  const { html } = renderPreview({ data }, {}, "PortoAlegreStockPreview");
+  assert.deepEqual([...html.matchAll(/data-vehicle-id="([^"]+)"/g)].map((m) => m[1]), ["3", "4", "1"]);
+});
+
 test("Porto Alegre separates fresh, unavailable and partial inventory from unverified prices", () => {
   const entry = { ...vehicle("3", "T-CROSS", 50000), categoria: "SUV" };
   const render = (state: QueryState) => renderPreview(state, {}, "PortoAlegreStockPreview");
@@ -312,7 +326,7 @@ test("regional filter links do not advertise build-time counts as current invent
   );
 });
 
-test("buy and sell crawler previews preserve the same filtered recommended stock order", () => {
+test("buy and sell previews filter unavailable cars before applying regional choices", () => {
   const source = readFileSync(
     new URL("../generate-seo-assets.js", import.meta.url),
     "utf8",
@@ -325,10 +339,12 @@ test("buy and sell crawler previews preserve the same filtered recommended stock
     2,
     "Both regional buy and sell previews must be covered",
   );
+  assert.match(sections[0][0], /regionalModels: offer.models/);
+  assert.doesNotMatch(sections[1][0], /regionalModels/);
   for (const [section] of sections) {
     assert.match(
       section,
-      /vehicles:\s*recommendedStockOrder\(stock\.filter\(hasHomePhoto\)\)/,
+      /vehicles:\s*(?:regionalStock\()?recommendedStockOrder\(stock\.filter\(hasHomePhoto\)\)/,
     );
     assert.match(section, /preserveOrder:\s*true/);
     assert.match(section, /limit:\s*8/);

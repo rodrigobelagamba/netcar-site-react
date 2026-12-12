@@ -8,7 +8,7 @@ const cities = JSON.parse(
 
 const focusCities = [
   { slug: "canoas", intent: "Seminovos", name: "Canoas" },
-  { slug: "sapucaia-do-sul", intent: "Carros usados", name: "Sapucaia do Sul" },
+  { slug: "sapucaia-do-sul", intent: "Revenda de carros usados", name: "Sapucaia do Sul" },
   { slug: "sao-leopoldo", intent: "Seminovos", name: "São Leopoldo" },
 ];
 
@@ -16,8 +16,9 @@ test("regional titles match the observed buying intent without claiming a local 
   for (const { slug, intent, name } of focusCities) {
     const city = cities.find((item) => item.slug === slug);
     assert.ok(city, `Existing city route missing: ${slug}`);
-    assert.ok(city.title.startsWith(`${intent} perto de ${name}`));
-    assert.equal(city.h1, `${intent} perto de ${name}`);
+    const heading = slug === "sapucaia-do-sul" ? `${intent} para ${name}` : `${intent} perto de ${name}`;
+    assert.ok(city.title.startsWith(heading));
+    assert.equal(city.h1, heading);
     assert.match(city.title, / \| Netcar$/);
     assert.match(city.description, /em Esteio/);
     assert.match(city.intro, /em Esteio/);

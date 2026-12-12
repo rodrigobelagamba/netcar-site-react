@@ -436,6 +436,7 @@ async function testPrivacyChoiceClearsAndBlocksAttribution(): Promise<void> {
     essentialPayload.wa_ref === essentialIdentity.waRef &&
       essentialPayload.click_id === essentialIdentity.clickId &&
       essentialPayload.src === "GADS" &&
+      !/[?#]/.test(String(essentialPayload.page_path)) &&
       essentialPayload.privacy_consent === "essential",
     "log sem consentimento perdeu referencia/categoria do gesto",
   );

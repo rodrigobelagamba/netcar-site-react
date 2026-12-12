@@ -12,6 +12,7 @@ import { runInNewContext } from "node:vm";
 import * as React from "react";
 import * as jsxRuntime from "react/jsx-runtime";
 import ts from "typescript";
+import { regionalStock } from "../src/lib/regionalOffers.mjs";
 import * as tradeChangeMentions from "../src/lib/tradeChangeMention.mjs";
 import * as whatsappMessages from "../src/lib/whatsappMessages";
 import * as vehicleSearch from "../src/lib/vehicleSearch";
@@ -79,6 +80,7 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
     "@/design-system/components/patterns/VehicleCard": {
       VehicleCard: "vehicle-card",
     },
+    "@/lib/regionalOffers.mjs": { regionalStock },
     "@/lib/homeStock": { isAvailableHomeStockVehicle: () => true },
     "@/lib/showroomStock": {
       sortShowroomVehicles: (vehicles: unknown[]) => vehicles,

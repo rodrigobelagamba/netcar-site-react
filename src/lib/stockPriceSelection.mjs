@@ -26,6 +26,23 @@ export function compareStockPrice(left, right) {
     || String(left.id).localeCompare(String(right.id), "en", { numeric: true });
 }
 
+export function isGalleryFirstLanding(slug) {
+  return slug === "automaticos-ate-80-mil" || slug === "carros-ate-80-mil";
+}
+
+// O CMS fornece capa inclusive para veículos que ainda estão em preparação.
+function hasStockGallery(vehicle) {
+  const images = vehicle.imagens_site;
+  return Number(images?.tem_fotos ?? vehicle.have_galery) === 1
+    && Array.isArray(images?.galeria)
+    && images.galeria.some((photo) => typeof photo === "string" && photo.trim()
+      && !/(?:^|\/)(?:imagens\/banner\/|images\/semcapa\.)/i.test(photo.trim().replaceAll("\\", "/")));
+}
+
+export function compareGalleryThenPrice(left, right) {
+  return Number(hasStockGallery(right)) - Number(hasStockGallery(left)) || compareStockPrice(left, right);
+}
+
 /** O filtro geral Automático abrange CVT. Uma busca explícita por CVT continua específica. */
 export function isAutomaticFamilyFilter(value) {
   return /^automatic[oa]$/i.test(String(value ?? "").trim().normalize("NFD").replace(/[\u0300-\u036f]/g, ""));

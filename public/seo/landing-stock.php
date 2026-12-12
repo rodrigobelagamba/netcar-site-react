@@ -169,6 +169,7 @@ function netcar_landing_model_canonical($value)
     $model = preg_replace('/^W\s*R\s*V(?=\s|$)/', 'WRV', $model);
     $model = preg_replace('/^T\s*CROSS(?=\s|$)/', 'T CROSS', $model);
     $model = preg_replace('/^TIGGO\s*5\s*X(?=\s|$)/', 'TIGGO 5X', $model);
+    $model = preg_replace('/^TIGGO\s*8(?=\s|$)/', 'TIGGO 8', $model);
     return preg_replace('/^KWID E\s*TECH(?=\s|$)/', 'KWID E TECH', $model);
 }
 
@@ -224,6 +225,30 @@ function netcar_stock_price_compare($a, $b)
     return (float) $a['valor'] <=> (float) $b['valor'] ?: strnatcasecmp((string) $a['id'], (string) $b['id']);
 }
 
+function netcar_gallery_first_landing($landing)
+{
+    return in_array($landing['slug'] ?? '', array('automaticos-ate-80-mil', 'carros-ate-80-mil'), true);
+}
+
+function netcar_has_stock_gallery($vehicle)
+{
+    $vehicle = netcarSanitizeVehicleImages($vehicle);
+    $images = $vehicle['imagens_site'] ?? array();
+    if ((string) ($images['tem_fotos'] ?? $vehicle['have_galery'] ?? '') !== '1'
+        || !is_array($images['galeria'] ?? null)) return false;
+    foreach ($images['galeria'] as $photo) {
+        $path = netcarNormalizeImagePath($photo);
+        if ($path !== null && !preg_match('#(?:^|/)(?:imagens/banner/|images/semcapa\.)#i', $path)) return true;
+    }
+    return false;
+}
+
+function netcar_gallery_price_compare($a, $b)
+{
+    return netcar_has_stock_gallery($b) <=> netcar_has_stock_gallery($a)
+        ?: netcar_stock_price_compare($a, $b);
+}
+
 function netcar_landing_by_price($landing)
 {
     return in_array($landing['type'] ?? '', array('faixa', 'categoria', 'combustivel'), true);
@@ -266,7 +291,8 @@ function netcar_landing_selection($stock, $landing)
     $rows = array_values(array_filter($stock, function ($vehicle) use ($landing) {
         return netcar_landing_matches($vehicle, $landing['filters'] ?? array());
     }));
-    usort($rows, netcar_landing_by_price($landing) ? 'netcar_stock_price_compare' : function ($a, $b) {
+    $priceOrder = netcar_gallery_first_landing($landing) ? 'netcar_gallery_price_compare' : 'netcar_stock_price_compare';
+    usort($rows, netcar_landing_by_price($landing) ? $priceOrder : function ($a, $b) {
         return strnatcasecmp(netcar_landing_normalized($a['modelo']), netcar_landing_normalized($b['modelo']))
             ?: strnatcasecmp(netcar_landing_normalized($a['marca']), netcar_landing_normalized($b['marca']));
     });
@@ -390,7 +416,10 @@ function netcar_landing_html($source, $landing, $stock)
     $canonical = SEO_SITE_URL . '/comprar-' . $landing['slug'];
     $byPrice = netcar_landing_by_price($landing);
     $cards = '<h2>Veículos desta seleção</h2>';
-    if ($byPrice && count($rows) > 12) $cards .= '<p>Mostrando 12 de ' . count($rows) . ' veículos, do menor para o maior preço.</p>';
+    if ($rows && netcar_gallery_first_landing($landing)) {
+        $prefix = count($rows) > 12 ? 'Mostrando 12 de ' . count($rows) . ' veículos. ' : '';
+        $cards .= '<p>' . $prefix . 'Carros com fotos primeiro, em ordem de preço.</p>';
+    } elseif ($byPrice && count($rows) > 12) $cards .= '<p>Mostrando 12 de ' . count($rows) . ' veículos, do menor para o maior preço.</p>';
     $list = array();
     if (!$rows) $cards .= '<p>Nenhum veículo anunciado nesta seleção no momento.</p><p>Veja outras opções do estoque ou fale com a equipe sobre o carro e a faixa de preço que procura.</p>';
     else $cards .= '<div class="blog-cars">';

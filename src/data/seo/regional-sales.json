@@ -1,0 +1,43 @@
+{
+  "from": "2025-12-01",
+  "to": "2026-11-30",
+  "cities": {
+    "canoas": {
+      "sales": 50,
+      "tradeIns": 37,
+      "models": [
+        "T-CROSS",
+        "TIGGO 5X",
+        "RENEGADE",
+        "HR-V"
+      ]
+    },
+    "nova-santa-rita": {
+      "sales": 14,
+      "tradeIns": 12,
+      "models": []
+    },
+    "sapucaia-do-sul": {
+      "sales": 112,
+      "tradeIns": 93,
+      "models": [
+        "ONIX",
+        "RENEGADE",
+        "TRACKER",
+        "CRUZE"
+      ]
+    },
+    "sao-leopoldo": {
+      "sales": 24,
+      "tradeIns": 18,
+      "models": [
+        "TIGGO 5X"
+      ]
+    },
+    "porto-alegre": {
+      "sales": 30,
+      "tradeIns": 23,
+      "models": []
+    }
+  }
+}

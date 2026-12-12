@@ -1,3 +1,4 @@
+import { regionalOffer } from "../../src/lib/regionalOffers.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
@@ -56,7 +57,9 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
         </a>
       ),
     },
+    "@/lib/regionalOffers.mjs": { regionalOffer },
     "@/data/seo": {
+      landingPages: pages,
       getCityPage: (slug: string) =>
         cityPages.find((city) => city.slug === slug),
       regionalInventoryPages: pages,
@@ -89,6 +92,7 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
       "RegionalBreadcrumbs",
       "RegionalVisitPlanner",
       "RegionalSelectionNote",
+      "RegionalTradeContact",
     ].map((name) => [`@/modules/seo/components/${name}`, name]),
   ]) {
     dependencies[path] = { [name]: () => null };
