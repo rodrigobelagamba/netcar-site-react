@@ -62,8 +62,9 @@ export function VehicleHeroSpecs({
   return (
     <dl
       aria-label="Características do veículo"
-      className={`order-4 mb-3.5 grid gap-px overflow-hidden rounded-xl border border-[#D9E3E7] sm:order-none ${columns}`}
+      className={`order-4 mb-3.5 grid gap-px overflow-hidden sm:order-none ${columns}`}
     >
+      {/* O recorte da grade deixa a sombra de 1 px só nos espaços entre células. */}
       {specs.map(({ label, icon: Icon, value, highlighted }, index) => (
         <div
           key={label}
