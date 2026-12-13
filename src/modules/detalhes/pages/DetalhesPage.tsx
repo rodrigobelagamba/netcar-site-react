@@ -3516,7 +3516,7 @@ function DetailsSection({
       label: "Cor:",
       value: (() => {
         const color = resolveVehicleColor(vehicle);
-        // Confirmed overlay keeps official casing: "Preta (Preto Perla Nera)".
+        // Confirmed overlay shows only the factory name, official casing: "Preto Perla Nera".
         // Without confirmation, keep the original cadastro string uppercase.
         return color.status === "confirmed"
           ? color.display

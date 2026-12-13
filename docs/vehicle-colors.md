@@ -13,6 +13,10 @@ Somente o valor “Cor” da ficha usa o resolver compartilhado
 src/lib/vehicleColor.ts. Um nome validado substitui o texto genérico na ficha;
 ausência, incompatibilidade ou ambiguidade mantém a string original.
 Na ficha, exibir o valor em MAIÚSCULAS, conforme orientação de 16/11/2026.
+Quando há confirmação, a ficha mostra somente o nome de fábrica, com a grafia
+oficial (por exemplo, “Vermelho Chilli”, e não “Vermelha (Vermelho Chilli)”),
+conforme pedido do responsável em 12/12/2026. Sem nome de fábrica utilizável,
+mantém a cor genérica do cadastro.
 Preservar a grafia documental no registro; aplicar a formatação só na interface.
 Nenhuma imagem é recolorida. Não alterar preços, equipamentos ou outras tarefas.
 

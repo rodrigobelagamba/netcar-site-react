@@ -65,14 +65,10 @@ const meaningful = (value: unknown): value is string =>
   typeof value === "string" && value.trim().length > 0;
 const safeName = (value: unknown): value is string =>
   meaningful(value) && value.length <= 120 && !/[<>\r\n]/.test(value);
-/** Cadastro generic color with ordinary display capitalization: PRETA → Preta. */
-const displayGenericColor = (value: string) => {
-  const trimmed = value.trim().normalize("NFC");
-  if (!trimmed) return trimmed;
-  return trimmed.charAt(0).toLocaleUpperCase("pt-BR") + trimmed.slice(1).toLocaleLowerCase("pt-BR");
-};
+/** Confirmed overlay shows only the factory name (Marcelo, 12/12/2026).
+ * Without a usable official name, keep the cadastro generic colour. */
 const confirmedColorDisplay = (generic: string, officialName: string) =>
-  `${displayGenericColor(generic)} (${officialName})`;
+  safeName(officialName) ? officialName.trim() : generic;
 const year = (value: unknown) => {
   if (typeof value !== "string" && typeof value !== "number") return null;
   const n = Number(value);
