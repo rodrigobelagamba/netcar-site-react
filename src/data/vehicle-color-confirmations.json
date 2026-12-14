@@ -2997,6 +2997,143 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261212"
       }
+    },
+    {
+      "id": "color-20261214-20188",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20188",
+        "brand": "JEEP",
+        "model": "COMPASS LIMITED",
+        "manufactureYear": 2019,
+        "modelYear": 2020,
+        "engine": "2.0",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "BRANCA",
+        "physicalIdentityKey": "0bea4def4c786078bb5dd45ffe4d13e95e06fdc76c602d162a1448cfd57e2d23"
+      },
+      "officialName": "Branco Polar",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "jeep-compass-limited-2020-catalogo-digital",
+        "verifiedAt": "2026-12-14",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "JEEP",
+          "model": "COMPASS LIMITED",
+          "modelYear": 2020,
+          "engine": "2.0",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Branco Polar",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Cinza Antique",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Prata Billet",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Preto Carbon",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Verde Recon",
+              "genericColor": "VERDE"
+            },
+            {
+              "officialName": "Azul Jazz",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Vermelho Tribal",
+              "genericColor": "VERMELHA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.jeep.com.br/content/dam/jeep/catalogo-digital/Cat%20Dig%20Compass_2020_Gen.pdf",
+            "https://autoesporte.globo.com/carros/noticia/2021/02/jeep-compass-os-equipamentos-os-opcionais-e-as-cores-disponiveis-em-cada-versao.ghtml"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
+    },
+    {
+      "id": "color-20261214-20038",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20038",
+        "brand": "HYUNDAI",
+        "model": "HB20 LIMITED",
+        "manufactureYear": 2024,
+        "modelYear": 2025,
+        "engine": "1.0",
+        "transmission": "MANUAL",
+        "fuel": "Flex",
+        "genericColor": "PRETA",
+        "physicalIdentityKey": "8eed1183106dfee6619a883083fddc75a79fb15552bd3c330e1941749609e146"
+      },
+      "officialName": "Preto Onix",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "hyundai-hb20-limited-2024-2025",
+        "verifiedAt": "2026-12-14",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "HYUNDAI",
+          "model": "HB20 LIMITED",
+          "modelYear": 2025,
+          "engine": "1.0",
+          "transmission": "MANUAL",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Onix",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Atlas",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Sand",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Prata Brisk",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Silk",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Azul Sapphire",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://hyundai.com.br/content/dam/hmb/cars/hb20/2024-2025/catalog/Catalogo_DIgital_Novo_HB20_Limited_Plus_2025.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }
