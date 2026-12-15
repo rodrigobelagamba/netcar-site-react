@@ -26,6 +26,7 @@ import { getBlogVehicleTarget } from "../src/lib/blogNavigation";
 import {
   inferPageType,
   initAnalytics,
+  openWhatsApp,
   trackBlogDiscoveryClick,
   trackCompareInteraction,
   trackConfirmedLead,
@@ -57,7 +58,8 @@ const storage = new Map<string, string>();
 const beacons: Array<{ url: string; body: Blob }> = [];
 const gtagCalls: unknown[][] = [];
 const fbqCalls: unknown[][] = [];
-let delegatedClickListener: ((event: { target: unknown }) => void) | undefined;
+type LinkClick = { target: unknown; isTrusted: boolean };
+let delegatedClickListener: ((event: LinkClick) => void) | undefined;
 
 class FakeHtmlAnchorElement {
   href: string;
@@ -136,7 +138,7 @@ Object.defineProperty(globalThis, "document", {
     title: "Veículo teste",
     addEventListener: (
       name: string,
-      listener: (event: { target: unknown }) => void,
+      listener: (event: LinkClick) => void,
     ) => {
       if (name === "click") delegatedClickListener = listener;
     },
@@ -274,7 +276,7 @@ async function testDelegatedWhatsAppLinkTransaction(): Promise<void> {
     },
     "Falar deste carro",
   );
-  delegatedClickListener({ target: anchor });
+  delegatedClickListener({ target: anchor, isTrusted: true });
 
   const message = new URL(anchor.href).searchParams.get("text") ?? "";
   const marker = message.match(
@@ -297,6 +299,80 @@ async function testDelegatedWhatsAppLinkTransaction(): Promise<void> {
     event?.wa_ref === marker && event?.click_id === payload.click_id,
     "mensagem, dataLayer e log próprio divergiram no mesmo gesto",
   );
+}
+
+async function testRepeatedWhatsAppOpenings(): Promise<void> {
+  resetTelemetry();
+  const click = delegatedClickListener;
+  assert(click, "listener global indisponível");
+  const url = "https://wa.me/5551997293118?text=Quero%20ver%20o%20carro";
+  const button = (id: string) => new FakeHtmlAnchorElement(url, {
+    "data-wa-source": "home_natal_hero",
+    "data-wa-intent": "talk_to_ian",
+    "data-wa-vehicle-id": id,
+    "data-regional-action": "whatsapp",
+  });
+  const oldLocation = fakeWindow.location;
+  const oldOpen = fakeWindow.open;
+  const oldPerformance = globalThis.performance;
+  const oldChoice = fakeWindow.__netcarPrivacyConsent;
+  let clock = 100_000;
+  try {
+    Object.defineProperty(globalThis, "performance", {
+      configurable: true, value: { now: () => clock },
+    });
+    fakeWindow.location = {
+      ...oldLocation, pathname: "/seminovos-gravatai", search: "?gclid=teste#teste",
+    };
+    const anchor = button("a");
+    click({ target: anchor, isTrusted: false });
+    assert(!beacons.length && !gtagCalls.length && !fbqCalls.length &&
+      !fakeWindow.dataLayer.length && anchor.href === url,
+      "clique sintético foi medido ou alterou o destino");
+
+    for (let i = 0; i < 100; i++) {
+      clock += 50;
+      click({ target: anchor, isTrusted: true });
+    }
+    const clicks = dataLayerEvents("whatsapp_click");
+    assert(clicks.length === 5 && new Set(clicks.map((e) => e.click_id)).size === 5,
+      "perdeu gestos normais ou mediu uma rajada como novos contatos");
+    assert(Number(beacons.length) === 5 && gtagEvents("whatsapp_click").length === 5 &&
+      dataLayerEvents("regional_cta_click").length === 5 &&
+      fbqCalls.filter((args) => args[1] === "Contact").length === 5,
+      "canais divergiram na contenção da rajada");
+    const text = new URL(anchor.href).searchParams.get("text");
+    assert(text?.startsWith("Quero ver o carro") && text.includes(String(clicks[4].wa_ref)),
+      "o WhatsApp perdeu a última referência conciliável");
+    click({ target: button("b"), isTrusted: true });
+    assert(dataLayerEvents("whatsapp_click").length === 6, "bloqueou outro veículo");
+    clock += 10_000;
+    click({ target: anchor, isTrusted: true });
+    assert(dataLayerEvents("whatsapp_click").length === 7 &&
+      new URL(anchor.href).searchParams.get("text") !== text, "não retomou após a pausa");
+
+    resetTelemetry();
+    fakeWindow.__netcarPrivacyConsent = "unset";
+    const opened: string[] = [];
+    fakeWindow.open = (...args: string[]) => { opened.push(args[0]); return null; };
+    for (let i = 0; i < 20; i++) {
+      clock += 400;
+      openWhatsApp(url, { source: "form", intent: "sell_evaluation" });
+    }
+    const last = JSON.parse(await beacons[beacons.length - 1].body.text());
+    assert(opened.length === 20 && Number(beacons.length) === 12 &&
+      opened[19].includes(last.wa_ref), "perdeu uma abertura real ou contou a rajada lenta");
+    assert(!JSON.stringify([last, dataLayerEvents("whatsapp_click"), gtagEvents("whatsapp_click")])
+      .includes("gclid=teste"), "identificador da URL exposto nos eventos de WhatsApp");
+  } finally {
+    Object.defineProperty(globalThis, "performance", {
+      configurable: true, value: oldPerformance,
+    });
+    fakeWindow.location = oldLocation;
+    fakeWindow.__netcarPrivacyConsent = oldChoice;
+    fakeWindow.open = oldOpen;
+    resetTelemetry();
+  }
 }
 
 function testSingleWhatsAppEmission(): void {
@@ -1125,6 +1201,7 @@ async function main(): Promise<void> {
   testStrongClickIdentity();
   await testClickLogContext();
   await testDelegatedWhatsAppLinkTransaction();
+  await testRepeatedWhatsAppOpenings();
   testSingleWhatsAppEmission();
   testSupportIsNotAConversion();
   await testPrivacyChoiceClearsAndBlocksAttribution();

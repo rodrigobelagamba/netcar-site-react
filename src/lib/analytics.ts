@@ -793,7 +793,8 @@ function getWhatsAppPayload(
   identity: WhatsAppClickIdentity | undefined,
   conversion: "commercial" | "support",
 ): Record<string, unknown> {
-  const pagePath = params.pagePath ?? getPagePath();
+  // Nunca transporte a query da página dentro do evento de WhatsApp.
+  const pagePath = (params.pagePath ?? getPagePath()).split(/[?#]/, 1)[0];
   const sourceRaw = params.source || "link";
   const intentRaw = params.intent ?? "general";
   return {
@@ -814,6 +815,8 @@ function getWhatsAppPayload(
     wa_vehicle_name: params.vehicleName,
     wa_page_type: inferPageType(pagePath),
     page_path: pagePath,
+    page_location:
+      typeof window !== "undefined" ? window.location.href.split(/[?#]/, 1)[0] : "",
     ...getRegionalDimensions(pagePath),
     ...(identity
       ? getTrafficDimensions()
@@ -825,8 +828,8 @@ const emittedClickIds = new Set<string>();
 
 /**
  * Um mesmo handler pode passar pelo componente e pela delegação global. A
- * identidade pertence ao gesto, então deduplicamos apenas o mesmo click_id no
- * mesmo turno de execução — nunca cliques distintos por janela de tempo.
+ * identidade pertence ao gesto. Esta proteção cobre o mesmo click_id dentro
+ * de um turno de execução, independentemente da proteção contra rajadas.
  */
 function reserveClickIdentity(clickId: string): boolean {
   if (emittedClickIds.has(clickId)) return false;
@@ -910,10 +913,65 @@ export function trackWhatsAppClick(params: WhatsAppClickParams): void {
   }
 }
 
+// Só nesta aba. Nenhum identificador de anúncio, texto ou telefone na chave.
+const recentOpenings = new Map<
+  string,
+  {
+    times: number[];
+    lastAttempt: number;
+    burst: boolean;
+    identity: WhatsAppClickIdentity;
+  }
+>();
+const burstWindowMs = 10_000;
+const maxPerSecond = 5;
+const maxPerWindow = 12;
+
+/** Tentativas rápidas continuam abrindo o WhatsApp com uma referência válida.
+ * Em uma rajada anormal, só voltamos a medir após 10 s de pausa neste CTA.
+ */
+function measureWhatsAppOpening(
+  params: WhatsAppClickParams,
+  regionalAction?: string | null,
+): WhatsAppClickIdentity {
+  const now = performance.now();
+  const key = JSON.stringify([
+    (params.pagePath ?? getPagePath()).split(/[?#]/, 1)[0],
+    params.source,
+    params.intent,
+    params.vehicleId,
+    params.conversion ?? "commercial",
+    getPrivacyConsentState(),
+  ]);
+  for (const [id, entry] of recentOpenings) {
+    if (now - entry.lastAttempt >= burstWindowMs) recentOpenings.delete(id);
+  }
+  const previous = recentOpenings.get(key);
+  const times = previous?.times.filter((t) => now - t < burstWindowMs) ?? [];
+  const rapid = times.length >= maxPerSecond &&
+    now - times[times.length - maxPerSecond] < 1_000;
+  if (previous && (previous.burst || times.length >= maxPerWindow || rapid)) {
+    previous.lastAttempt = now;
+    previous.burst = true;
+    return previous.identity;
+  }
+  if (regionalAction) {
+    trackRegionalCtaClick(regionalAction, window.location.pathname);
+  }
+  const clickIdentity = createWhatsAppClickIdentity();
+  recentOpenings.set(key, {
+    times: [...times, now],
+    lastAttempt: now,
+    burst: false,
+    identity: clickIdentity,
+  });
+  trackWhatsAppClick({ ...params, clickIdentity });
+  return clickIdentity;
+}
+
 export function openWhatsApp(url: string, params: WhatsAppClickParams): void {
   if (!url || url === "#") return;
-  const clickIdentity = createWhatsAppClickIdentity();
-  trackWhatsAppClick({ ...params, clickIdentity });
+  const clickIdentity = measureWhatsAppOpening(params);
   window.open(
     appendWaRefToUrl(url, clickIdentity),
     "_blank",
@@ -974,13 +1032,14 @@ export function initAnalytics(): void {
   document.addEventListener(
     "click",
     (event) => {
+      // A navegação segue nativa. Scripts não produzem conversões comerciais.
+      if (!event.isTrusted) return;
       const anchor = (event.target as Element | null)?.closest("a[href]");
       if (!(anchor instanceof HTMLAnchorElement)) return;
       const regionalAction = anchor.getAttribute("data-regional-action");
-      if (regionalAction) {
-        trackRegionalCtaClick(regionalAction);
-      }
       const href = anchor.href || "";
+      const isWhatsApp = /^https?:\/\/(wa\.me|api\.whatsapp\.com)(?:\/|$)/i.test(href);
+      if (regionalAction && !isWhatsApp) trackRegionalCtaClick(regionalAction);
       if (href.startsWith("tel:")) {
         trackPhoneClick({
           phoneNumber: href.replace(/^tel:/, ""),
@@ -994,16 +1053,14 @@ export function initAnalytics(): void {
         });
         return;
       }
-      if (!/wa\.me|api\.whatsapp\.com/i.test(href)) return;
-      const clickIdentity = createWhatsAppClickIdentity();
-      trackWhatsAppClick({
+      if (!isWhatsApp) return;
+      const clickIdentity = measureWhatsAppOpening({
         source: inferSourceFromElement(anchor),
         intent: anchor.getAttribute("data-wa-intent") ?? "link_click",
         vehicleId: anchor.getAttribute("data-wa-vehicle-id") ?? undefined,
         vehicleName: anchor.getAttribute("data-wa-vehicle-name") ?? undefined,
         conversion: inferWhatsAppConversionFromElement(anchor),
-        clickIdentity,
-      });
+      }, regionalAction);
       // Anexa a referência curta da mesma identidade antes da navegação.
       anchor.href = appendWaRefToUrl(href, clickIdentity);
     },
