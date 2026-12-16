@@ -3134,6 +3134,206 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261216-20211",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20211",
+        "brand": "CHEVROLET",
+        "model": "CRUZE LTZ TURBO",
+        "manufactureYear": 2016,
+        "modelYear": 2017,
+        "engine": "1.4",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "CINZA",
+        "physicalIdentityKey": "f9b436f31a1b65cd3e8013226648062a762536fbb628007ed44b06e2c1b990f7"
+      },
+      "officialName": "Cinza Satin Steel",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "chevrolet-cruze-ltz-2017-manual-especificacoes",
+        "verifiedAt": "2026-12-16",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "CHEVROLET",
+          "model": "CRUZE LTZ TURBO",
+          "modelYear": 2017,
+          "engine": "1.4",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Cinza Satin Steel",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Branco Abalone",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Vermelho Edible Berries",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Preto Ouro Negro",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Summit",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Switchblade",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Vermelho Glory",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Azul Petróleo",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://media.gm.com/dld/content/media/br/pt/chevrolet/vehicles/Chevrolet/carros/cruze/2017/_jcr_content/rightpar/sectioncontainer/par/download/file.res/CRUZE-SED%c3%83-2017.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
+    },
+    {
+      "id": "color-20261216-20197",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20197",
+        "brand": "CHEVROLET",
+        "model": "CRUZE LTZ TURBO",
+        "manufactureYear": 2023,
+        "modelYear": 2023,
+        "engine": "1.4",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "AZUL",
+        "physicalIdentityKey": "47e21ace4cd7a406fd74d6bdcbd8b28e5035057cd1b57bc5f4c4ddf94e6273ea"
+      },
+      "officialName": "Azul Eclipse",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "chevrolet-cruze-ltz-2023-configuracoes",
+        "verifiedAt": "2026-12-16",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "CHEVROLET",
+          "model": "CRUZE LTZ TURBO",
+          "modelYear": 2023,
+          "engine": "1.4",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Cinza Satin Steel",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Branco Abalone",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Azul Eclipse",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Preto Ouro Negro",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Summit",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Switchblade",
+              "genericColor": "PRATA"
+            }
+          ],
+          "sourceUrls": [
+            "https://media.gm.com/dld/content/media/br/pt/chevrolet/vehicles/Chevrolet/carros/cruze/2022/_jcr_content/rightpar/sectioncontainer/par/download/file.res/CRUZE-SED%C3%83-2022.xlsx",
+            "https://news.chevrolet.com.br/newsroom.detail.html/Pages/news/br/pt/2022/jan/0127-cruze.html"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
+    },
+    {
+      "id": "color-20261216-20216",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20216",
+        "brand": "VOLKSWAGEN",
+        "model": "VIRTUS EXCLUSIVE TURBO",
+        "manufactureYear": 2023,
+        "modelYear": 2023,
+        "engine": "1.4",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "PRATA",
+        "physicalIdentityKey": "66b9fb29dfaf732d4cfbe2a6b20cdf4814fecd89012f76706da3ba91f7693cd1"
+      },
+      "officialName": "Prata Sirius",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "vw-virtus-exclusive-2023-diagrama-oferta",
+        "verifiedAt": "2026-12-16",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "VOLKSWAGEN",
+          "model": "VIRTUS EXCLUSIVE TURBO",
+          "modelYear": 2023,
+          "engine": "1.4",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Ninja",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Cristal",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Cinza Platinum",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Prata Sirius",
+              "genericColor": "PRATA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.vwnews.com.br/news/1759",
+            "https://carroscomcamanzi.com.br/wp-content/uploads/2023/02/Lista-de-Equipamentos_Novo-Virtus_2023.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }
