@@ -3334,6 +3334,72 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261217-20201",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20201",
+        "brand": "FIAT",
+        "model": "FASTBACK LIMITED EDITION TURBO",
+        "manufactureYear": 2023,
+        "modelYear": 2023,
+        "engine": "1.3",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "BRANCA",
+        "physicalIdentityKey": "6cbf092d247e56e130bd402075291e74be113576e8f46ee7a4e3bc06f7e6fcc2"
+      },
+      "officialName": "Branco Banchisa",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "fiat-fastback-limited-edition-2023-lancamento",
+        "verifiedAt": "2026-12-17",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "FIAT",
+          "model": "FASTBACK LIMITED EDITION TURBO",
+          "modelYear": 2023,
+          "engine": "1.3",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Vulcano",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Banchisa",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Cinza Strato",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Prata Bari",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Silverstone",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Vermelho Monte Carlo",
+              "genericColor": "VERMELHA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.media.stellantis.com/br-pt/fiat/press/fiat-apresenta-fastback-com-a-melhor-combinacao-de-design-performance-seguranca-e-tecnologia-em-um-suv-coupe"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }
