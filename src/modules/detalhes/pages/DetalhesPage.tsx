@@ -2,7 +2,7 @@ import { resolveVehicleColor } from "@/lib/vehicleColor";
 import { FactoryWarrantyBadge, FactoryWarrantyNote } from "@/design-system/components/patterns/FactoryWarrantyBadge";
 import { useFactoryWarrantyStamps } from "@/lib/useFactoryWarrantyStamps";
 import { useVehicleFipeOffer } from "@/lib/useVehicleFipeOffer";
-import { VehicleFipeOfferNote } from "@/design-system/components/patterns/VehicleFipeOfferNote";
+import { BelowFipeStamp } from "@/design-system/components/patterns/BelowFipeStamp";
 import { NatalVehicleCallout } from "@/features/natal-2026";
 import {
   useParams,
@@ -76,7 +76,7 @@ import { DeferredRender } from "@/design-system/components/layout/DeferredRender
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
 import { generateVehicleSlug, maskPlate } from "@/lib/slug";
-import { formatCatalogMileage, formatPrice } from "@/lib/formatters";
+import { formatCatalogMileage } from "@/lib/formatters";
 import { useIcheckMetadata } from "@/hooks/useIcheckMetadata";
 import { getHistorySummary } from "@/reports/icheck/icheckHistory";
 import { ICHECK_SOURCE_LABEL } from "@/reports/icheck/icheckCopy";
@@ -2546,6 +2546,8 @@ export function DetalhesPage() {
   }
 
   const isSold = !vehicle.price || vehicle.price <= 0;
+  // Vendido (preço <= 0) nunca mostra o carimbo Abaixo da FIPE.
+  const belowFipeStamp = !isSold && vehicle?.price > 0 ? fipeOffer : undefined;
   const hasRealPhotos =
     vehicle.imagens_site?.tem_fotos === 1 ||
     (vehicle.imagens_site?.tem_fotos !== 0 &&
@@ -2825,13 +2827,18 @@ export function DetalhesPage() {
               </picture>
             </div>
           )}
-          {(warrantyStamp || tractionBatteryStamp || powertrainStamp || (SHOW_CAMPAIGN_STAMP && !isSold)) && (
+          {(belowFipeStamp || warrantyStamp || tractionBatteryStamp || powertrainStamp || (SHOW_CAMPAIGN_STAMP && !isSold)) && (
             <div
-              className={`relative flex items-start justify-end gap-3 px-4 sm:px-6 lg:hidden ${[warrantyStamp, tractionBatteryStamp, powertrainStamp, SHOW_CAMPAIGN_STAMP && !isSold].filter(Boolean).length === 1 ? "-mt-6" : "pt-1"}`}
+              className={`relative flex items-start justify-end gap-3 px-4 sm:px-6 lg:hidden ${[belowFipeStamp, warrantyStamp, tractionBatteryStamp, powertrainStamp, SHOW_CAMPAIGN_STAMP && !isSold].filter(Boolean).length === 1 ? "-mt-6" : "pt-1"}`}
               data-vehicle-stamps="mobile-near-floor"
             >
               {SHOW_CAMPAIGN_STAMP && !isSold && (
                 <img src="/selos/selo_campanha.png" alt="Selo de campanha" className="h-auto w-20 shrink-0 pointer-events-none select-none sm:w-24" />
+              )}
+              {belowFipeStamp && (
+                <div className="w-[68px] shrink-0 sm:w-[96px]" data-detail-fipe-stamp="mobile">
+                  <BelowFipeStamp offer={belowFipeStamp} />
+                </div>
               )}
               {warrantyStamp && (
                 <div className="w-[68px] shrink-0 sm:w-[96px]">
@@ -2850,13 +2857,18 @@ export function DetalhesPage() {
               )}
             </div>
           )}
-          {(warrantyStamp || tractionBatteryStamp || powertrainStamp || (SHOW_CAMPAIGN_STAMP && !isSold)) && (
+          {(belowFipeStamp || warrantyStamp || tractionBatteryStamp || powertrainStamp || (SHOW_CAMPAIGN_STAMP && !isSold)) && (
             <div
-              className={`relative hidden items-start justify-end gap-4 px-[8%] lg:flex ${[warrantyStamp, tractionBatteryStamp, powertrainStamp, SHOW_CAMPAIGN_STAMP && !isSold].filter(Boolean).length === 1 ? "-mt-[min(10.5vw,164px)]" : "pt-1"}`}
+              className={`relative hidden items-start justify-end gap-4 px-[8%] lg:flex ${[belowFipeStamp, warrantyStamp, tractionBatteryStamp, powertrainStamp, SHOW_CAMPAIGN_STAMP && !isSold].filter(Boolean).length === 1 ? "-mt-[min(10.5vw,164px)]" : "pt-1"}`}
               data-vehicle-stamps="near-floor"
             >
               {SHOW_CAMPAIGN_STAMP && !isSold && (
                 <img src="/selos/selo_campanha.png" alt="Selo de campanha" className="h-auto w-24 shrink-0 pointer-events-none select-none" />
+              )}
+              {belowFipeStamp && (
+                <div className="w-[10.5vw] max-w-[164px]" data-detail-fipe-stamp="desktop">
+                  <BelowFipeStamp offer={belowFipeStamp} />
+                </div>
               )}
               {warrantyStamp && (
                 <div className="w-[10.5vw] max-w-[164px]">
@@ -3065,11 +3077,10 @@ export function DetalhesPage() {
 
                   <div className="flex w-full flex-col items-start gap-1.5">
                     <VehiclePrice
-                      price={fipeOffer && vehicle ? formatPrice(vehicle.price) : price}
+                      price={price}
                       previousPrice={previousPrice}
                       showComparison={showPriceComparison}
                     />
-                    <VehicleFipeOfferNote offer={fipeOffer} />
                     <GoogleRatingBadge variant="inline" />
                   </div>
 

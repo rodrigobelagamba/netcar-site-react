@@ -1,109 +1,93 @@
-import reviewedOffers from "@/data/vehicle-fipe-offers.json";
+import reference from "@/data/fipeReference.json";
 import { factoryWarrantyToday, type WarrantyCatalogVehicle } from "./factoryWarranty";
-import { warrantySnapshotIsFresh } from "./useFactoryWarrantyStamps";
+import { factoryWarrantyVehicleFor } from "./factoryWarrantyStamp";
 
 export type FipeOfferVehicle = WarrantyCatalogVehicle & {
   combustivel?: string;
   factoryWarrantyVehicle?: WarrantyCatalogVehicle | null;
 };
 
-export interface ReviewedFipeOffer {
+export interface FipeReferenceRecord {
   vehicleId: string;
-  status: string;
-  identity: {
-    unitKey: string;
-    brand: string;
-    modelVersion: string;
-    manufactureYear: number;
-    modelYear: number;
-    engine: string;
-    transmission: string;
-    fuel: string;
-  };
-  expectedPrice: number;
-  approvedSavings: number;
-  claim: { kind: string; amount: number; approvedOn: string; basis: string } | null;
-  reference: {
-    code: string;
-    model: string;
-    modelYear: number;
-    month: string;
-    value: number;
-    consultedAt: string;
-    sourceUrl: string;
-    evidence: string;
-  };
+  unitKey?: string;
+  brand: string;
+  model: string;
+  manufactureYear?: number;
+  modelYear: number;
+  fuel?: string;
+  price?: number;
+  fipeCode: string;
+  fipeModel: string;
+  fipeYearCode?: string;
+  fipeValue: number;
+}
+
+export interface FipeReferenceRegistry {
+  schemaVersion: number;
+  referenceMonth: string;
+  referenceLabel?: string;
+  generatedAt?: string;
+  records: FipeReferenceRecord[];
 }
 
 export interface VehicleFipeOffer {
   vehicleId: string;
   label: string;
-  compactLabel: string;
-  qualifier: string;
-  headline: string;
-  savingsLabel: string;
-  referenceLabel: string;
-  sourceUrl: string;
+  fipeValue: number;
+  referenceMonth: string;
 }
 
-const normalize = (value: unknown) => typeof value === "string"
-  ? value.normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().replace(/\s+/g, " ").toUpperCase()
-  : "";
-const money = (value: number) => `R$ ${value.toLocaleString("pt-BR", { maximumFractionDigits: 0 })}`;
-const months = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+export const FIPE_STAMP_LABEL = "Abaixo da FIPE";
 
-/** A reviewed comparison, never a discount applied to the catalog price. */
+export const bundledFipeReference = reference as FipeReferenceRegistry;
+
+const MONTH_RE = /^\d{4}-(?:0[1-9]|1[0-2])$/;
+
+/** Valida o registro publicado; um download malformado equivale a registro ausente. */
+export function parseFipeReferenceRegistry(input: unknown): FipeReferenceRegistry | undefined {
+  if (!input || typeof input !== "object") return undefined;
+  const value = input as Partial<FipeReferenceRegistry>;
+  if (value.schemaVersion !== 1 || typeof value.referenceMonth !== "string" || !MONTH_RE.test(value.referenceMonth) || !Array.isArray(value.records)) return undefined;
+  const records = value.records.filter((record): record is FipeReferenceRecord =>
+    Boolean(record) && typeof record.vehicleId === "string" && typeof record.fipeCode === "string" &&
+    Number.isFinite(record.modelYear) && Number.isFinite(record.fipeValue));
+  return { ...value, schemaVersion: 1, referenceMonth: value.referenceMonth, records };
+}
+
+/**
+ * Regra geral aprovada em 18/12/2026: carimbo "Abaixo da FIPE" para qualquer
+ * carro à venda com preço > 0, FIPE > 0, preço < FIPE e referência FIPE do mês
+ * atual (America/Sao_Paulo). Carro vendido (preço <= 0) ou sem FIPE nunca recebe.
+ */
 export function resolveVehicleFipeOffer(
   vehicle?: FipeOfferVehicle | null,
-  records: readonly ReviewedFipeOffer[] = reviewedOffers.offers,
+  registry: FipeReferenceRegistry | undefined = bundledFipeReference,
   now = Date.now(),
 ): VehicleFipeOffer | undefined {
-  if (!vehicle || !Number.isFinite(now)) return undefined;
-  // Only the preserved original catalog observation can establish freshness.
-  // Presentation defaults and React Query cache timestamps are not evidence.
-  const original = vehicle.factoryWarrantyVehicle;
-  if (!original || original.id !== vehicle.id || (vehicle.unitKey !== undefined && vehicle.unitKey !== original.unitKey) || !warrantySnapshotIsFresh(original.observedAt, now)) return undefined;
-  const record = records.find((entry) => entry.vehicleId === vehicle.id);
-  if (!record || record.status !== "approved" || !record.claim) return undefined;
-  const { identity, reference, claim } = record;
-  if (!/^(?:vin|plate)-sha256:[a-f0-9]{64}$/.test(identity.unitKey) || original.unitKey !== identity.unitKey) return undefined;
-  const exactNumbers = [
-    [vehicle.price, original.price, record.expectedPrice],
-    [vehicle.year, original.year, identity.modelYear],
-    [vehicle.anoFabricacao, original.anoFabricacao, identity.manufactureYear],
-  ];
-  if (exactNumbers.some(([outer, source, expected]) => !Number.isFinite(outer) || outer !== source || source !== expected || !expected || expected <= 0)) return undefined;
-  const exactText = [
-    [vehicle.marca, original.marca, identity.brand],
-    [vehicle.modelo, original.modelo, identity.modelVersion],
-    [vehicle.motor, original.motor, identity.engine],
-    [vehicle.cambio, original.cambio, identity.transmission],
-  ];
-  if (exactText.some(([outer, source, expected]) => !normalize(expected) || normalize(outer) !== normalize(source) || normalize(source) !== normalize(expected))) return undefined;
-  if (!normalize(identity.fuel) || normalize(vehicle.combustivel) !== normalize(identity.fuel)) return undefined;
-  const today = factoryWarrantyToday(new Date(now));
-  const consultedAt = Date.parse(reference.consultedAt);
-  if (!/^\d{4}-(?:0[1-9]|1[0-2])$/.test(reference.month) || reference.month !== today.slice(0, 7) ||
-    !Number.isFinite(consultedAt) || consultedAt > now || factoryWarrantyToday(new Date(consultedAt)).slice(0, 7) !== reference.month ||
-    !/^\d{4}-\d{2}-\d{2}$/.test(claim.approvedOn) || claim.approvedOn > today ||
-    reference.modelYear !== identity.modelYear || !/^\d{6}-\d$/.test(reference.code) || !reference.model || !reference.evidence || !claim.basis) return undefined;
-  let sourceUrl: URL;
-  try { sourceUrl = new URL(reference.sourceUrl); } catch { return undefined; }
-  if (sourceUrl.origin !== "https://veiculos.fipe.org.br" || sourceUrl.username || sourceUrl.password) return undefined;
-  const savings = reference.value - vehicle.price;
-  if (!Number.isSafeInteger(reference.value) || !Number.isSafeInteger(record.expectedPrice) ||
-    !Number.isSafeInteger(record.approvedSavings) || savings <= 0 || savings !== record.approvedSavings ||
-    claim.kind !== "approximately" || claim.amount !== 10000 || record.approvedSavings !== 9452) return undefined;
-  // This exact wording/rounding was individually approved; price changes hide
-  // the whole comparison instead of silently changing the approved offer.
-  return {
-    vehicleId: vehicle.id,
-    label: "Aproximadamente R$ 10 mil abaixo da FIPE",
-    compactLabel: "Aprox. R$ 10 mil abaixo da FIPE",
-    qualifier: "Aproximadamente",
-    headline: "R$ 10 mil abaixo da FIPE",
-    savingsLabel: money(savings),
-    referenceLabel: `FIPE ${months[Number(reference.month.slice(5)) - 1]}/${reference.month.slice(0, 4)}: ${money(reference.value)}`,
-    sourceUrl: sourceUrl.href,
-  };
+  if (!vehicle || !registry || !Number.isFinite(now)) return undefined;
+  if (registry.schemaVersion !== 1 || !MONTH_RE.test(registry.referenceMonth)) return undefined;
+  if (registry.referenceMonth !== factoryWarrantyToday(new Date(now)).slice(0, 7)) return undefined;
+  // Mesma observação original preservada usada pelos carimbos de garantia.
+  const original = factoryWarrantyVehicleFor(vehicle);
+  if (!original) return undefined;
+  const price = vehicle.price;
+  if (!Number.isFinite(price) || price <= 0 || original.price !== price) return undefined;
+  const matches = registry.records.filter((record) => record.vehicleId === vehicle.id);
+  if (matches.length !== 1) return undefined;
+  const record = matches[0];
+  if (record.unitKey !== undefined && original.unitKey !== undefined && record.unitKey !== original.unitKey) return undefined;
+  if (!Number.isFinite(record.modelYear) || record.modelYear !== original.year || (vehicle.year !== undefined && vehicle.year !== original.year)) return undefined;
+  const fipe = record.fipeValue;
+  if (!Number.isFinite(fipe) || fipe <= 0) return undefined;
+  if (!(price < fipe)) return undefined;
+  return { vehicleId: vehicle.id, label: FIPE_STAMP_LABEL, fipeValue: fipe, referenceMonth: registry.referenceMonth };
+}
+
+/** Registros do mês atual cujo preço observado na geração estava abaixo da FIPE (rodapé informativo). */
+export function currentMonthBelowFipeRecords(registry: FipeReferenceRegistry | undefined, now = Date.now()) {
+  if (!registry || registry.schemaVersion !== 1 || !Number.isFinite(now)) return [];
+  if (registry.referenceMonth !== factoryWarrantyToday(new Date(now)).slice(0, 7)) return [];
+  return registry.records.filter((record) =>
+    Number.isFinite(record.fipeValue) && record.fipeValue > 0 &&
+    typeof record.price === "number" && Number.isFinite(record.price) && record.price > 0 && record.price < record.fipeValue);
 }

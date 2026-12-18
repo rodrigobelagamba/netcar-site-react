@@ -256,7 +256,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
     ? buildWhatsAppUrl(whatsAppNumber, waMessages.finance)
     : undefined;
 
-  let displayPrice = fipeOffer ? formatPrice(price) : priceFormatted;
+  let displayPrice = priceFormatted;
   if (tradeEvaluation) displayPrice = formatPrice(tradeEvaluation.priceCents / 100);
 
   const card = (

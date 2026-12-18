@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "overrides": {
+    "20117": { "plate": "JAT3J42", "fipeCode": "011195-3", "note": "Código FIPE do ERP (011221-6) aponta C4 Cactus Shine 1.6 aspirado; anúncio é Shine Pack Turbo. Versão turbo usada nos relatórios de preço de 07/12 e 14/12/2026." },
+    "20126": { "plate": "IXV2J15", "fipeCode": "015145-9", "note": "Código FIPE do ERP (015146-7) aponta ix35 2.0 genérico; anúncio é GL. Versão GL usada nos relatórios de preço de 07/12 e 14/12/2026." }
+  }
+}

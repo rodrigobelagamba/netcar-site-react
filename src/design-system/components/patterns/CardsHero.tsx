@@ -4,7 +4,7 @@ import { VEHICLE_COVER_PLACEHOLDER } from "@/lib/vehicleCoverImage";
 import { optimizeStockImage, stockImageSrcSet } from "@/lib/images";
 import { isFactoryWarrantyLayoutEnabled } from "@/lib/factoryWarrantyStamp";
 import type { VehicleFipeOffer } from "@/lib/vehicleFipeOffer";
-import { VehicleFipeOfferNote } from "./VehicleFipeOfferNote";
+import { BelowFipeStamp } from "./BelowFipeStamp";
 import {
   FactoryWarrantyBadge,
   type FactoryWarrantyBadgeProps,
@@ -145,10 +145,17 @@ export function CardsHero({
         />
       )}
 
-      {(warrantyStamp || powertrainStamp || tractionBatteryStamp) && (
+      {(fipeOffer || warrantyStamp || powertrainStamp || tractionBatteryStamp) && (
         <div
-          className={`pointer-events-none select-none absolute z-20 flex gap-1 ${compact ? "right-1 top-0" : "right-3 top-8 short1600:top-3"}`}
+          className={`pointer-events-none select-none absolute z-20 flex items-start gap-1 ${compact ? "right-1 top-0" : "right-3 top-8 short1600:top-3"}`}
+          data-card-stamps
         >
+          {/* Abaixo da FIPE fica à esquerda da Garantia de Fábrica, lado a lado, sem sobrepor. */}
+          {fipeOffer && !isSold && (
+            <div className={stampClassName}>
+              <BelowFipeStamp offer={fipeOffer} />
+            </div>
+          )}
           {warrantyStamp && (
             <div className={stampClassName}>
               <FactoryWarrantyBadge {...warrantyStamp} variant="card" />
@@ -370,8 +377,6 @@ export function CardsHero({
               </p>
             )}
           </div>
-
-          {!isSold && <VehicleFipeOfferNote offer={fipeOffer} compact />}
 
           {tradeEvaluation?.changeLabel && (
             <p className="flex flex-wrap items-baseline justify-between gap-x-2 rounded-lg bg-teal-50 px-3 py-2 text-sm text-teal-950">
