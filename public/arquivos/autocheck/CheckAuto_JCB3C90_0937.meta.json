@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "parserVersion": "checkauto-certificate-v3",
+  "vehicleId": "20013",
+  "placa": "JCB3C90",
+  "pdf": "CheckAuto_JCB3C90_0937.pdf",
+  "source": "unavailable",
+  "sourceSha256": "062324dc0181a85432ecd0f87777c0706a798b9e974e216f3058a64d46d28546",
+  "sourceUrl": "https://www.netcarmultimarcas.com.br/arquivos/autocheck/CheckAuto_JCB3C90_0937.pdf",
+  "errorCode": "parse_failed",
+  "dataHoraConsulta": null,
+  "issuedAt": null,
+  "consultaId": null,
+  "tipoChave": null,
+  "identity": {
+    "verified": false,
+    "method": null,
+    "placaMasked": null,
+    "chassiMasked": null
+  },
+  "history": [
+    {
+      "key": "leilao",
+      "label": "Leilão",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "sinistro",
+      "label": "Sinistro / Perda",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "roubo",
+      "label": "Roubo / Furto",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "estaduais",
+      "label": "Informações Estaduais",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    }
+  ],
+  "consultationNotes": [],
+  "available": false,
+  "allClear": false,
+  "consultationHighlights": [],
+  "sections": [],
+  "consultationSections": [],
+  "updatedAt": "2026-12-18T15:23:48.714Z"
+}

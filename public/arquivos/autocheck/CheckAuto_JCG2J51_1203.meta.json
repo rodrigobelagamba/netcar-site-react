@@ -1,0 +1,80 @@
+{
+  "schemaVersion": 2,
+  "parserVersion": "checkauto-certificate-v3",
+  "vehicleId": "20201",
+  "placa": "JCG2J51",
+  "pdf": "CheckAuto_JCG2J51_1203.pdf",
+  "source": "checkauto-pdf",
+  "sourceSha256": "5ee6c16fc4af895ea5ddc9eeefe508ef48c167d84475423b6ec802ff37c99fc7",
+  "sourceUrl": "https://www.netcarmultimarcas.com.br/arquivos/autocheck/CheckAuto_JCG2J51_1203.pdf",
+  "dataHoraConsulta": "05/12/2026 09:26:36",
+  "issuedAt": "05/12/2026 09:26:36",
+  "consultaId": null,
+  "tipoChave": "Placa: JCG-XX51",
+  "identity": {
+    "verified": true,
+    "method": "masked-compatible",
+    "placaMasked": "JCG-XX51",
+    "chassiMasked": "9BD376XXXXXXXXX"
+  },
+  "history": [
+    {
+      "key": "leilao",
+      "label": "Leilão",
+      "status": "Sem Registro",
+      "clear": true,
+      "riskLevel": "ok"
+    },
+    {
+      "key": "sinistro",
+      "label": "Sinistro / Perda",
+      "status": "Sem Registro",
+      "clear": true,
+      "riskLevel": "ok"
+    },
+    {
+      "key": "roubo",
+      "label": "Roubo / Furto",
+      "status": "Sem Registro",
+      "clear": true,
+      "riskLevel": "ok"
+    },
+    {
+      "key": "estaduais",
+      "label": "Informações Estaduais",
+      "status": "Sem Registro",
+      "clear": true,
+      "riskLevel": "ok"
+    }
+  ],
+  "consultationNotes": [
+    "Como os sistemas estaduais e federais podem ter atualizações em momentos diferentes, é recomendável confirmar eventuais restrições diretamente no Detran estadual para maior segurança.",
+    "A ausência de registros de leilão, perda total, furto ou roubo indica um histórico limpo e sem restrições graves, aumentando a confiabilidade do veículo.",
+    "A existência de Alienação Fiduciária não significa problema legal. Trata-se de um vínculo com instituição financeira (financiamento ativo ou encerrado) que pode ser regularizado na venda com total segurança.",
+    "O relatório tem caráter informativo e preventivo, sendo uma ferramenta complementar à análise presencial do veículo.",
+    "As informações apresentadas neste certificado foram obtidas por meio de consulta a bases públicas e privadas. A CheckAuto/Dekra não edita nem altera os dados, apenas os reproduz conforme constam nos sistemas oficiais."
+  ],
+  "available": true,
+  "allClear": true,
+  "consultationHighlights": [
+    {
+      "label": "Leilão",
+      "value": "Sem Registro"
+    },
+    {
+      "label": "Sinistro / Perda",
+      "value": "Sem Registro"
+    },
+    {
+      "label": "Roubo / Furto",
+      "value": "Sem Registro"
+    },
+    {
+      "label": "Informações Estaduais",
+      "value": "Sem Registro"
+    }
+  ],
+  "sections": [],
+  "consultationSections": [],
+  "updatedAt": "2026-12-17T15:03:40.277Z"
+}

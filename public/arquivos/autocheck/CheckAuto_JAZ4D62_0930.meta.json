@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 2,
+  "parserVersion": "checkauto-certificate-v3",
+  "vehicleId": "20093",
+  "placa": "JAZ4D62",
+  "pdf": "CheckAuto_JAZ4D62_0930.pdf",
+  "source": "unavailable",
+  "sourceSha256": "90bde04d59a50dcebaadb268055c2690c807c344875af4cd3567291d6300fdcb",
+  "sourceUrl": "https://www.netcarmultimarcas.com.br/arquivos/autocheck/CheckAuto_JAZ4D62_0930.pdf",
+  "errorCode": "parse_failed",
+  "dataHoraConsulta": null,
+  "issuedAt": null,
+  "consultaId": null,
+  "tipoChave": null,
+  "identity": {
+    "verified": false,
+    "method": null,
+    "placaMasked": null,
+    "chassiMasked": null
+  },
+  "history": [
+    {
+      "key": "leilao",
+      "label": "Leilão",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "sinistro",
+      "label": "Sinistro / Perda",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "roubo",
+      "label": "Roubo / Furto",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    },
+    {
+      "key": "estaduais",
+      "label": "Informações Estaduais",
+      "status": null,
+      "clear": false,
+      "riskLevel": "unavailable"
+    }
+  ],
+  "consultationNotes": [],
+  "available": false,
+  "allClear": false,
+  "consultationHighlights": [],
+  "sections": [],
+  "consultationSections": [],
+  "updatedAt": "2026-12-18T15:23:49.747Z"
+}
