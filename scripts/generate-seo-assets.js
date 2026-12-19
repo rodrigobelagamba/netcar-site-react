@@ -1679,6 +1679,10 @@ function recommendedStockOrder(vehicles) {
 
 for (const landing of landings) {
   const canonical = `${SITE}/comprar-${landing.slug}`;
+  const selectionCta = landing.selectionCta;
+  const contactHref = selectionCta
+    ? `https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(selectionCta.messageBody))}`
+    : landingWhatsAppLink(landing.name);
   const modelSearch = resolveModelSearchContact(landing);
   const modelSearchHtml = modelSearch
     ? `<aside><h3>${escapeHtml(modelSearch.heading)}</h3><p>${escapeHtml(modelSearch.description)}</p><p><a href="https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(modelSearch.messageBody))}" data-wa-source="landing_model_search" data-wa-intent="stock_help" data-regional-action="whatsapp_model_search">${escapeHtml(modelSearch.label)}</a></p></aside>`
@@ -1714,11 +1718,12 @@ for (const landing of landings) {
     <article>
       <h1>${escapeHtml(landing.h1)}</h1>
       <p>${escapeHtml(landing.intro)}</p>
-      <p><a href="${escapeHtml(stockHref)}">${stockLabel}</a> · <a href="${landingWhatsAppLink(landing.name)}">Falar com a Netcar</a></p>
+      <p><a href="${selectionCta ? "#estoque-selecao" : escapeHtml(stockHref)}">${escapeHtml(selectionCta?.label ?? stockLabel)}</a> · <a href="${contactHref}">${selectionCta ? "Falar no WhatsApp" : "Falar com a Netcar"}</a></p>
       ${(landing.modelSlugs || []).length ? `<nav aria-label="${escapeHtml(`Modelos da ${landing.name}`)}"><h2>Escolha seu ${escapeHtml(landing.name)}</h2><ul>${landing.modelSlugs.map((slug) => landings.find((model) => model.slug === slug)).filter(Boolean).map((model) => `<li><a href="${SITE}/comprar-${escapeHtml(model.slug)}">${escapeHtml(model.name)}</a></li>`).join("")}</ul></nav>` : ""}
       ${landing.type === "faixa" ? "<p>O filtro considera o preço total anunciado do carro.</p>" : ""}
-      <p><a href="${escapeHtml(stockHref)}">${stockLabel}</a></p>
+      ${selectionCta ? '<section id="estoque-selecao">' : `<p><a href="${escapeHtml(stockHref)}">${stockLabel}</a></p>`}
       <!--netcar:landing-stock:start-->${availability}<!--netcar:landing-stock:end-->
+      ${selectionCta ? "</section>" : ""}
       ${modelSearchHtml}
       ${relatedLandingsHtml(landing.slug)}
       <h2>${escapeHtml(landing.guideTitle || "Compare antes de escolher")}</h2>
@@ -1728,7 +1733,7 @@ for (const landing of landings) {
       <p>
         <a href="${escapeHtml(stockHref)}">${byPrice ? stockLabel : "Ver estoque completo"}</a>
         ·
-        <a href="${landingWhatsAppLink(landing.name)}">Falar com a Netcar</a>
+        <a href="${contactHref}">Falar com a Netcar</a>
       </p>
       ${nearbyMarketsHtml(landing.name)}
     </article>`;

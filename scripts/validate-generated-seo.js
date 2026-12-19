@@ -1138,6 +1138,19 @@ function validateDemandLanding(landing) {
   }
 
   const hrefs = anchorHrefs(html);
+  if (landing.selectionCta) {
+    if (
+      !hrefs.includes("#estoque-selecao") ||
+      !/<section id="estoque-selecao">\s*<!--netcar:landing-stock:start-->[\s\S]*?<!--netcar:landing-stock:end-->\s*<\/section>/.test(html) ||
+      !hrefs.includes(escapeHtml(site + priceSelectionPath(landing.filters)))
+    ) {
+      errors.push(`${label}: confira a âncora da vitrine dinâmica e o catálogo filtrado`);
+    }
+    if (!hrefs.some((href) => href.startsWith("https://wa.me/") &&
+        new URL(href).searchParams.get("text")?.includes(landing.selectionCta.messageBody))) {
+      errors.push(`${label}: WhatsApp sem a mensagem da seleção`);
+    }
+  }
   const vehicleHrefs = hrefs.filter((href) =>
     href.startsWith(`${site}/veiculo/`),
   );

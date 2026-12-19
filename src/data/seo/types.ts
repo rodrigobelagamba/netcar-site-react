@@ -125,6 +125,8 @@ export interface LandingSeoPage {
   /** Seleção curta para o rodapé global. */
   footerPriority: boolean;
   filters: LandingSeoFilters;
+  /** Primeiro botão leva à seleção local. O catálogo filtrado fica após os cards. */
+  selectionCta?: { label: string; messageBody: string };
   /** Malha curta e editorial; evita ligar todas as landings entre si. */
   relatedSlugs: string[];
   /** Todos os modelos disponíveis desta marca, sem limite da malha de sugestões. */

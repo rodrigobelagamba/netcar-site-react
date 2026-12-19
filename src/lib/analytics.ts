@@ -8,6 +8,8 @@ import {
   appendWaRefToUrl,
   captureTrafficSource,
   createWhatsAppClickIdentity,
+  getAutomaticSelectionVehicleId,
+  setAutomaticSelectionVehicleId,
   getTrafficSource,
   getPrivacyConsentState,
   getRegionalInterestContext,
@@ -142,6 +144,13 @@ export function inferPageType(pagePath: string): AnalyticsPageType {
   return "other";
 }
 
+const AUTOMATIC_SELECTION_PATH = "/comprar-automaticos-ate-80-mil";
+
+function detailVehicleId(pagePath: string): string | undefined {
+  const path = pagePath.split(/[?#]/, 1)[0].replace(/\/+$/, "");
+  return /^\/veiculo\/(?:[^/]+-)?(\d+)$/.exec(path)?.[1];
+}
+
 function getLocalRegionalDimensions(pagePath: string): Record<string, string> {
   const pathname = pagePath.split(/[?#]/, 1)[0].replace(/\/+$/, "") || "/";
   const pageType = inferPageType(pathname);
@@ -177,7 +186,10 @@ function getLocalRegionalDimensions(pagePath: string): Record<string, string> {
  * Não usa a atribuição de aquisição (30 dias) para inferir interesse atual.
  * A memória acaba no reload/aba nova ou na revogação do consentimento.
  */
-function getRegionalDimensions(pagePath: string): Record<string, string> {
+function getRegionalDimensions(
+  pagePath: string,
+  vehicleId?: string | number,
+): Record<string, string> {
   const local = getLocalRegionalDimensions(pagePath);
   if (local.regional_city_slug) {
     setRegionalInterestContext({
@@ -186,11 +198,18 @@ function getRegionalDimensions(pagePath: string): Record<string, string> {
     });
   }
   const interest = getRegionalInterestContext();
+  const selectedId = getAutomaticSelectionVehicleId();
+  const fromSelection =
+    selectedId !== null &&
+    selectedId === String(vehicleId) &&
+    selectedId === detailVehicleId(pagePath);
   return {
-    // Valores vazios limpam a cidade anterior em gtag/dataLayer na mesma SPA.
+    // Valores vazios limpam a cidade e a seleção anteriores em gtag/dataLayer.
     regional_city_slug: interest?.citySlug ?? "",
     regional_origin_path: interest?.pagePath ?? "",
-    ...local,
+    landing_slug: "",
+    landing_type: "",
+    ...(fromSelection ? getLocalRegionalDimensions(AUTOMATIC_SELECTION_PATH) : local),
   };
 }
 
@@ -290,11 +309,11 @@ export function trackViewItem(params: {
   price?: number;
   currency?: string;
 }): void {
-  const pagePath = getPagePath();
+  const pagePath = getPagePath().split(/[?#]/, 1)[0];
   trackBusinessEvent("view_item", {
     page_path: pagePath,
     page_type: inferPageType(pagePath),
-    ...getRegionalDimensions(pagePath),
+    ...getRegionalDimensions(pagePath, params.vehicleId),
     ...getTrafficDimensions(),
     ecommerce: {
       currency: params.currency ?? "BRL",
@@ -364,7 +383,13 @@ export function trackVehicleCardOpen(params: {
   source: string;
   articleContext?: BlogDiscoveryContext;
 }): void {
-  const pagePath = getPagePath();
+  const pagePath = getPagePath().split(/[?#]/, 1)[0];
+  setAutomaticSelectionVehicleId(
+    params.source === "estoque_landing" &&
+      pagePath.replace(/\/+$/, "") === AUTOMATIC_SELECTION_PATH
+      ? String(params.vehicleId)
+      : null,
+  );
   trackBusinessEvent("vehicle_card_open", {
     page_path: pagePath,
     page_type: inferPageType(pagePath),
@@ -546,12 +571,16 @@ export function trackHomeScrollDepth(depthPercent: number): void {
 
 export function trackPageView(path?: string, title?: string): void {
   const pagePath = path ?? getPagePath();
+  const vehicleId = detailVehicleId(pagePath);
+  if (vehicleId !== getAutomaticSelectionVehicleId()) {
+    setAutomaticSelectionVehicleId(null);
+  }
   const pageTitle =
     title ?? (typeof document !== "undefined" ? document.title : "");
   const pageLocation =
     typeof window !== "undefined" ? window.location.href : "";
   const pageType = inferPageType(pagePath);
-  const regionalDimensions = getRegionalDimensions(pagePath);
+  const regionalDimensions = getRegionalDimensions(pagePath, vehicleId);
   const trafficDimensions = getTrafficDimensions();
 
   // Configura a página antes dos eventos que dependem do contexto dessa rota.
@@ -817,7 +846,7 @@ function getWhatsAppPayload(
     page_path: pagePath,
     page_location:
       typeof window !== "undefined" ? window.location.href.split(/[?#]/, 1)[0] : "",
-    ...getRegionalDimensions(pagePath),
+    ...getRegionalDimensions(pagePath, conversion === "commercial" ? params.vehicleId : undefined),
     ...(identity
       ? getTrafficDimensions()
       : { privacy_consent: getPrivacyConsentState() }),

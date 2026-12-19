@@ -75,7 +75,7 @@ import { FloatingPortal } from "@/components/FloatingPortal";
 import { DeferredRender } from "@/design-system/components/layout/DeferredRender";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
-import { generateVehicleSlug, maskPlate } from "@/lib/slug";
+import { extractVehicleIdFromSlug, generateVehicleSlug, maskPlate } from "@/lib/slug";
 import { formatCatalogMileage } from "@/lib/formatters";
 import { useIcheckMetadata } from "@/hooks/useIcheckMetadata";
 import { getHistorySummary } from "@/reports/icheck/icheckHistory";
@@ -2524,9 +2524,16 @@ export function DetalhesPage() {
   );
 
   // Depois das metatags: uma ficha em cache não deve herdar o título da
-  // página anterior. Só dado real da API, nunca placeholder do estoque.
+  // página anterior. Revalidar os dados da mesma unidade não é outra visita.
+  const viewedVehicleId = useRef<string | null>(null);
   useEffect(() => {
     if (!vehicle || isPlaceholderData) return;
+    const id = String(vehicle.id);
+    // Ao voltar à seleção, a URL já pode ter mudado antes do unmount.
+    const path = window.location.pathname.replace(/\/+$/, "");
+    if (!path.startsWith("/veiculo/") || extractVehicleIdFromSlug(path) !== id) return;
+    if (viewedVehicleId.current === id) return;
+    viewedVehicleId.current = id;
     trackViewItem({
       vehicleId: vehicle.id,
       vehicleName:

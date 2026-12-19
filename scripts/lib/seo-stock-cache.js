@@ -1,6 +1,7 @@
 import { mkdirSync, readFileSync, unlinkSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { factoryWarrantyCatalogFromApi } from "./factory-warranty-catalog.js";
+import { hasStockGallery } from "../../src/lib/stockPriceSelection.mjs";
 import { sanitizeVehicleImages } from "../../src/lib/vehicleImagePolicy.mjs";
 
 const MAX_CACHE_AGE_MS = 30 * 60 * 1000;
@@ -105,6 +106,7 @@ export function publicVehicle(vehicle) {
         ? vehicle.imagens.thumb.slice(0, 1)
         : [],
     },
+    seoHasStockGallery: hasStockGallery(vehicle),
     imagens_site: vehicle?.imagens_site
       ? {
           capa: vehicle.imagens_site.capa,

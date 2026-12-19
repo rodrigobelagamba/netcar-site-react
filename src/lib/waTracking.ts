@@ -18,6 +18,17 @@ export const GA4_MEASUREMENT_ID = "G-MGPNBDNQ9G";
 const TTL_MS = 30 * 24 * 60 * 60 * 1000; // 30 dias
 let inMemoryTrafficRef: StoredTrafficRef | null = null;
 let inMemoryRegionalInterest: RegionalInterestContext | null = null;
+let automaticSelectionVehicleId: string | null = null;
+
+/** Somente o ID aberto na seleção até R$ 80 mil, sem alterar a aquisição. */
+export function setAutomaticSelectionVehicleId(id: string | null): void {
+  automaticSelectionVehicleId = canPersistAttribution() ? id : null;
+}
+
+export function getAutomaticSelectionVehicleId(): string | null {
+  if (!canPersistAttribution()) automaticSelectionVehicleId = null;
+  return automaticSelectionVehicleId;
+}
 
 /** Cidade da página consultada, nunca residência/geolocalização do visitante. */
 export interface RegionalInterestContext {
@@ -66,6 +77,7 @@ function canPersistAttribution(): boolean {
 export function clearTrafficAttribution(): void {
   inMemoryTrafficRef = null;
   inMemoryRegionalInterest = null;
+  automaticSelectionVehicleId = null;
   if (typeof window === "undefined") return;
   try {
     localStorage.removeItem(STORAGE_KEY);
@@ -78,6 +90,8 @@ export function clearTrafficAttribution(): void {
   const clearedContext = {
     regional_city_slug: "",
     regional_origin_path: "",
+    landing_slug: "",
+    landing_type: "",
     traffic_source: "DIR",
     traffic_campaign: "",
     traffic_utm_source: "",

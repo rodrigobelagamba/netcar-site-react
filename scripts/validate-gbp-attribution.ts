@@ -20,6 +20,7 @@ import {
 const storage = new Map<string, string>();
 const dataLayer: Record<string, unknown>[] = [];
 const gtagCalls: unknown[][] = [];
+const waLogs: Record<string, unknown>[] = [];
 const location = {
   pathname: "/seminovos-canoas",
   search:
@@ -27,7 +28,13 @@ const location = {
   href: "https://www.netcarmultimarcas.com.br/seminovos-canoas?utm_source=google&utm_medium=organic&utm_campaign=gbp_canoas&utm_content=loja_1_post",
 };
 
+// Exercita o log próprio pelo fallback local sem enviar cliques ao coletor.
+Object.defineProperty(globalThis, "navigator", { value: {}, configurable: true });
 Object.assign(globalThis, {
+  fetch: async (_url: string, options: { body: string }) => {
+    waLogs.push(JSON.parse(options.body));
+    return { ok: true };
+  },
   localStorage: {
     getItem: (key: string) => storage.get(key) ?? null,
     setItem: (key: string, value: string) => storage.set(key, value),
@@ -380,6 +387,97 @@ assert.equal(latestEvent("view_item").regional_city_slug, "");
 assert.equal(latestEvent("view_item").regional_origin_path, "");
 assert.equal(storage.size, 0);
 
+// Seleção → ficha → WhatsApp. A aquisição e a cidade são independentes.
+const selectionPath = "/comprar-automaticos-ate-80-mil";
+const vehiclePath = "/veiculo/carro-teste-123";
+const vehicle = { vehicleId: 123, vehicleName: "Carro teste" };
+const contact = { source: "hero", vehicleId: "123" } as const;
+function openSelection(path = selectionPath, source = "estoque_landing") {
+  navigate(path, "?busca=nao-transportar");
+  trackVehicleCardOpen({ via: "card", ...vehicle, source });
+  navigate(vehiclePath, "?extra=nao-transportar");
+  trackViewItem(vehicle);
+}
+
+function assertNoSelection(eventName = "whatsapp_click") {
+  for (const event of [effectiveGa4Event(eventName), effectiveDataLayerEvent(eventName)]) {
+    assert.equal(event.landing_slug, "", eventName);
+    assert.equal(event.landing_type, "", eventName);
+  }
+  if (eventName.startsWith("whatsapp")) {
+    assert.equal(waLogs[waLogs.length - 1].landing_slug, "");
+  }
+}
+
+window.__netcarPrivacyConsent = "accepted";
+navigate("/seminovos-canoas", "?utm_source=google&utm_medium=organic&utm_campaign=gbp_canoas");
+captureTrafficSource();
+const originalTraffic = getTrafficSource();
+const originalStorage = new Map(storage);
+dataLayer.length = gtagCalls.length = waLogs.length = 0;
+openSelection();
+trackWhatsAppClick(contact);
+for (const name of ["vehicle_card_open", "view_item", "whatsapp_click"]) {
+  assert.equal(dataLayer.filter((row) => row.event === name).length, 1);
+  assert.equal(gtagCalls.filter(([cmd, event]) => cmd === "event" && event === name).length, 1);
+  for (const event of [latestEvent(name), effectiveGa4Event(name)]) {
+    assert.equal(event.landing_slug, "automaticos-ate-80-mil");
+    assert.equal(event.landing_type, "price");
+    assert.equal(event.regional_city_slug, "canoas");
+    assert.equal(event.traffic_landing_page, "/seminovos-canoas");
+    assert.equal(event.page_path, name === "vehicle_card_open" ? selectionPath : vehiclePath);
+    assert(!JSON.stringify(event).includes("nao-transportar"));
+  }
+}
+assert.equal(waLogs.length, 1);
+assert.equal(waLogs[0].landing_page, "/seminovos-canoas");
+assert.equal(waLogs[0].campaign, "gbp-canoas");
+assert.equal(waLogs[0].wa_source, "vehicle_hero");
+assert(!JSON.stringify(waLogs[0]).includes("nao-transportar"));
+for (const key of ["landing_slug", "landing_type", "click_id", "wa_ref", "page_path"]) {
+  assert.equal(waLogs[0][key], latestEvent("whatsapp_click")[key]);
+}
+assert.deepEqual(getTrafficSource(), originalTraffic);
+assert.deepEqual(storage, originalStorage);
+
+trackWhatsAppClick({ ...contact, conversion: "support" });
+assertNoSelection("whatsapp_support_click");
+trackWhatsAppClick({ ...contact, vehicleId: "456" });
+assertNoSelection();
+for (const exit of ["/veiculo/outro-456", "/seminovos"]) {
+  openSelection();
+  navigate(exit);
+  trackWhatsAppClick(contact);
+  assertNoSelection();
+  navigate(vehiclePath);
+  trackWhatsAppClick(contact);
+  assertNoSelection();
+}
+openSelection("/comprar-automaticos-ate-100-mil");
+assertNoSelection("view_item");
+openSelection(selectionPath, "inventory");
+assertNoSelection("view_item");
+
+openSelection();
+window.__netcarPrivacyConsent = "essential";
+clearTrafficAttribution();
+trackWhatsAppClick(contact);
+assertNoSelection();
+window.__netcarPrivacyConsent = "accepted";
+trackWhatsAppClick(contact);
+assertNoSelection();
+for (const choice of [undefined, "essential"]) {
+  window.__netcarPrivacyConsent = choice;
+  openSelection();
+  assertNoSelection("view_item");
+  trackWhatsAppClick(contact);
+  assertNoSelection();
+  window.__netcarPrivacyConsent = "accepted";
+  trackWhatsAppClick(contact);
+  assertNoSelection();
+}
+assert.equal(storage.size, 0);
+
 console.log(
-  "Atribuição GBP e jornada regional validadas: origem preservada, cidade de interesse até a ficha/WhatsApp, sem duplicação ou persistência extra e com revogação respeitada.",
+  "Atribuição GBP, jornada regional e seleção de automáticos validadas até a ficha/WhatsApp, sem duplicação ou persistência extra e com revogação respeitada.",
 );

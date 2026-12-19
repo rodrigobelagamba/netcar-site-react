@@ -6,6 +6,11 @@ export function verifiedStock<T>(query: {
 }): T | undefined;
 export function compareStockPrice(left: PriceRow, right: PriceRow): number;
 export function isGalleryFirstLanding(slug?: string): boolean;
+export function hasStockGallery(vehicle: {
+  imagens_site?: { tem_fotos?: number | string; galeria?: string[] };
+  have_galery?: number | string;
+  seoHasStockGallery?: boolean;
+}): boolean;
 export function compareGalleryThenPrice(left: PriceRow, right: PriceRow): number;
 export function isAutomaticFamilyFilter(value: unknown): boolean;
 export function isAutomaticTransmission(value: unknown): boolean;

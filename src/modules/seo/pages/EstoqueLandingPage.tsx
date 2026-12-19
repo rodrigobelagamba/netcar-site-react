@@ -44,6 +44,7 @@ export function EstoqueLandingPage() {
   const { landingSlug } = useParams({ from: "/comprar-{$landingSlug}" });
   const landing = getLandingPage(landingSlug);
   const byPrice = Boolean(landing && isPriceSelection(landing.type));
+  const selectionCta = landing?.selectionCta;
   const galleryFirst = isGalleryFirstLanding(landing?.slug);
   const selectionSearch = byPrice && landing
     ? { ...emptySeminovosSearch, ...priceSelectionSearch(landing.filters) }
@@ -189,11 +190,13 @@ export function EstoqueLandingPage() {
       >
         <RegionalActionCtas
           className="mt-6"
-          waText={`estou procurando ${landing.name.toLowerCase()} em Esteio.`}
+          waText={selectionCta?.messageBody ?? `estou procurando ${landing.name.toLowerCase()} em Esteio.`}
+          stockAnchor={selectionCta ? "estoque-selecao" : undefined}
           stockSearch={selectionSearch}
-          stockLabel={selectionLabel}
-          stockSubtitle={galleryFirst ? "Compare os preços no estoque" : byPrice ? "Do menor para o maior preço" : "Confira todos os carros da Netcar"}
-          waSubtitle="Consulte troca ou financiamento"
+          stockLabel={selectionCta?.label ?? selectionLabel}
+          stockSubtitle={selectionCta ? "Abra a ficha do carro que preferir" : galleryFirst ? "Compare os preços no estoque" : byPrice ? "Do menor para o maior preço" : "Confira todos os carros da Netcar"}
+          waLabel={selectionCta ? "Falar no WhatsApp" : undefined}
+          waSubtitle={selectionCta ? "Confirme a disponibilidade" : "Consulte troca ou financiamento"}
           primary="stock"
         />
       </RegionalSeoHero>
@@ -252,15 +255,17 @@ export function EstoqueLandingPage() {
                     : "veículos anunciados"}
                 </span>
               )}
-              <Link
-                to="/seminovos"
-                search={selectionSearch}
-                data-regional-action="view_stock_all"
-                className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#00283C] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#00435a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008C95] focus-visible:ring-offset-2 sm:ml-auto sm:w-auto"
-              >
-                {selectionLabel}
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
+              {!selectionCta && (
+                <Link
+                  to="/seminovos"
+                  search={selectionSearch}
+                  data-regional-action="view_stock_all"
+                  className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#00283C] px-4 py-2 text-sm font-bold text-white shadow-sm transition-colors hover:bg-[#00435a] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008C95] focus-visible:ring-offset-2 sm:ml-auto sm:w-auto"
+                >
+                  {selectionLabel}
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+              )}
             </div>
             <p className="mt-2 text-sm text-gray-600">
               {galleryFirst && visibleVehicles.length > 0
@@ -323,6 +328,8 @@ export function EstoqueLandingPage() {
                   pdf_url={vehicle.pdf_url}
                   diferenciais={vehicle.diferenciais}
                   showWhatsAppInterest
+                  showDetailsLink={Boolean(selectionCta)}
+                  cambio={selectionCta ? vehicle.cambio : undefined}
                   whatsAppSource="estoque_landing"
                   delay={index}
                 />

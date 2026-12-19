@@ -16,7 +16,7 @@ import {
   resolveModelSearchContact,
 } from "../../src/lib/landingStockCopy.mjs";
 import { buildWhatsAppUrl, DEFAULT_SALES_WHATSAPP, siteWhatsAppMessage } from "../../src/lib/whatsappMessages";
-import { marcaLanding } from "../generate-landings.js";
+import { marcaLanding, priceLanding, STOCK_CUTS } from "../generate-landings.js";
 
 type State = {
   data?: Vehicle[];
@@ -105,7 +105,7 @@ function loadPage(initial: State, currentLanding = landing) {
     "react/jsx-runtime": jsxRuntime,
     "lucide-react": { ArrowRight: "svg", MessageCircle: "svg" },
     "@tanstack/react-router": {
-      useParams: () => ({ landingSlug: "chery" }),
+      useParams: () => ({ landingSlug: currentLanding.slug }),
       Link: ({ children }: any) => <a>{children}</a>,
     },
     "@/data/seo": {
@@ -149,7 +149,7 @@ function loadPage(initial: State, currentLanding = landing) {
     "@/modules/seo/components/GoogleReviewsHighlight": {
       GoogleReviewsHighlight: empty,
     },
-    "@/modules/seo/components/RegionalSeoHero": { RegionalSeoHero: empty },
+    "@/modules/seo/components/RegionalSeoHero": { RegionalSeoHero: ({ children }: React.PropsWithChildren) => children },
     "@/modules/seo/components/RegionalCrossLinks": { NearbyMarketsNav: empty },
     "@/lib/slug": { generateVehicleSlug: (vehicle: Vehicle) => vehicle.id },
     "@/lib/showroomStock": { sortShowroomVehicles },
@@ -200,6 +200,43 @@ function loadPage(initial: State, currentLanding = landing) {
 function text(renderer: TestRenderer.ReactTestRenderer) {
   return JSON.stringify(renderer.toJSON());
 }
+
+test("only the automatic selection up to R$ 80 mil jumps to cards and keeps the filtered catalog", () => {
+  const vehicles = stock.map((vehicle) => ({
+    ...vehicle, cambio: "CVT", price: 80000, valor: 80000,
+  }));
+  for (const slug of ["automaticos-ate-80-mil", "carros-ate-80-mil"]) {
+    const config = STOCK_CUTS.find((cut) => cut.slug === slug);
+    assert.ok(config);
+    const selection = priceLanding(config, vehicles);
+    const page = loadPage({ data: vehicles, dataUpdatedAt: 100 }, selection);
+    let renderer!: TestRenderer.ReactTestRenderer;
+    act(() => { renderer = TestRenderer.create(<page.Component />); });
+
+    const { root } = renderer;
+    const automatic = slug === "automaticos-ate-80-mil";
+    const hero = root.find((node) => Boolean(node.props.stockLabel));
+    const cards = root.findAllByProps({ whatsAppSource: "estoque_landing" });
+    assert.equal(cards.length, vehicles.length);
+    assert.ok(cards.every(({ props }) => props.showDetailsLink === automatic && props.showWhatsAppInterest));
+    assert.equal(root.findAllByProps({ "data-regional-action": "view_stock_all" }).length, automatic ? 0 : 1);
+    const catalog = root.findByProps({ "data-regional-action": "view_stock_more" });
+    assert.equal(catalog.props.to, "/seminovos");
+    assert.equal(catalog.props.search.precoMax, "80000");
+    assert.equal(catalog.props.search.disponiveis, "1");
+    if (automatic) {
+      assert.equal(hero.props.stockLabel, "Ver carros e preços");
+      assert.match(hero.props.waText, /automáticos até R\$ 80 mil/);
+      assert.equal(hero.props.stockAnchor, "estoque-selecao");
+      const section = root.findByProps({ id: hero.props.stockAnchor });
+      assert.equal(section.findAllByType("article").length, vehicles.length);
+      assert.equal(catalog.props.search.cambio, "AUTOMATICO");
+    } else {
+      assert.equal(hero.props.stockAnchor, undefined);
+    }
+    act(() => { renderer.unmount(); });
+  }
+});
 
 for (const selection of [
   { type: "faixa", filters: { precoMax: 160000 } },

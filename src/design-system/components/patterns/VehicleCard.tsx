@@ -64,6 +64,7 @@ export interface VehicleCardProps {
   fastAnimation?: boolean;
   eagerImage?: boolean;
   showWhatsAppInterest?: boolean;
+  showDetailsLink?: boolean;
   /** Valores já calculados pela simulação, em centavos. */
   tradeEvaluation?: {
     priceCents: number;
@@ -109,6 +110,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
   fastAnimation = false,
   eagerImage = false,
   showWhatsAppInterest = false,
+  showDetailsLink = false,
   tradeEvaluation,
   whatsAppSource = "home_destaques",
   whatsAppNumber = DEFAULT_SALES_WHATSAPP,
@@ -289,6 +291,7 @@ export const VehicleCardStatic = memo(function VehicleCardStatic({
       fastAnimation={fastAnimation}
       eagerImage={eagerImage}
       onClick={handleClick}
+      detailsHref={showDetailsLink ? detailsHref : undefined}
       whatsAppHref={whatsAppHref}
       tradeInHref={tradeInHref}
       financeHref={financeHref}

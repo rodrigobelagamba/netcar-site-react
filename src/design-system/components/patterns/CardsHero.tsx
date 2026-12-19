@@ -52,6 +52,7 @@ interface CardsHeroProps {
   fastAnimation?: boolean;
   eagerImage?: boolean;
   onClick?: () => void;
+  detailsHref?: string;
   whatsAppHref?: string;
   tradeInHref?: string;
   financeHref?: string;
@@ -88,6 +89,7 @@ export function CardsHero({
   delay = 0,
   eagerImage = false,
   onClick,
+  detailsHref,
   whatsAppHref,
   whatsAppVehicleId,
   whatsAppVehicleName,
@@ -398,9 +400,9 @@ export function CardsHero({
             /* "Ver carro" sempre; WhatsApp divide a linha quando existir.
                Muita gente não sabe que a foto é clicável. */
             <div className="!border-0 flex w-full min-w-0 items-stretch gap-1.5">
-              {tradeEvaluation ? (
+              {tradeEvaluation || detailsHref ? (
                 <a
-                  href={tradeEvaluation.detailsHref}
+                  href={tradeEvaluation?.detailsHref ?? detailsHref}
                   data-card-action="ver_carro"
                   aria-label={`Ver ficha de ${brand} ${model} ${year}`}
                   onClick={(event) => {
@@ -413,7 +415,7 @@ export function CardsHero({
                   }}
                   className={openButtonClass}
                 >
-                  Ver carro
+                  {detailsHref ? "Ver ficha" : "Ver carro"}
                 </a>
               ) : (
                 <button
@@ -433,14 +435,16 @@ export function CardsHero({
                   href={whatsAppHref}
                   target="_blank"
                   rel="noopener noreferrer"
-                  aria-label="Falar deste carro no WhatsApp"
+                  aria-label={detailsHref ? `Falar sobre ${vehicleName} ${year} no WhatsApp` : "Falar deste carro no WhatsApp"}
                   data-wa-source={whatsAppSource}
                   data-wa-intent="vehicle_inquiry"
                   data-wa-vehicle-id={whatsAppVehicleId}
                   data-wa-vehicle-name={whatsAppVehicleName}
                   onClick={(e) => e.stopPropagation()}
                   className={`!border-0 inline-flex shrink-0 items-center justify-center gap-1 rounded-full bg-[#087A37] font-bold uppercase text-white transition-colors hover:bg-[#075E54] ${
-                    compact
+                    detailsHref
+                      ? "h-11 px-2 text-[10px] md:h-9 [@media(pointer:coarse)]:min-h-11"
+                      : compact
                       ? "h-11 w-11"
                       : "h-11 w-11 md:h-9 md:w-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11"
                   }`}
@@ -448,6 +452,7 @@ export function CardsHero({
                   <MessageCircle
                     className={`shrink-0 ${compact ? "h-4 w-4" : "h-4 w-4 short1600:h-3.5 short1600:w-3.5"}`}
                   />
+                  {detailsHref && "WhatsApp"}
                 </a>
               )}
             </div>

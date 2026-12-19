@@ -119,10 +119,15 @@ export const STOCK_CUTS = [
     name: "Automáticos até R$ 80 mil",
     filters: { cambio: "AUTOMATICO", precoMax: 80000 },
     title: "Carros automáticos até R$ 80 mil na Grande POA | Netcar",
+    description: "Automáticos seminovos até R$ 80 mil em Esteio, na Grande Porto Alegre. Compare preços e km e confirme a disponibilidade pelo WhatsApp.",
     h1: "Carros automáticos usados até R$ 80 mil",
+    selectionCta: {
+      label: "Ver carros e preços",
+      messageBody: "quero saber quais carros automáticos até R$ 80 mil estão disponíveis em Esteio.",
+    },
     intent: "um carro automático usado até R$ 80 mil",
     intro:
-      "Veja os carros automáticos usados por até R$ 80 mil na Netcar, em Esteio (Grande Porto Alegre). Confira fotos e versão antes de combinar a visita.",
+      "Compare os automáticos da Netcar em Esteio, na Grande Porto Alegre. Abra a ficha para ver fotos e quilometragem ou confirme a disponibilidade pelo WhatsApp.",
     guide:
       "Para escolher um automático até R$ 80 mil, confira o tipo de câmbio e o histórico de manutenção de cada opção. Os equipamentos variam conforme o ano e a versão; abra a ficha e tire as dúvidas sobre o carro que escolher.",
     faq: [
@@ -467,6 +472,7 @@ export function priceLanding(config, vehicles) {
     filters: config.filters,
     relatedSlugs: [],
     title: config.title,
+    ...(config.selectionCta ? { selectionCta: config.selectionCta } : {}),
     description: config.description ||
       `${config.h1} na Netcar em Esteio (Grande POA): fotos, preço real, ficha e avaliação na troca. Estoque sem locadora ou leilão.`,
     h1: config.h1,

@@ -31,10 +31,11 @@ export function isGalleryFirstLanding(slug) {
 }
 
 // O CMS fornece capa inclusive para veículos que ainda estão em preparação.
-function hasStockGallery(vehicle) {
+export function hasStockGallery(vehicle) {
   const images = vehicle.imagens_site;
+  // O snapshot privado não guarda as URLs da galeria.
+  if (!Array.isArray(images?.galeria)) return vehicle.seoHasStockGallery === true;
   return Number(images?.tem_fotos ?? vehicle.have_galery) === 1
-    && Array.isArray(images?.galeria)
     && images.galeria.some((photo) => typeof photo === "string" && photo.trim()
       && !/(?:^|\/)(?:imagens\/banner\/|images\/semcapa\.)/i.test(photo.trim().replaceAll("\\", "/")));
 }

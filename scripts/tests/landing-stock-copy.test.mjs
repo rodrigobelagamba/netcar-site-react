@@ -1,5 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { publicVehicle, readSeoBuildStockSnapshot, writeSeoBuildStockSnapshot } from "../lib/seo-stock-cache.js";
+import { compareGalleryThenPrice } from "../../src/lib/stockPriceSelection.mjs";
 import {
   marcaLanding,
   categoriaLanding,
@@ -141,5 +146,23 @@ test("model years follow current units and disappear when the stock cannot be co
   assert.doesNotMatch(single, /2026 a 2026/);
   for (const unavailable of [null, [], [{ price: 140000 }]]) {
     assert.deepEqual(resolveLandingParagraphs(landing, unavailable), landing.paragraphs);
+  }
+});
+
+test("the private build snapshot keeps gallery priority without copying photo lists", (t) => {
+  const root = mkdtempSync(join(tmpdir(), "netcar-gallery-"));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const placeholder = "/imagens/banner/preparacao.jpg";
+  const rows = [
+    { id: 1, valor: 50000, imagens_site: { tem_fotos: 1, galeria: [placeholder] } },
+    { id: 2, valor: 70000, imagens_site: { tem_fotos: 1, galeria: [placeholder, "/carro.jpg"] } },
+    { id: 3, valor: 60000, imagens_site: { tem_fotos: 0, galeria: ["/capa.jpg"] } },
+  ];
+  // A coleta já reduz cada veículo antes de gravar o snapshot.
+  writeSeoBuildStockSnapshot(root, rows.map(publicVehicle));
+  const { vehicles } = readSeoBuildStockSnapshot(root);
+  assert.ok(vehicles.every((row) => !("galeria" in row.imagens_site)));
+  for (const group of [rows, vehicles]) {
+    assert.deepEqual([...group].sort(compareGalleryThenPrice).map((row) => row.id), [2, 1, 3]);
   }
 });
