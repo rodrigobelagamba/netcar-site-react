@@ -1,0 +1,106 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "warranty-20261221-20222",
+  "reviewedAt": "2026-12-21",
+  "modelRecordId": "reviewed-v2-20261007-20075",
+  "approvedRecord": {
+    "recordId": "reviewed-v2-20261221-20222",
+    "status": "approved",
+    "reviewedAt": "2026-12-21",
+    "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261221-20222\",\"reviewedAt\":\"2026-12-21\",\"vehicle\":{\"vehicleId\":\"20222\",\"manufactureYear\":2023,\"modelYear\":2024,\"brand\":\"JEEP\",\"modelVersion\":\"RENEGADE LONGITUDE T270 TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:73507b7e23725b9b250314994094662dcaa26ede31edbbfc7c424063999b7dbc\",\"engine\":\"1.3\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"basic-vehicle\",\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":35253,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"jeep-renegade-my2024-term-20240419\",\"url\":\"https://www.media.stellantis.com/br-pt/jeep/press/jeep-anuncia-5-anos-de-garantia-para-todos-os-seus-modelos-produzidos-no-brasil\",\"locator\":\"Comunicado de 19/04/2024, parágrafos que incluem todas as versões do Renegade desde o ano-modelo 2024 na garantia de fábrica de cinco anos. Fonte usada para o prazo e a abrangência por ano-modelo.\",\"revision\":\"Comunicado Jeep/Stellantis Brasil de 2024-04-19; Renegade MY2024, todas as versões; prazo de cinco anos.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"2024-04-19\",\"modelYear\":2024,\"reviewId\":\"warranty-20261221-20222\",\"reviewedAt\":\"2026-12-21\"}}]}",
+    "vehicle": {
+      "vehicleId": "20222",
+      "brand": "JEEP",
+      "modelVersion": "RENEGADE LONGITUDE T270 TURBO",
+      "manufactureYear": 2023,
+      "modelYear": 2024
+    },
+    "optionalId": 108,
+    "optionalConfirmed": true,
+    "conditionsConfirmed": true,
+    "scope": "basic-vehicle",
+    "termYears": 5,
+    "usage": "private",
+    "reviewedMileageKm": 35253,
+    "mileage": {
+      "kind": "unlimited"
+    },
+    "sources": [
+      {
+        "sourceId": "jeep-renegade-my2024-term-20240419",
+        "url": "https://www.media.stellantis.com/br-pt/jeep/press/jeep-anuncia-5-anos-de-garantia-para-todos-os-seus-modelos-produzidos-no-brasil",
+        "locator": "Comunicado de 19/04/2024, parágrafos que incluem todas as versões do Renegade desde o ano-modelo 2024 na garantia de fábrica de cinco anos. Fonte usada para o prazo e a abrangência por ano-modelo.",
+        "revision": "Comunicado Jeep/Stellantis Brasil de 2024-04-19; Renegade MY2024, todas as versões; prazo de cinco anos.",
+        "verification": {
+          "status": "verified",
+          "documentCode": "2024-04-19",
+          "modelYear": 2024,
+          "reviewId": "warranty-20261221-20222",
+          "reviewedAt": "2026-12-21"
+        }
+      }
+    ],
+    "unitBinding": {
+      "unitKey": "plate-sha256:73507b7e23725b9b250314994094662dcaa26ede31edbbfc7c424063999b7dbc",
+      "engine": "1.3",
+      "transmission": "AUTOMATICO"
+    }
+  },
+  "publicVehicle": {
+    "id": "20222",
+    "marca": "JEEP",
+    "modelo": "RENEGADE LONGITUDE T270 TURBO",
+    "price": 106900,
+    "year": 2024,
+    "anoFabricacao": 2023,
+    "motor": "1.3",
+    "cambio": "AUTOMATICO",
+    "km": 35253,
+    "unitKey": "plate-sha256:73507b7e23725b9b250314994094662dcaa26ede31edbbfc7c424063999b7dbc",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica"
+      }
+    ]
+  },
+  "usageEvidence": "Uso particular conforme ateste operacional da Netcar para o estoque.",
+  "manufacturerEvidence": "Comunicado oficial Jeep/Stellantis de 19/04/2024, fonte jeep-renegade-my2024-term-20240419, já usada no registro aprovado do Renegade Longitude T270 Turbo 20075. A garantia de fábrica de cinco anos abrange todas as versões do Renegade desde o ano-modelo 2024.",
+  "modelCorrespondence": {
+    "vehicleId": "20222",
+    "modelRecordVehicleId": "20075",
+    "matchedFields": [
+      "brand",
+      "modelVersion",
+      "manufactureYear",
+      "modelYear",
+      "engine",
+      "transmission",
+      "scope",
+      "termYears",
+      "usage",
+      "mileage",
+      "sourceId"
+    ],
+    "basis": "A unidade 20222 tem a mesma marca, versão, fabricação 2023, ano-modelo 2024, motor 1.3 e câmbio automático do registro aprovado reviewed-v2-20261007-20075. O novo registro copia essa regra e adapta somente a identidade, o vínculo da unidade, a quilometragem revisada e os identificadores da revisão."
+  },
+  "xmlIdentity": {
+    "feed": "https://www.netcarmultimarcas.com.br/feeds/carclick.xml",
+    "xmlModel": "RENEGADE LONGITUDE T270",
+    "apiModel": "RENEGADE LONGITUDE T270 TURBO",
+    "physicalIdentityHashMatched": true,
+    "warrantyFlag": 1,
+    "basis": "Mesmo ID 20222, marca, anos, motor, câmbio, quilometragem, preço e hash da placa no feed Carclick e na API. A correspondência de nome vale somente para esta unidade e fica registrada no alias do Carclick."
+  },
+  "ownerAttestation": {
+    "confirmedAt": "2026-12-21T17:27:00-03:00",
+    "statement": "Sim, está vigente, pode pôr o carimbo",
+    "context": "Aprovação do responsável da Netcar em 21/12/2026 às 17h27, horário de Brasília, confirmando a vigência da garantia da unidade 20222 e autorizando o carimbo. Ateste operacional desta unidade."
+  },
+  "estimatedEndYear": 2028,
+  "calculation": "Fabricação em 2023 mais cinco anos. Ano estimado 2028*. Sem data de vencimento confirmada.",
+  "confirmedExpiryDate": null,
+  "preservation": {
+    "baselineRecordCount": 40,
+    "comparison": "Os 40 registros anteriores permanecem iguais. A única alteração da matriz é o registro acrescentado para a unidade 20222."
+  }
+}

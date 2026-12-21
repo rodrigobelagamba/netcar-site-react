@@ -8,6 +8,16 @@ mantêm os prazos e bloqueios anteriores. O histórico, a aprovação da unidade
 o cadastro e a projeção CarClick permanecem independentes da exibição.
 Não solicitar data de entrega apenas para exibir um carimbo de 2026.
 
+> Revisão individual de 21/12/2026: Renegade Longitude T270 Turbo 20222,
+> fabricação 2023/modelo 2024, motor 1.3 automático, aprovado para garantia
+> geral de cinco anos e quilometragem ilimitada para uso particular. O registro
+> segue a regra já aprovada do Renegade Longitude T270 Turbo 20075, com a mesma
+> fonte oficial Jeep/Stellantis de 19/04/2024. O responsável confirmou a
+> vigência e autorizou o carimbo desta unidade em 21/12/2026 às 17:27.
+> A quilometragem revisada é 35.253 km. O selo usa a estimativa 2028*
+> (FAB 2023 + 5) e mantém o bloqueio no ano final sem vencimento confirmado.
+> [Confirmação e limites da unidade](audits/factory-warranty-renegade-20222-2026-12-21.json).
+
 > Em 12/12/2026, a oferta do Kwid Outsider 20115, fabricado em 2025,
 > modelo 2026, passou na revisão individual da garantia geral. A Renault
 > estabelece três anos da compra original ou 100.000 km, o que ocorrer
