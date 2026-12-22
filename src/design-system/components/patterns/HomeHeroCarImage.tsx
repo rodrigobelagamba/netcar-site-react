@@ -123,7 +123,7 @@ export function HomeHeroCarImage({
     : { inset: 0 };
   const stampStyle = {
     ...overlayStyle,
-    "--home-hero-stamp-size": `${visibleWidth ? Math.min(152, Math.max(40, visibleWidth * 0.22)) : 64}px`,
+    "--home-hero-stamp-size": `${visibleWidth ? Math.min(124, Math.max(40, visibleWidth * 0.18)) : 64}px`,
   } as CSSProperties;
 
   return (
