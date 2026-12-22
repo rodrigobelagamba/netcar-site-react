@@ -92,12 +92,12 @@ if ($priceSelection !== null) {
 
 switch ($page) {
     case 'home':
-        $title = 'Seminovos na Grande Porto Alegre | Netcar Multimarcas';
+        $title = 'Seminovos e revenda de carros em Esteio, RS | Netcar';
         $description = 'Carros seminovos na Grande Porto Alegre com estoque nas 2 lojas da Netcar em Esteio/RS. Fotos, preços, garantia, financiamento e pós-venda Nethelp.';
         $canonical = SEO_SITE_URL . '/';
         seo_render_head($title, $description, $canonical);
-        echo '<h1>Seminovos na Grande Porto Alegre com Garantia</h1>';
-        echo '<p class="intro">A Netcar Multimarcas vende seminovos vistoriados na Região Metropolitana de Porto Alegre desde 1997. ';
+        echo '<h1>Seminovos e revenda de carros em Esteio/RS com Garantia</h1>';
+        echo '<p class="intro">A Netcar Multimarcas é revenda de carros seminovos vistoriados em Esteio e na Região Metropolitana de Porto Alegre desde 1997. ';
         echo 'Duas lojas na Av. Presidente Vargas (740 e 1106), em Esteio/RS, financiamento facilitado, Fábrica de Valor e pós-venda Nethelp.</p>';
         echo '<h2>Destaques do estoque</h2>';
         seo_render_vehicle_list($vehicles, 12);
