@@ -79,7 +79,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isNatalActive, countdownBadge } = useNatalCampaign();
+  const { active: isNatalActive, showHours, countdownBadge } = useNatalCampaign();
 
   if (!vehicle) {
     return null;
@@ -224,7 +224,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
 
       <div className="container-main px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10 flex h-full min-h-0 flex-col items-center w-full">
         {/* Selo natalino discreto na primeira dobra (0 scroll) */}
-        {isNatalActive ? (
+        {isNatalActive && !showHours ? (
           <div className="mb-1.5 mt-1 flex shrink-0 items-center justify-center z-20 max-w-full">
             <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4AF37]/60 bg-[#00283C] px-3 py-1 text-[9.5px] font-extrabold uppercase tracking-[0.09em] text-[#FEF3C7] shadow-sm sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.15em]">
               <NatalGoldTreeIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />

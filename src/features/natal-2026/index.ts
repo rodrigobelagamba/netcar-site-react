@@ -12,6 +12,7 @@ export {
 } from "./config";
 export { NatalProvider, useNatalCampaign } from "./NatalContext";
 export { NatalLogo } from "./NatalLogo";
+export { NatalHoursBanner } from "./NatalHoursBanner";
 export {
   NatalGoldTreeIcon,
   NatalLightsGarland,

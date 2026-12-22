@@ -8,6 +8,7 @@ import {
   formatChristmasCountdownBadge,
   getDaysUntilChristmas,
   isNatalCampaignActive,
+  isNatalHoursVisible,
   natalWhatsAppMessages,
   parseNatalCampaignConfig,
   readNatalPreviewOverride,
@@ -37,6 +38,16 @@ test("campaign activates automatically at 2026-11-30 00:00 BRT and shuts off at 
   assert.equal(isNatalCampaignActive(DEFAULT_NATAL_2026_CONFIG, atStart), true);
   assert.equal(isNatalCampaignActive(DEFAULT_NATAL_2026_CONFIG, christmasNight), true);
   assert.equal(isNatalCampaignActive(DEFAULT_NATAL_2026_CONFIG, afterEnd), false);
+});
+
+test("os horários de Natal aparecem de 22/12 até a reabertura de sábado às 9h de Brasília", () => {
+  assert.equal(isNatalHoursVisible(new Date("2026-12-21T23:59:59-03:00")), false);
+  assert.equal(isNatalHoursVisible(new Date("2026-12-22T00:00:00-03:00")), true);
+  assert.equal(isNatalHoursVisible(new Date("2026-12-24T12:00:00-03:00")), true);
+  assert.equal(isNatalHoursVisible(new Date("2026-12-25T12:00:00-03:00")), true);
+  assert.equal(isNatalHoursVisible(new Date("2026-12-26T11:59:59Z")), true);
+  assert.equal(isNatalHoursVisible(new Date("2026-12-26T12:00:00Z")), false);
+  assert.equal(isNatalHoursVisible(new Date("2027-12-24T10:00:00-03:00")), false);
 });
 
 test("single kill switch (enabled: false) disables campaign immediately", () => {
@@ -90,8 +101,12 @@ test("Christmas countdown badge reflects real days until December 25", () => {
     "Últimos 5 dias antes do Natal",
   );
   assert.equal(
+    formatChristmasCountdownBadge(new Date("2026-12-24T10:00:00-03:00")),
+    "Véspera de Natal · Loja fechada",
+  );
+  assert.equal(
     formatChristmasCountdownBadge(new Date("2026-12-25T10:00:00-03:00")),
-    "Feliz Natal · Atendimento Netcar",
+    "Feliz Natal · Loja fechada",
   );
   assert.equal(
     getDaysUntilChristmas(new Date("2026-12-26T00:00:00-03:00")),

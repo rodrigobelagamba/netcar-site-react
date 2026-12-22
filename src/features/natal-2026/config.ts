@@ -27,6 +27,15 @@ export const DEFAULT_NATAL_2026_CONFIG: NatalCampaignConfig = {
 
 const CHRISTMAS_DAY_ISO = "2026-12-25T00:00:00-03:00";
 
+// O aviso fica até a reabertura, mesmo depois que a decoração sai à meia-noite.
+export const NATAL_HOURS_START = "2026-12-22T00:00:00-03:00";
+export const NATAL_HOURS_END = "2026-12-26T09:00:00-03:00";
+
+export function isNatalHoursVisible(now: Date): boolean {
+  const time = now.getTime();
+  return time >= Date.parse(NATAL_HOURS_START) && time < Date.parse(NATAL_HOURS_END);
+}
+
 export function parseNatalCampaignConfig(raw: unknown): NatalCampaignConfig {
   if (!raw || typeof raw !== "object") {
     return DEFAULT_NATAL_2026_CONFIG;
@@ -148,8 +157,8 @@ export function getDaysUntilChristmas(now: Date = new Date()): number | null {
 export function formatChristmasCountdownBadge(now: Date = new Date()): string {
   const days = getDaysUntilChristmas(now);
   if (days === null) return "Especial de Natal Netcar";
-  if (days === 0) return "Feliz Natal · Atendimento Netcar";
-  if (days === 1) return "É amanhã! Natal de carro novo";
+  if (days === 0) return "Feliz Natal · Loja fechada";
+  if (days === 1) return "Véspera de Natal · Loja fechada";
   if (days <= 7) return `Últimos ${days} dias antes do Natal`;
   return `Faltam ${days} dias para o Natal`;
 }

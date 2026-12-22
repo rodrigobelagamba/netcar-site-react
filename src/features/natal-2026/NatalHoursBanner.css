@@ -1,0 +1,191 @@
+.natal-hours {
+  position: relative;
+  overflow: hidden;
+  margin-top: -1rem;
+  color: white;
+  background:
+    radial-gradient(ellipse 36% 200% at 23% 85%, #0d5862, transparent 82%),
+    radial-gradient(ellipse 34% 175% at 92% 95%, #065451, transparent 90%),
+    #00283c;
+  box-shadow: inset 0 -1px #f4d78f;
+}
+
+.natal-hours::before,
+.natal-hours::after {
+  content: "";
+  position: absolute;
+  top: 20%;
+  width: clamp(2rem, 11vw, 12rem);
+  height: 80%;
+  background:
+    radial-gradient(circle at 20% 50%, #ffdd89 1px, transparent 2px),
+    radial-gradient(circle at 40% 15%, #ffeca7 1px, transparent 2px),
+    radial-gradient(circle at 67% 50%, #fff3b4 1px, #ffce6b75 2px, transparent 7px),
+    radial-gradient(circle at 8% 7%, #ffeeb5 1px, transparent 2px),
+    radial-gradient(circle at 44% 80%, #ffdd8980 1px, transparent 2px),
+    radial-gradient(ellipse 150% 110% at 100% -10%, transparent 98%, #ffd88973 99%, transparent 100%);
+  pointer-events: none;
+}
+
+.natal-hours::before {
+  left: 0;
+}
+
+.natal-hours::after {
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.natal-hours__inner,
+.natal-hours__title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.natal-hours__inner {
+  position: relative;
+  z-index: 1;
+  max-width: 72rem;
+  min-height: 6.5rem;
+  margin: auto;
+  padding: 0.75rem 2rem 0.25rem;
+  gap: clamp(1rem, 4vw, 4rem);
+}
+
+.natal-hours__title {
+  gap: 0.6em;
+  font-size: clamp(1.35rem, 2.1vw, 2rem);
+  font-weight: 750;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.natal-hours__title em {
+  font: italic bold 1.26em/1 Georgia, "Times New Roman", serif;
+  margin-left: 0.07em;
+  color: #ffdb8b;
+}
+
+.natal-hours__car {
+  width: clamp(6rem, 10vw, 9rem);
+  overflow: visible;
+}
+
+.natal-hours__schedule {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex: 1;
+  text-align: center;
+  font-size: clamp(1rem, 1.5vw, 1.375rem);
+  line-height: 1.25;
+}
+
+.natal-hours__schedule > div + div {
+  border-left: 1px solid #d3f4f142;
+}
+
+.natal-hours__schedule dt {
+  color: #d5e9eb;
+  font-size: 0.81em;
+  font-weight: 550;
+}
+
+.natal-hours__schedule dd {
+  margin-top: 0.18em;
+  font-weight: 750;
+  letter-spacing: -0.025em;
+}
+
+.natal-hours__schedule > div:last-child dd {
+  color: #86f6bf;
+}
+
+/* Reserva o cabeçalho fixo (4rem) e a faixa sem empurrar o preço para baixo. */
+@media screen and (min-width: 851px) {
+  .natal-hours + #conteudo-principal .home-hero-stage {
+    height: max(27rem, calc(100svh - 10.5rem));
+    padding-top: 1rem;
+  }
+}
+
+@media screen and (max-width: 850px) {
+  .natal-hours::before,
+  .natal-hours::after {
+    height: 37%;
+  }
+
+  .natal-hours__inner {
+    flex-direction: column;
+    gap: 0.4rem;
+    padding: 0.85rem 0.25rem 0.9rem;
+  }
+
+  .natal-hours__title {
+    font-size: clamp(1.125rem, 5vw, 1.5rem);
+    gap: 0.45em;
+  }
+
+  .natal-hours__car {
+    width: 4.4em;
+  }
+
+  .natal-hours__schedule {
+    width: min(100%, 34rem);
+    font-size: clamp(0.875rem, 4.35vw, 1.125rem);
+  }
+
+  .natal-hours + #conteudo-principal .home-hero-stage {
+    height: max(22rem, calc(100svh - 12.5rem - var(--natal-cookies, 0px)));
+    padding-top: 1rem;
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .natal-hours {
+    margin-top: calc(4rem + var(--natal-cookies, 0px));
+  }
+
+  /* O aviso de cookies fica fixo logo abaixo do menu na primeira visita. */
+  #root:has(#privacy-consent-description) {
+    --natal-cookies: 41px;
+  }
+
+  .natal-hours + #conteudo-principal main.pt-16 {
+    padding-top: 1rem;
+  }
+
+  .natal-hours + #conteudo-principal .home-hero-stage {
+    max-height: calc(100vw + 86px);
+  }
+}
+
+@keyframes natal-arrive {
+  from { transform: translateX(-155px); }
+  78% { transform: translateX(4px); }
+  to { transform: translateX(0); }
+}
+
+@keyframes natal-glint {
+  0%, 100% { opacity: 0.42; }
+  45% { opacity: 1; }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .natal-hours__drive {
+    animation: natal-arrive 1.5s cubic-bezier(0.2, 0.65, 0.25, 1) both;
+  }
+
+  .natal-hours__glint {
+    animation: natal-glint 2.6s ease-in-out infinite;
+  }
+
+  .natal-hours::before,
+  .natal-hours::after {
+    animation: natal-glint 4s ease-in-out infinite alternate;
+  }
+
+  .natal-hours::after {
+    animation-delay: -2s;
+  }
+}

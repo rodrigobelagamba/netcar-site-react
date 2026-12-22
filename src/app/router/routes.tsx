@@ -19,6 +19,7 @@ import type { CitySeoPage } from "@/data/seo/types";
 import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { PrivacyConsent } from "@/components/PrivacyConsent";
 import {
+  NatalHoursBanner,
   NatalSantaHatAccent,
   NatalSnowOverlay,
   useNatalCampaign,
@@ -426,6 +427,7 @@ function RootComponent() {
           isStandalone ? "min-h-[100dvh] pt-0" : "min-h-[100dvh] pt-0 sm:pt-20"
         }`}
       >
+        {!isStandalone && <NatalHoursBanner />}
         <div
           key={location.pathname}
           className="max-w-full min-w-0"

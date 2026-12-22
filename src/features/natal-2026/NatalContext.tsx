@@ -9,9 +9,12 @@ import {
 import {
   DEFAULT_NATAL_2026_CONFIG,
   NATAL_2026_CONFIG_URL,
+  NATAL_HOURS_END,
+  NATAL_HOURS_START,
   formatChristmasCountdownBadge,
   getDaysUntilChristmas,
   isNatalCampaignActive,
+  isNatalHoursVisible,
   parseNatalCampaignConfig,
   readNatalPreviewOverride,
   type NatalCampaignConfig,
@@ -20,6 +23,7 @@ import {
 
 interface NatalCampaignState {
   active: boolean;
+  showHours: boolean;
   config: NatalCampaignConfig;
   daysUntilChristmas: number | null;
   countdownBadge: string;
@@ -27,6 +31,7 @@ interface NatalCampaignState {
 
 const NatalCampaignContext = createContext<NatalCampaignState>({
   active: false,
+  showHours: false,
   config: DEFAULT_NATAL_2026_CONFIG,
   daysUntilChristmas: null,
   countdownBadge: "Especial de Natal Netcar",
@@ -93,7 +98,7 @@ export function NatalProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     const timers: number[] = [];
     const nowMs = Date.now();
-    for (const boundary of [config.startsAt, config.endsAt]) {
+    for (const boundary of [config.startsAt, config.endsAt, NATAL_HOURS_START, NATAL_HOURS_END]) {
       const targetMs = Date.parse(boundary);
       if (Number.isFinite(targetMs) && targetMs > nowMs) {
         const delay = targetMs - nowMs + 250;
@@ -130,11 +135,12 @@ export function NatalProvider({ children }: { children: ReactNode }) {
   const value = useMemo<NatalCampaignState>(
     () => ({
       active,
+      showHours: config.enabled && override !== "off" && isNatalHoursVisible(now),
       config,
       daysUntilChristmas: getDaysUntilChristmas(now),
       countdownBadge: formatChristmasCountdownBadge(now),
     }),
-    [active, config, now],
+    [active, config, now, override],
   );
 
   return (
