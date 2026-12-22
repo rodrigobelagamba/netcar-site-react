@@ -244,7 +244,7 @@ export function HomePage() {
   }, []);
 
   useMetaTags({
-    title: "Seminovos na Grande Porto Alegre | Netcar Multimarcas",
+    title: "Seminovos e revenda de carros em Esteio, RS | Netcar",
     description:
       "Carros seminovos na Grande Porto Alegre com estoque nas 2 lojas da Netcar em Esteio/RS. Fotos, preços, garantia, financiamento e pós-venda Nethelp.",
     url: "https://www.netcarmultimarcas.com.br/",
