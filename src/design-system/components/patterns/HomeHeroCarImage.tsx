@@ -64,7 +64,12 @@ export function HomeHeroCarImage({
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
-  const [framing, setFraming] = useState<HeroImageFit | null>(null);
+  // A atualização do estoque pode trocar a URL da mesma foto. Os carimbos
+  // precisam usar o recorte que gerou o enquadramento exibido até a nova medição.
+  const [measurement, setMeasurement] = useState<{
+    fit: HeroImageFit;
+    bounds: HeroImageBounds;
+  } | null>(null);
 
   const updateFraming = useCallback(() => {
     const frame = frameRef.current;
@@ -86,15 +91,15 @@ export function HomeHeroCarImage({
     );
     next.left += (frame.clientWidth - width) / 2;
     next.top += (height - bounds.height * next.height) / 2;
-    setFraming((previous) =>
-      previous &&
+    setMeasurement((previous) =>
+      previous?.bounds === bounds &&
       Object.keys(next).every(
         (key) =>
-          previous[key as keyof HeroImageFit] ===
+          previous.fit[key as keyof HeroImageFit] ===
           next[key as keyof HeroImageFit],
       )
         ? previous
-        : next,
+        : { fit: next, bounds },
     );
   }, [sourceKey]);
 
@@ -111,7 +116,8 @@ export function HomeHeroCarImage({
     return () => observer.disconnect();
   }, [updateFraming]);
 
-  const bounds = boundsCache.get(sourceKey) || FULL_IMAGE;
+  const framing = measurement?.fit;
+  const bounds = measurement?.bounds ?? FULL_IMAGE;
   const visibleWidth = framing ? bounds.width * framing.width : 0;
   const overlayStyle: CSSProperties = framing
     ? {
