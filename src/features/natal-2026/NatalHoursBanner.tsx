@@ -75,11 +75,16 @@ export function NatalHoursBanner() {
   if (!showHours) return null;
 
   return (
-    <aside className="natal-hours print:hidden" aria-labelledby="natal-hours-title">
+    <aside className="natal-hours print:hidden" aria-label="Horários de Natal">
       <div className="natal-hours__inner">
-        <div className="natal-hours__title" id="natal-hours-title">
+        <div className="natal-hours__title">
           <ChristmasCar />
-          <span>Horários de <em>Natal</em></span>
+          <div>
+            <p>Feliz <em>Natal!</em></p>
+            <p className="natal-hours__wish">
+              Que todos os caminhos levem até quem você ama.
+            </p>
+          </div>
         </div>
         <dl className="natal-hours__schedule">
           <div>
