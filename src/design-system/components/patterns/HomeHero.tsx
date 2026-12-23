@@ -292,6 +292,13 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
               >
                 <HomeHeroCarImage
                   sourceKey={photo.image || CAR_COVERED_PLACEHOLDER_URL}
+                  shine={
+                    state === "active" &&
+                    !!photo.image &&
+                    photo.tem_fotos !== 0 &&
+                    photo.image !== CAR_COVERED_PLACEHOLDER_URL &&
+                    !photo.image.includes("/imagens/banner/")
+                  }
                   overlay={
                     <VehicleWarrantySummary
                       showNote={false}

@@ -3,6 +3,7 @@ import { FactoryWarrantyBadge, FactoryWarrantyNote } from "@/design-system/compo
 import { useFactoryWarrantyStamps } from "@/lib/useFactoryWarrantyStamps";
 import { useVehicleFipeOffer } from "@/lib/useVehicleFipeOffer";
 import { BelowFipeStamp } from "@/design-system/components/patterns/BelowFipeStamp";
+import { VehicleCoverShine } from "@/design-system/components/patterns/VehicleCoverShine";
 import { NatalVehicleCallout } from "@/features/natal-2026";
 import {
   useParams,
@@ -1635,13 +1636,16 @@ function MobileGalleryCarousel({
   altBase,
   onOpen,
   isSold = false,
+  shine,
 }: {
   slides: HeroGallerySlide[];
   altBase: string;
   onOpen: (index: number) => void;
   isSold?: boolean;
+  shine: boolean;
 }) {
   const trackRef = useRef<HTMLDivElement>(null);
+  const coverRef = useRef<HTMLImageElement>(null);
   const [current, setCurrent] = useState(0);
   const firstImage = slides[0]?.image;
 
@@ -1704,6 +1708,7 @@ function MobileGalleryCarousel({
                     sizes="100vw"
                   />
                   <img
+                    ref={slide.isCover ? coverRef : undefined}
                     src={optimizeStockImage(previewSource, 640)}
                     srcSet={stockImageSrcSet(previewSource, [480, 640, 960])}
                     sizes="100vw"
@@ -1727,6 +1732,7 @@ function MobileGalleryCarousel({
                     }}
                   />
                 </picture>
+                {slide.isCover && shine && <VehicleCoverShine imageRef={coverRef} />}
               </button>
               {index > 0 && slide.caption && (
                 <figcaption className="pointer-events-none absolute bottom-1.5 left-3 right-3 mx-auto w-fit max-w-[calc(100%-1.5rem)] rounded bg-black/60 px-2 py-1 text-center text-[11px] leading-tight text-white">
@@ -2313,6 +2319,7 @@ export function DetalhesPage() {
   );
 
   // PRIORIDADE 1: Usa imagens_site.capa se disponível
+  const mainImageRef = useRef<HTMLImageElement>(null);
   const mainImage = useMemo(() => {
     if (vehicle?.imagens_site?.capa) {
       return vehicle.imagens_site.capa;
@@ -2559,6 +2566,8 @@ export function DetalhesPage() {
     vehicle.imagens_site?.tem_fotos === 1 ||
     (vehicle.imagens_site?.tem_fotos !== 0 &&
       (avifImages.length > 0 || mainImage !== CAR_COVERED_PLACEHOLDER_URL));
+  const shineOnCover = !isPlaceholderData && !isSold && hasRealPhotos &&
+    mainImage !== CAR_COVERED_PLACEHOLDER_URL && !mainImage.includes("/imagens/banner/");
   const instagramVideo = selectVehicleInstagramVideo(
     String(vehicle.id),
     vehicle.price,
@@ -2780,6 +2789,7 @@ export function DetalhesPage() {
             <MobileGalleryCarousel
               key={vehicle.id}
               slides={heroGallery}
+              shine={shineOnCover}
               altBase={`${marca} ${modeloCompleto} ${vehicle.year || ""}`.trim()}
               isSold={isSold}
               onOpen={(index) => {
@@ -2809,6 +2819,7 @@ export function DetalhesPage() {
                   sizes="(max-width: 1023px) 100vw, 70vw"
                 />
                 <img
+                  ref={mainImageRef}
                   src={optimizeStockImage(mainImage, 960)}
                   srcSet={stockImageSrcSet(mainImage, [480, 640, 768, 960, 1280])}
                   sizes="(max-width: 1023px) 100vw, 70vw"
@@ -2832,6 +2843,7 @@ export function DetalhesPage() {
                   }}
                 />
               </picture>
+              {shineOnCover && <VehicleCoverShine key={vehicle.id} imageRef={mainImageRef} />}
             </div>
           )}
           {(belowFipeStamp || warrantyStamp || tractionBatteryStamp || powertrainStamp || (SHOW_CAMPAIGN_STAMP && !isSold)) && (

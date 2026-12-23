@@ -13,6 +13,8 @@ import {
   type HeroImageBounds,
   type HeroImageFit,
 } from "@/lib/homeHeroImageFraming";
+import { VehicleCoverShine } from "./VehicleCoverShine";
+import { HERO_PHOTO_FADE_MS } from "./useHomeHeroCarousel";
 
 const SAMPLE_EDGE = 128;
 const boundsCache = new Map<string, HeroImageBounds>();
@@ -55,12 +57,14 @@ function readBounds(
 export function HomeHeroCarImage({
   sourceKey,
   overlay,
+  shine = false,
   onLoad,
   className = "",
   ...imageProps
 }: ImgHTMLAttributes<HTMLImageElement> & {
   sourceKey: string;
   overlay?: ReactNode;
+  shine?: boolean;
 }) {
   const frameRef = useRef<HTMLDivElement>(null);
   const imageRef = useRef<HTMLImageElement>(null);
@@ -147,6 +151,13 @@ export function HomeHeroCarImage({
           onLoad?.(event);
         }}
       />
+      {shine && framing && (
+        <VehicleCoverShine
+          imageRef={imageRef}
+          style={framing}
+          delay={HERO_PHOTO_FADE_MS}
+        />
+      )}
       {overlay && (
         <div className="pointer-events-none absolute z-20" style={stampStyle}>
           {overlay}

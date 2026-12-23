@@ -1,0 +1,39 @@
+.vehicle-cover-shine {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  animation: vehicle-cover-finish 1940ms linear both;
+}
+
+.vehicle-shine-band {
+  animation: vehicle-shine-sweep 1660ms linear both;
+}
+
+.vehicle-shine-glint {
+  animation: vehicle-shine-twinkle 660ms linear both;
+}
+
+@keyframes vehicle-cover-finish {
+  0%, 95% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes vehicle-shine-sweep {
+  from { transform: translateX(-240px); }
+  to { transform: translateX(1240px); }
+}
+
+@keyframes vehicle-shine-twinkle {
+  0% { opacity: 0; transform: rotate(-29deg) scale(.04); }
+  23% { opacity: .6; transform: rotate(-15deg) scale(.45); }
+  41% { opacity: 1; transform: rotate(-6deg) scale(1.04); }
+  51% { opacity: .84; transform: rotate(-1deg) scale(.84); }
+  100% { opacity: 0; transform: rotate(21deg) scale(.02); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vehicle-cover-shine { display: none; }
+}
