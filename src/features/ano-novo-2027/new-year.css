@@ -1,0 +1,467 @@
+.new-year-banner {
+  grid-template-columns: 1fr 1fr;
+  margin-top: -1rem;
+  background: #fffdf9;
+  color: #233b4a;
+  box-shadow:
+    inset 0 1px #e7e4dd,
+    inset 0 -1px #e7e4dd;
+}
+
+@media screen {
+  .new-year-banner {
+    display: grid;
+  }
+}
+
+.new-year-greeting {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  --greeting-gap: clamp(0.9rem, 1.6vw, 1.5rem);
+  gap: var(--greeting-gap);
+  min-height: 6rem;
+  padding: 0.5rem 0 0.5rem max(5vw, calc(100% - 40rem));
+}
+
+.new-year-greeting::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1px -3% 1px auto;
+  width: min(56%, 22rem);
+  opacity: 0.83;
+  background: url("./fogos-champanhe.webp") center 55% / cover no-repeat;
+  mask-image: linear-gradient(
+    90deg,
+    transparent 6%,
+    white 53%,
+    white 70%,
+    transparent
+  );
+}
+
+.new-year-title {
+  font-size: clamp(2.625rem, 4.7vw, 4.25rem);
+  font-weight: 250;
+  letter-spacing: 0;
+  line-height: 1;
+  color: #715633;
+}
+
+@supports (background-clip: text) {
+  .new-year-title {
+    background: linear-gradient(
+      119deg,
+      #6c4e2c 8%,
+      #a47b43 40%,
+      #805b2d 64%,
+      #9d7642 95%
+    );
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@media (forced-colors: active) {
+  .new-year-title {
+    color: CanvasText;
+  }
+}
+
+.new-year-wish {
+  border-inline-start: 1px solid #d5c5ac;
+  padding-inline-start: var(--greeting-gap);
+  color: #374d57;
+  font-size: clamp(0.95rem, 1.4vw, 1.25rem);
+  font-weight: 400;
+  line-height: 1.21;
+  letter-spacing: -0.015em;
+}
+
+.new-year-wish strong {
+  display: block;
+  font-weight: 530;
+}
+
+.new-year-schedule {
+  width: min(100%, 45rem);
+  align-self: center;
+  padding: 0.625rem 3%;
+  text-align: center;
+}
+
+.new-year-schedule > p {
+  margin-bottom: 0.45rem;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #775830;
+}
+
+.new-year-hours {
+  display: flex;
+  justify-content: center;
+  font-size: clamp(1rem, 1.35vw, 1.25rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+}
+
+.new-year-hours > div {
+  flex: 1;
+  max-width: 16rem;
+}
+
+.new-year-hours > div + div {
+  border-left: 1px solid #dfdbd2;
+}
+
+.new-year-hours dt {
+  color: #52616a;
+  font-size: max(0.74em, 0.8125rem);
+  font-weight: 450;
+}
+
+.new-year-hours dd {
+  margin-top: 0.14em;
+  font-weight: 550;
+}
+
+.new-year-countdown {
+  color: #775830;
+  font-size: 0.6875rem;
+  font-weight: 550;
+  line-height: 1.35;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.new-year-vehicle {
+  position: relative;
+  isolation: isolate;
+  display: block;
+  container-type: inline-size;
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  margin-top: 0.25rem;
+  color: #203949;
+  background: #fffdf9;
+}
+
+.new-year-vehicle::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 auto;
+  width: min(64%, 16rem);
+  border-radius: inherit;
+  background: url("./estrada-litoral.webp") right 54% / cover no-repeat;
+  mask-image: linear-gradient(76deg, transparent 22%, #fff3 39%, white 62%);
+}
+
+.new-year-vehicle .new-year-countdown {
+  display: block;
+  font-size: 0.625rem;
+  letter-spacing: 0.14em;
+}
+
+.new-year-vehicle h2 {
+  margin-block: 0.25rem 0.5rem;
+  font-size: clamp(1.18rem, 5.4vw, 1.38rem);
+  letter-spacing: -0.025em;
+  font-weight: 400;
+  line-height: 1.14;
+}
+
+.new-year-vehicle strong {
+  font-weight: 560;
+  display: block;
+}
+
+.new-year-contact {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.8125rem;
+  font-weight: 550;
+  line-height: 1.35;
+  color: #00593e;
+}
+
+@container (max-width: 19.5rem) {
+  .new-year-vehicle::before {
+    width: 60%;
+    mask-image: linear-gradient(74deg, transparent 29%, #fff2 52%, white 70%);
+  }
+
+  .new-year-vehicle .new-year-countdown {
+    letter-spacing: 0.095em;
+  }
+
+  .new-year-contact {
+    font-size: 0.75rem;
+  }
+}
+
+.new-year-vehicle:hover .new-year-contact,
+.new-year-vehicle:focus-visible .new-year-contact {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.new-year-vehicle:focus-visible {
+  outline: 3px solid #00616a;
+  outline-offset: 3px;
+}
+
+.new-year-price-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.875rem;
+  width: 100%;
+}
+
+.new-year-banner + #conteudo-principal main.new-year-detail {
+  padding-top: 0;
+}
+
+.new-year-detail > nav > ol {
+  padding-block: 0.5rem;
+}
+
+@media screen and (max-width: 639px) {
+  .new-year-detail .vehicle-summary {
+    padding-top: 0;
+  }
+}
+
+@media screen and (max-width: 639px) and (max-height: 740px) {
+  .new-year-price-row {
+    order: -1;
+  }
+
+  .new-year-detail .info-model {
+    margin-bottom: 0.375rem;
+  }
+}
+
+/* Mantenha o preço e o contato visíveis também em monitores baixos. */
+@media screen and (min-width: 1024px) and (max-height: 700px) {
+  .new-year-banner:has(+ #conteudo-principal .new-year-detail)
+    .new-year-greeting {
+    min-height: 5rem;
+    padding-block: 0.25rem;
+  }
+
+  .new-year-banner:has(+ #conteudo-principal .new-year-detail)
+    .new-year-schedule {
+    padding-block: 0.25rem;
+  }
+
+  .new-year-detail .vehicle-summary {
+    padding-top: 0.625rem;
+  }
+
+  .new-year-detail .info-model {
+    font-size: 1.875rem;
+    margin-bottom: 0.375rem;
+  }
+
+  .new-year-detail .vehicle-summary > dl,
+  .new-year-detail .vehicle-summary > [aria-label="Destaques do veículo"] {
+    margin-bottom: 0.5rem;
+  }
+
+  .new-year-detail .vehicle-summary > dl > div {
+    padding-block: 0.3125rem;
+    gap: 0.125rem;
+  }
+}
+
+.new-year-stock {
+  color: #233b4a;
+  border-block: 1px solid #dfdfdb;
+}
+
+.new-year-panel {
+  background: #fff;
+  border-block: 1px solid #dfdfdb;
+}
+
+.new-year-panel-intro {
+  color: #233b4a;
+  box-shadow: none;
+}
+
+.new-year-secondary {
+  color: #294758;
+  border: 1px solid #ced7da;
+  background: white;
+  transition: background-color 160ms ease;
+}
+
+.new-year-secondary:hover {
+  background: #f7f8f8;
+}
+
+.new-year-price {
+  background: white;
+  color: #233b4a;
+}
+
+.new-year-model {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0.035em;
+  margin-bottom: 0.125rem;
+  color: #395462;
+}
+
+@media screen and (min-width: 768px) {
+  .home-hero-info .new-year-hero-bar {
+    grid-template-columns: 43% 24% 33%;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .new-year-model {
+    font-size: 0.6875rem;
+  }
+
+  .new-year-price {
+    padding-block: 0.25rem;
+  }
+}
+
+/* Uma linha exclusiva para a versão do veículo em telas estreitas. */
+@media screen and (max-width: 379px) {
+  .new-year-hero-bar .new-year-price {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+    gap: 0.125rem 0.25rem;
+    padding-inline: 0.625rem;
+  }
+
+  .new-year-price > div:first-child {
+    display: contents;
+  }
+
+  .new-year-model {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: 0.75rem;
+  }
+
+  .new-year-model + div {
+    gap: 0.25rem;
+  }
+
+  .new-year-model + div > span {
+    font-size: 0.75rem;
+  }
+
+  .new-year-price > div:last-child > span {
+    font-size: clamp(1rem, 5vw, 1.1875rem);
+  }
+
+  .new-year-hero-bar a[data-wa-source="home_hero"] {
+    gap: 0.25rem;
+    padding-inline: 0.125rem;
+  }
+}
+
+.new-year-banner + #conteudo-principal .home-hero-stage {
+  height: max(27rem, calc(100svh - 10.25rem));
+  padding-top: 1rem;
+}
+
+@media screen and (max-width: 1279px) {
+  .new-year-greeting {
+    padding-left: 4vw;
+  }
+
+  .new-year-schedule {
+    padding-inline: 1%;
+  }
+}
+
+@media screen and (max-width: 879px) {
+  .new-year-banner {
+    grid-template-columns: 1fr;
+  }
+
+  .new-year-greeting {
+    min-height: 4.25rem;
+    padding: 0.42rem 0 0.42rem max(5vw, calc(50% - 17rem));
+  }
+
+  .new-year-greeting::before {
+    right: 0;
+    width: min(46%, 20rem);
+    mask-image: linear-gradient(90deg, transparent 6%, white 48%);
+  }
+
+  .new-year-title {
+    font-size: clamp(2.05rem, 10.65vw, 3.5rem);
+  }
+
+  .new-year-wish {
+    font-size: clamp(0.82rem, 3.85vw, 1.125rem);
+  }
+
+  .new-year-schedule {
+    justify-self: center;
+    padding: 0.5rem 0;
+    border-top: 1px solid #e7e4dd;
+  }
+
+  .new-year-schedule > p {
+    display: none;
+  }
+
+  .new-year-hours {
+    font-size: clamp(0.875rem, 4vw, 1.125rem);
+  }
+
+  .new-year-hours dt {
+    font-size: 0.82em;
+  }
+
+  .new-year-banner + #conteudo-principal .home-hero-stage {
+    height: max(19rem, calc(100svh - 12.5rem - var(--ny-cookies, 0px)));
+    max-height: calc(100vw + 86px);
+  }
+}
+
+@media screen and (max-width: 639px) {
+  .new-year-banner {
+    margin-top: calc(4rem + var(--ny-cookies, 0px));
+  }
+
+  .new-year-greeting {
+    --greeting-gap: 3.25vw;
+    min-height: 4.5rem;
+  }
+
+  .new-year-greeting::before {
+    width: 43%;
+  }
+
+  #root:has(#privacy-consent-description) {
+    --ny-cookies: 41px;
+  }
+
+  .new-year-banner + #conteudo-principal main.pt-16:not(.new-year-detail) {
+    padding-top: 1rem;
+  }
+}

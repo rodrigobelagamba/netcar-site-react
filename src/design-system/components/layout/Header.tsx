@@ -22,12 +22,11 @@ import {
   normalizeVehicleSearch,
   parseVehicleSearch,
 } from "@/lib/vehicleSearch";
+import logoNetcar from "@/assets/images/logo-netcar.png";
 import {
-  NatalLightsGarland,
-  NatalLogo,
-  natalWhatsAppMessages,
-  useNatalCampaign,
-} from "@/features/natal-2026";
+  newYearWhatsAppMessages,
+  useNewYearCampaign,
+} from "@/features/ano-novo-2027";
 
 interface VehicleSuggestion {
   marca: string;
@@ -54,7 +53,7 @@ export function Header() {
   const currentStockSearch = useSearch({ strict: false }).busca || "";
   const desktopSearchTimerRef = useRef<ReturnType<typeof setTimeout>>();
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isNatalActive } = useNatalCampaign();
+  const { active: isNewYearActive } = useNewYearCampaign();
   const whatsappNumber = whatsapp?.numero?.trim() || DEFAULT_SALES_WHATSAPP;
   const { searchTerm, setSearchTerm } = useSearchContext();
   const { data: vehicles } = useVehiclesQuery(
@@ -84,8 +83,8 @@ export function Header() {
   const getWhatsAppLink = () => {
     return buildWhatsAppUrl(
       whatsappNumber,
-      isNatalActive
-        ? natalWhatsAppMessages().homeIan
+      isNewYearActive
+        ? newYearWhatsAppMessages().homeIan
         : siteWhatsAppMessage("quero falar com a Netcar sobre seminovos."),
     );
   };
@@ -394,9 +393,7 @@ export function Header() {
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 max-w-full isolate ${
-          isNatalActive ? "overflow-x-clip" : "overflow-x-hidden"
-        } ${isMobileMenuOpen ? "z-[75]" : "z-50"}`}
+        className={`fixed top-0 left-0 right-0 max-w-full isolate overflow-x-hidden ${isMobileMenuOpen ? "z-[75]" : "z-50"}`}
       >
         {/* Fundo branco ao scroll — opacity (não clipPath): Safari iOS fantasma/duplicava o logo */}
         <div
@@ -418,9 +415,9 @@ export function Header() {
             <Link
               to="/"
               aria-label="Netcar - Página inicial"
-              className="natal-logo-link flex-shrink-0"
+              className="flex-shrink-0"
             >
-              <NatalLogo alt="Netcar Multimarcas" className="h-8 w-auto" />
+              <img src={logoNetcar} alt="Netcar Multimarcas" className="h-8 w-auto" width={149} height={38} />
             </Link>
 
             <nav
@@ -554,15 +551,7 @@ export function Header() {
             )}
           </button>
         </div>
-
       </header>
-      {/* Fora do header: o overflow recorta o fio e o carrossel cobre o que vaza no scroll. */}
-      {isNatalActive && !isMobileMenuOpen ? (
-        <NatalLightsGarland
-          variant="header"
-          className="pointer-events-none fixed inset-x-0 top-16 z-[51] -mt-0.5"
-        />
-      ) : null}
 
       {/* Menu Mobile Overlay */}
       {isMobileMenuOpen && (

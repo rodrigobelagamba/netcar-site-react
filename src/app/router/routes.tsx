@@ -18,12 +18,7 @@ import citiesJson from "@/data/seo/cities.json";
 import type { CitySeoPage } from "@/data/seo/types";
 import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { PrivacyConsent } from "@/components/PrivacyConsent";
-import {
-  NatalHoursBanner,
-  NatalSantaHatAccent,
-  NatalSnowOverlay,
-  useNatalCampaign,
-} from "@/features/natal-2026";
+import { NewYearBanner } from "@/features/ano-novo-2027";
 
 const contextualCityPages = citiesJson as CitySeoPage[];
 const getContextualCityPage = (slug: string) =>
@@ -289,7 +284,6 @@ function getContextualMessage(pathname: string): string {
 // WhatsApp Button Component - iAN
 function WhatsAppButton() {
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isNatalActive } = useNatalCampaign();
   const location = useRouterState({
     select: (state) => state.location,
   });
@@ -336,21 +330,10 @@ function WhatsAppButton() {
       }
       className="fixed bottom-6 right-6 z-50 hidden md:flex h-16 w-16 items-center justify-center rounded-full shadow-lg transition-transform hover:scale-110 hover:shadow-2xl active:scale-95 group"
       style={{ backgroundColor: "#25D366" }}
-      aria-label={
-        isNatalActive
-          ? "Especial de Natal · Fale com iAN no WhatsApp"
-          : "Fale com iAN no WhatsApp"
-      }
-      title={
-        isNatalActive
-          ? "Especial de Natal · Fale com o Ian no WhatsApp"
-          : "Fale com iAN no WhatsApp"
-      }
+      aria-label="Fale com iAN no WhatsApp"
+      title="Fale com iAN no WhatsApp"
     >
       <span className="absolute inset-0 rounded-full bg-[#25D366] animate-ping" />
-      {isNatalActive ? (
-        <NatalSantaHatAccent className="-right-2 -top-4 w-11" />
-      ) : null}
       <svg
         className="h-8 w-8 text-white relative z-10"
         viewBox="0 0 24 24"
@@ -418,7 +401,6 @@ function RootComponent() {
       {/* Laudo e catálogo do tablet têm navegação própria. */}
       {!isStandalone ? (
         <div className="print:hidden">
-          <NatalSnowOverlay />
           <Header />
         </div>
       ) : null}
@@ -427,7 +409,7 @@ function RootComponent() {
           isStandalone ? "min-h-[100dvh] pt-0" : "min-h-[100dvh] pt-0 sm:pt-20"
         }`}
       >
-        {!isStandalone && <NatalHoursBanner />}
+        {!isStandalone && <NewYearBanner />}
         <div
           key={location.pathname}
           className="max-w-full min-w-0"

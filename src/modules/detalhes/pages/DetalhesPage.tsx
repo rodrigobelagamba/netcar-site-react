@@ -4,7 +4,7 @@ import { useFactoryWarrantyStamps } from "@/lib/useFactoryWarrantyStamps";
 import { useVehicleFipeOffer } from "@/lib/useVehicleFipeOffer";
 import { BelowFipeStamp } from "@/design-system/components/patterns/BelowFipeStamp";
 import { VehicleCoverShine } from "@/design-system/components/patterns/VehicleCoverShine";
-import { NatalVehicleCallout } from "@/features/natal-2026";
+import { NewYearVehicleCallout, useNewYearCampaign } from "@/features/ano-novo-2027";
 import {
   useParams,
   useLocation,
@@ -383,7 +383,15 @@ interface ContactButtonProps {
 }
 
 type HeroConversionTab = "financiar" | "troca" | "visita";
-type VisitOption = "hoje" | "amanha" | "sabado" | "video";
+const visitLabels = {
+  hoje: { button: "Ver hoje", message: "hoje", summary: "Hoje" },
+  amanha: { button: "Ver amanhã", message: "amanhã", summary: "Amanhã" },
+  sabado: { button: "Ver no sábado", message: "no sábado", summary: "Sábado" },
+  segunda: { button: "Ver na segunda", message: "na segunda, 28/12", summary: "Segunda, 28/12" },
+  retorno: { button: "Visitar a partir de 04/01", message: "a partir de 04/01", summary: "A partir de 04/01" },
+  video: { button: "Pedir vídeo do showroom" },
+} as const;
+type VisitOption = keyof typeof visitLabels;
 
 function formatShortBRL(value: number): string {
   return value.toLocaleString("pt-BR", {
@@ -441,6 +449,7 @@ function QuickCallbackForm({
   compact = false,
 }: QuickCallbackFormProps) {
   const [phone, setPhone] = useState("");
+  const { storesClosed } = useNewYearCampaign();
   const [honeypot, setHoneypot] = useState("");
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -498,9 +507,11 @@ function QuickCallbackForm({
             : `Recebemos seu número: ${phone}`}
         </p>
         <p className="mt-0.5 text-[11px] leading-snug text-[#365565]">
-          {result.duplicate
-            ? "Um consultor da Netcar já recebeu seu contato para este carro."
-            : `Nossa equipe chama no WhatsApp em ~1 min${contextLabel ? ` (${contextLabel})` : ""}.`}
+          {storesClosed
+            ? "As lojas reabrem em 04/01 às 9h. A equipe retorna pelo WhatsApp a partir dessa data."
+            : result.duplicate
+              ? "Um consultor da Netcar já recebeu seu contato para este carro."
+              : `Nossa equipe chama no WhatsApp em ~1 min${contextLabel ? ` (${contextLabel})` : ""}.`}
         </p>
         {result.dryRun && (
           <div className="mt-1.5 border-t border-[#087A37]/15 pt-1.5">
@@ -613,7 +624,14 @@ function ContactButton({
   const [tradeModel, setTradeModel] = useState("");
   const [tradeYear, setTradeYear] = useState("");
   const [tradeKm, setTradeKm] = useState("");
-  const [visitOption, setVisitOption] = useState<VisitOption>("hoje");
+  const { visitDays, active: isNewYearActive } = useNewYearCampaign();
+  const visitOptions: VisitOption[] = visitDays
+    ? [...visitDays, "video"]
+    : ["hoje", "amanha", "sabado", "video"];
+  const [selectedVisit, setSelectedVisit] = useState<VisitOption>("hoje");
+  const visitOption = visitOptions.includes(selectedVisit)
+    ? selectedVisit
+    : visitOptions[0];
 
   useEffect(() => {
     setDownPayment(presets[1]?.value ?? 0);
@@ -652,12 +670,7 @@ function ContactButton({
       );
     }
 
-    const dayLabel =
-      visitOption === "hoje"
-        ? "hoje"
-        : visitOption === "amanha"
-          ? "amanhã"
-          : "no sábado";
+    const dayLabel = visitLabels[visitOption].message;
     return withVehicleRef(
       siteWhatsAppMessage(
         `quero agendar uma visita em Esteio/RS ${dayLabel} para ver o ${label}.`,
@@ -677,7 +690,7 @@ function ContactButton({
         ? `Troca · ${[tradeModel.trim(), tradeYear.trim(), tradeKm.trim() ? `${tradeKm.trim()} km` : ""].filter(Boolean).join(" ") || "usado na troca"}`
         : visitOption === "video"
           ? "Pedido de vídeo do showroom"
-          : `Visita · ${visitOption === "hoje" ? "Hoje" : visitOption === "amanha" ? "Amanhã" : "Sábado"}`;
+          : `Visita · ${visitLabels[visitOption].summary}`;
 
   useEffect(() => {
     if (isSold) return;
@@ -752,7 +765,9 @@ function ContactButton({
         ? "Avaliar meu usado no WhatsApp"
         : visitOption === "video"
           ? "Pedir vídeo do showroom no WhatsApp"
-          : "Confirmar visita no WhatsApp";
+          : isNewYearActive
+            ? "Solicitar visita no WhatsApp"
+            : "Confirmar visita no WhatsApp";
 
   return (
     <div className="mt-2 flex w-full flex-col gap-2">
@@ -893,27 +908,20 @@ function ContactButton({
         {activeTab === "visita" && (
           <div className="space-y-2">
             <div className="flex flex-wrap gap-1.5">
-              {(
-                [
-                  { id: "hoje", label: "Ver hoje" },
-                  { id: "amanha", label: "Ver amanhã" },
-                  { id: "sabado", label: "Ver no sábado" },
-                  { id: "video", label: "Pedir vídeo do showroom" },
-                ] as const
-              ).map((option) => {
-                const active = visitOption === option.id;
+              {visitOptions.map((option) => {
+                const active = visitOption === option;
                 return (
                   <button
-                    key={option.id}
+                    key={option}
                     type="button"
-                    onClick={() => setVisitOption(option.id)}
+                    onClick={() => setSelectedVisit(option)}
                     className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
                       active
                         ? "border-[#087A37] bg-[#EAF7F0] text-[#075E54]"
                         : "border-slate-200 bg-white/90 text-[#365565] hover:border-[#23747C]/50"
                     }`}
                   >
-                    {option.label}
+                    {visitLabels[option].button}
                   </button>
                 );
               })}
@@ -1644,6 +1652,13 @@ function MobileGalleryCarousel({
   isSold?: boolean;
   shine: boolean;
 }) {
+  const { active: isNewYearActive } = useNewYearCampaign();
+  const swipeHint = slides.length > 1 && (
+    <span className={`inline-flex items-center gap-1.5 ${isNewYearActive ? "font-medium" : ""}`}>
+      <ArrowLeftRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
+      Deslize as fotos
+    </span>
+  );
   const trackRef = useRef<HTMLDivElement>(null);
   const coverRef = useRef<HTMLImageElement>(null);
   const [current, setCurrent] = useState(0);
@@ -1744,19 +1759,17 @@ function MobileGalleryCarousel({
         })}
       </div>
       <p
-        className="pointer-events-none absolute left-4 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white"
+        className={`pointer-events-none absolute left-4 top-3 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-bold text-white ${isNewYearActive ? "flex items-center gap-2" : ""}`}
         aria-live="polite"
       >
         {current + 1}/{slides.length}
+        {isNewYearActive && current === 0 && swipeHint}
       </p>
-      <div className="flex h-6 items-center px-4 pr-24 text-[11px] text-slate-500 sm:px-6 sm:pr-32">
-        {slides.length > 1 && (
-          <p className="flex items-center gap-1.5">
-            <ArrowLeftRight aria-hidden="true" className="h-3.5 w-3.5 shrink-0" />
-            Deslize as fotos
-          </p>
-        )}
-      </div>
+      {!isNewYearActive && (
+        <div className="flex h-6 items-center px-4 pr-24 text-[11px] text-slate-500 sm:px-6 sm:pr-32">
+          {swipeHint}
+        </div>
+      )}
     </div>
   );
 }
@@ -2086,6 +2099,8 @@ function LoadingVehicleDetail({ slug }: { slug: string }) {
 }
 
 export function DetalhesPage() {
+  const { visitDays, active: isNewYearActive, storesClosed } = useNewYearCampaign();
+  const canVisitToday = !visitDays || visitDays.some((day) => day === "hoje");
   const { slug: paramSlug } = useParams({ from: "/veiculo/$slug" });
   const location = useLocation();
   const navigate = useNavigate();
@@ -2626,6 +2641,20 @@ export function DetalhesPage() {
     }
     return items;
   })();
+  // Na virada, deixe o contato junto ao preço, antes dos selos no celular.
+  const mobileProvenance = (
+    <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
+      {quickProvenanceItems.map((item) => (
+        <span
+          key={item}
+          className="inline-flex items-center gap-1 rounded-full border border-[#23747C]/15 bg-[#F4FAF8] px-2 py-0.5 text-[10px] font-semibold text-[#23545B]"
+        >
+          <ShieldCheck className="h-3 w-3 shrink-0 text-[#087A37]" aria-hidden="true" />
+          {item}
+        </span>
+      ))}
+    </div>
+  );
   const merchandising = getVehicleMerchandising(vehicle);
   const isCommercialHighlight =
     Number(vehicle?.km) > 0 &&
@@ -2687,7 +2716,7 @@ export function DetalhesPage() {
         ]
   ).slice(0, 4);
   return (
-    <main className="max-w-full min-w-0 overflow-x-clip pt-16 md:pt-0">
+    <main className={`max-w-full min-w-0 overflow-x-clip pt-16 md:pt-0 ${isNewYearActive ? "new-year-detail" : ""}`}>
       {vehicle && (
         <VehicleSchemaOrg
           marca={marca}
@@ -2916,7 +2945,7 @@ export function DetalhesPage() {
                       <Sparkles className="h-3 w-3 shrink-0 text-[#5CD29D]" aria-hidden="true" />
                       Única unidade
                     </span>
-                    {hasRealPhotos && (
+                    {hasRealPhotos && canVisitToday && (
                       <span className="inline-flex items-center gap-1.5 rounded-full border border-[#087A37]/30 bg-[#EAF7F0] px-3 py-1 text-[12px] font-black uppercase tracking-[0.04em] text-[#065E2B]">
                         <KeyRound className="h-3.5 w-3.5 shrink-0 text-[#087A37]" aria-hidden="true" />
                         Saia de carro ainda hoje
@@ -2928,7 +2957,7 @@ export function DetalhesPage() {
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#526974]">
                       <Clock className="h-3 w-3 text-[#23747C]" aria-hidden="true" />
-                      Resposta ~1 min
+                      {storesClosed ? "Visitas a partir de 04/01" : "Resposta ~1 min"}
                     </span>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5">
@@ -2977,7 +3006,7 @@ export function DetalhesPage() {
               duration: ANIMATION_DURATION.slow,
               ease: ANIMATION_EASING,
             }}
-            className="relative z-10 flex w-full min-w-0 flex-col pt-2 sm:py-4 lg:w-[32%] lg:max-w-[28rem] lg:pb-5 lg:pt-6 xl:w-[30%] xl:max-w-[32rem] 2xl:w-[32%] 2xl:max-w-[36rem]"
+            className="vehicle-summary relative z-10 flex w-full min-w-0 flex-col pt-2 sm:py-4 lg:w-[32%] lg:max-w-[28rem] lg:pb-5 lg:pt-6 xl:w-[30%] xl:max-w-[32rem] 2xl:w-[32%] 2xl:max-w-[36rem]"
           >
             {/* Brand and a direct route to the verified video, when available. */}
             <div
@@ -3073,11 +3102,16 @@ export function DetalhesPage() {
                       </span>
                       <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#526974]">
                         <Clock className="h-3 w-3 text-[#23747C]" aria-hidden="true" />
-                        Resposta ~1 min
+                        {storesClosed ? "Visitas a partir de 04/01" : "Resposta ~1 min"}
                       </span>
                     </div>
 
-                    {hasRealPhotos && (
+                    {hasRealPhotos && canVisitToday && (isNewYearActive ? (
+                      <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#065E2B]">
+                        <KeyRound className="h-4 w-4" aria-hidden="true" />
+                        Saia de carro ainda hoje
+                      </div>
+                    ) : (
                       <div className="flex w-full items-center gap-2.5 rounded-xl border border-[#087A37]/30 border-l-4 border-l-[#087A37] bg-[#EAF7F0] px-3 py-2 text-left">
                         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#087A37] text-white">
                           <KeyRound className="h-4 w-4" aria-hidden="true" />
@@ -3091,10 +3125,10 @@ export function DetalhesPage() {
                           </p>
                         </div>
                       </div>
-                    )}
+                    ))}
                   </div>
 
-                  <div className="flex w-full flex-col items-start gap-1.5">
+                  <div className={isNewYearActive ? "new-year-price-row" : "flex w-full flex-col items-start gap-1.5"}>
                     <VehiclePrice
                       price={price}
                       previousPrice={previousPrice}
@@ -3103,27 +3137,17 @@ export function DetalhesPage() {
                     <GoogleRatingBadge variant="inline" />
                   </div>
 
-                  {/* Procedência e documentação rápida no mobile/tablet (no desktop fica sob o carro) */}
-                  <div className="flex flex-wrap items-center gap-1.5 lg:hidden">
-                    {quickProvenanceItems.map((item) => (
-                      <span
-                        key={item}
-                        className="inline-flex items-center gap-1 rounded-full border border-[#23747C]/15 bg-[#F4FAF8] px-2 py-0.5 text-[10px] font-semibold text-[#23545B]"
-                      >
-                        <ShieldCheck className="h-3 w-3 shrink-0 text-[#087A37]" aria-hidden="true" />
-                        {item}
-                      </span>
-                    ))}
-                  </div>
+                  {!isNewYearActive && mobileProvenance}
                 </div>
               )}
               <div ref={primaryCtaRef} className="w-full space-y-3">
-                <NatalVehicleCallout
+                <NewYearVehicleCallout
                   vehicleId={vehicle?.id}
                   vehicleLabel={vehicleLabel}
                   waRef={waRef}
                   isSold={isSold}
                 />
+                {isNewYearActive && !isSold && mobileProvenance}
                 <ContactButton
                   modeloCompleto={modeloCompleto}
                   vehicleId={vehicle?.id}

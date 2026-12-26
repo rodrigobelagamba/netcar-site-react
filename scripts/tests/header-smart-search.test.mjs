@@ -118,11 +118,10 @@ function createHarness() {
     "@/lib/seminovos-search": seminovosSearch,
     "@/lib/slug": slug,
     "@/lib/formatters": formatters,
-    "@/features/natal-2026": {
-      NatalLogo: () => "logo-test",
-      NatalLightsGarland: () => null,
-      natalWhatsAppMessages: () => ({ homeIan: "Natal Netcar" }),
-      useNatalCampaign: () => ({ active: false }),
+    "@/assets/images/logo-netcar.png": "logo-test.png",
+    "@/features/ano-novo-2027": {
+      newYearWhatsAppMessages: () => ({ homeIan: "Ano Novo 2027" }),
+      useNewYearCampaign: () => ({ active: false }),
     },
   };
   const path = "src/design-system/components/layout/Header.tsx";

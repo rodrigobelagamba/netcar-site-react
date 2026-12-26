@@ -36,7 +36,7 @@ import {
 import { SeminovosWhatsAppHelpPanel } from "../components/SeminovosWhatsAppHelpPanel";
 import { StockSearchField } from "../components/StockSearchField";
 import { StockFilterNotice } from "../components/StockFilterNotice";
-import { NatalStockRibbon } from "@/features/natal-2026";
+import { NewYearStockRibbon } from "@/features/ano-novo-2027";
 
 type StockLayout = {
   compact: boolean;
@@ -1435,7 +1435,7 @@ export function SeminovosPage() {
           </div>
         </div>
 
-        <NatalStockRibbon filterSummary={filterSummaryText} />
+        <NewYearStockRibbon filterSummary={filterSummaryText} />
 
         {/* Grid de Veículos */}
         <div id="stock-results">

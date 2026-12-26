@@ -83,7 +83,7 @@ export function StoryPreviewCard({
             <img
               src={profileAvatar}
               alt=""
-              className="w-6 h-6 rounded-full border border-white/80 object-cover shrink-0"
+              className="w-6 h-6 rounded-full bg-white border border-white/80 object-cover shrink-0"
               loading="lazy"
             />
           )}

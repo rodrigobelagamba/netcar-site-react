@@ -3,7 +3,6 @@ import {
   ChevronRight,
   Maximize2,
   MessageCircle,
-  Sparkles,
 } from "lucide-react";
 import { Button } from "@/design-system/components/ui/button";
 import { useRef } from "react";
@@ -25,10 +24,9 @@ import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import { HERO_PHOTO_FADE_MS, useHomeHeroCarousel } from "./useHomeHeroCarousel";
 import { HomeHeroCarImage } from "./HomeHeroCarImage";
 import {
-  NatalGoldTreeIcon,
-  natalWhatsAppMessages,
-  useNatalCampaign,
-} from "@/features/natal-2026";
+  newYearWhatsAppMessages,
+  useNewYearCampaign,
+} from "@/features/ano-novo-2027";
 import "./HomeHero.css";
 
 const CAR_COVERED_PLACEHOLDER_URL = "/images/semcapa.webp";
@@ -79,7 +77,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const { data: whatsapp } = useWhatsAppQuery();
-  const { active: isNatalActive, showHours, countdownBadge } = useNatalCampaign();
+  const { active: isNewYearActive } = useNewYearCampaign();
 
   if (!vehicle) {
     return null;
@@ -152,11 +150,11 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
   const heroWhatsAppHref = heroVehicleLabel
     ? buildWhatsAppUrl(
         whatsapp?.numero || DEFAULT_SALES_WHATSAPP,
-        isNatalActive
-          ? natalWhatsAppMessages({
+        isNewYearActive
+          ? newYearWhatsAppMessages({
               vehicleLabel: heroVehicleLabel,
               ref: { placa: vehicle.placa },
-            }).vehicleInquiry
+            }).homeVehicleInquiry
           : homeWhatsAppMessages({
               vehicleLabel: heroVehicleLabel,
             }).vehicleInterest,
@@ -195,18 +193,6 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
         aria-hidden="true"
         className="home-hero-spotlight pointer-events-none absolute inset-0"
       />
-      {isNatalActive ? (
-        <>
-          <div
-            aria-hidden="true"
-            className="natal-decorative pointer-events-none absolute -left-24 top-0 h-56 w-56 rounded-full bg-[#B91C1C]/[0.07] blur-3xl"
-          />
-          <div
-            aria-hidden="true"
-            className="natal-decorative pointer-events-none absolute -right-24 top-0 h-56 w-56 rounded-full bg-[#D4AF37]/[0.11] blur-3xl"
-          />
-        </>
-      ) : null}
       {/* Background Typography */}
       <div
         key={vehicle.id}
@@ -223,19 +209,6 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
       </div>
 
       <div className="container-main px-4 sm:px-6 lg:px-8 xl:px-12 2xl:px-16 relative z-10 flex h-full min-h-0 flex-col items-center w-full">
-        {/* Selo natalino discreto na primeira dobra (0 scroll) */}
-        {isNatalActive && !showHours ? (
-          <div className="mb-1.5 mt-1 flex shrink-0 items-center justify-center z-20 max-w-full">
-            <span className="inline-flex max-w-full items-center gap-1.5 whitespace-nowrap rounded-full border border-[#D4AF37]/60 bg-[#00283C] px-3 py-1 text-[9.5px] font-extrabold uppercase tracking-[0.09em] text-[#FEF3C7] shadow-sm sm:gap-2 sm:px-4 sm:py-1.5 sm:text-[11px] sm:tracking-[0.15em]">
-              <NatalGoldTreeIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span>Natal Netcar</span>
-              <span className="text-[#F5D061]" aria-hidden="true">·</span>
-              <span className="text-white">{countdownBadge}</span>
-              <Sparkles className="h-3 w-3 shrink-0 text-[#FDE047]" aria-hidden="true" />
-            </span>
-          </div>
-        ) : null}
-
         {/* Brand Label */}
         <div className="h-8 md:h-6 mb-1 shrink-0 overflow-visible relative w-full flex justify-center z-20">
           <div key={`${vehicle.id}-brand`} className="flex items-center gap-3">
@@ -363,17 +336,19 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
           <div
             key={`${vehicle.id}-info`}
             className={`absolute inset-0 grid grid-cols-2 grid-rows-2 md:grid-cols-3 md:grid-rows-1 w-full bg-white/80 backdrop-blur-2xl rounded-2xl overflow-hidden shadow-lg ${
-              isNatalActive
-                ? "border-2 border-[#D4AF37]/50 shadow-[0_14px_34px_rgba(0,40,60,0.14)]"
+              isNewYearActive
+                ? "new-year-hero-bar border border-[#dde3e4] shadow-[0_4px_16px_rgba(22,30,32,0.06)]"
                 : "border border-white/50"
             }`}
           >
             <div
-              className="col-span-2 md:col-span-1 px-3 py-2 md:px-4 flex justify-between items-center gap-2 md:flex-col md:justify-center md:gap-0 lg:flex-row lg:justify-between lg:gap-2 text-white h-full"
-              style={{ backgroundColor: "#00283C" }}
+              className={`col-span-2 md:col-span-1 px-3 py-2 md:px-4 flex justify-between items-center gap-2 md:flex-col md:justify-center md:gap-0 lg:flex-row lg:justify-between lg:gap-2 h-full ${isNewYearActive ? "new-year-price" : "bg-[#00283C] text-white"}`}
             >
               <div className="min-w-0 max-w-full md:text-center lg:text-left">
-                <span className="block truncate text-[8px] md:text-[9px] leading-tight uppercase tracking-widest opacity-60 mb-0.5 font-bold">
+                <span className={isNewYearActive
+                  ? "new-year-model"
+                  : "block truncate text-[8px] md:text-[9px] leading-tight uppercase tracking-widest opacity-60 mb-0.5 font-bold"
+                }>
                   {vehicle.model}
                 </span>
                 <div className="flex items-center gap-1.5 flex-wrap md:justify-center lg:justify-start">
@@ -384,9 +359,9 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
                     <>
                       <span
                         className="w-1 md:w-1.5 h-1 md:h-1.5 rounded-full shrink-0"
-                        style={{ backgroundColor: "#5CD29D" }}
+                        style={{ backgroundColor: isNewYearActive ? "#8a7351" : "#5CD29D" }}
                       />
-                      <span className="text-sm lg:text-base font-bold text-gray-400 whitespace-nowrap">
+                      <span className={`text-sm lg:text-base font-bold whitespace-nowrap ${isNewYearActive ? "text-[#405c69]" : "text-gray-400"}`}>
                         {tag}
                       </span>
                     </>
@@ -396,18 +371,18 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
               <div className="shrink-0">
                 {showPriceComparison ? (
                   <div className="flex flex-col items-center">
-                    <span className="text-[10px] leading-tight font-semibold text-gray-300">
+                    <span className={`text-[10px] leading-tight font-semibold ${isNewYearActive ? "text-[#405c69]" : "text-gray-300"}`}>
                       De:{" "}
                       <span className="line-through">
                         {previousPriceFormatted}
                       </span>
                     </span>
-                    <span className="text-[9px] font-semibold uppercase text-gray-400 leading-none">
+                    <span className={`text-[9px] font-semibold uppercase leading-none ${isNewYearActive ? "text-[#405c69]" : "text-gray-400"}`}>
                       Para:
                     </span>
                     <span
                       className="text-xl lg:text-2xl leading-tight font-black whitespace-nowrap"
-                      style={{ color: "#5CD29D" }}
+                      style={{ color: isNewYearActive ? "#153849" : "#5CD29D" }}
                     >
                       {priceFormatted}
                     </span>
@@ -415,7 +390,7 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
                 ) : (
                   <span
                     className="text-xl lg:text-2xl leading-tight font-black whitespace-nowrap"
-                    style={{ color: "#5CD29D" }}
+                    style={{ color: isNewYearActive ? "#153849" : "#5CD29D" }}
                   >
                     {priceFormatted}
                   </span>
@@ -468,13 +443,13 @@ export function HomeHero({ vehicles }: HomeHeroProps) {
                   data-wa-vehicle-id={vehicle.id}
                   data-wa-vehicle-name={heroVehicleLabel}
                   className={
-                    isNatalActive
-                      ? "mt-0.5 inline-flex min-h-10 w-full max-w-[230px] justify-center items-center gap-1.5 rounded-xl bg-[#16A34A] px-3 py-1.5 font-black text-[11px] md:text-xs whitespace-nowrap text-white shadow-[0_6px_16px_rgba(22,163,74,0.34)] transition-all hover:bg-[#15803D]"
+                    isNewYearActive
+                      ? "mt-0.5 inline-flex min-h-11 w-full max-w-[230px] justify-center items-center gap-1.5 rounded-xl bg-[#087A37] px-1.5 py-1.5 font-black text-[10px] min-[350px]:text-[11px] sm:px-3 md:text-xs whitespace-nowrap text-white shadow-sm transition-all hover:bg-[#066430]"
                       : "inline-flex min-h-11 w-full justify-center items-center gap-1 font-black text-xs md:text-sm whitespace-nowrap text-[#087A37] hover:text-[#075E54]"
                   }
                 >
                   <MessageCircle className="h-4 w-4 shrink-0" />
-                  {isNatalActive ? "FALAR COM O IAN" : "TENHO INTERESSE"}
+                  {isNewYearActive ? "Falar no WhatsApp" : "TENHO INTERESSE"}
                 </a>
               ) : (
                 <Button

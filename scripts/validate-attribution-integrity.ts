@@ -307,7 +307,7 @@ async function testRepeatedWhatsAppOpenings(): Promise<void> {
   assert(click, "listener global indisponível");
   const url = "https://wa.me/5551997293118?text=Quero%20ver%20o%20carro";
   const button = (id: string) => new FakeHtmlAnchorElement(url, {
-    "data-wa-source": "home_natal_hero",
+    "data-wa-source": "home_ano_novo_hero",
     "data-wa-intent": "talk_to_ian",
     "data-wa-vehicle-id": id,
     "data-regional-action": "whatsapp",

@@ -9,6 +9,11 @@ import { StoryViewerModal } from "./StoryViewerModal";
 /** Limite de stories visíveis — mostra os mais recentes (igual EmbedSocial) */
 const MAX_VISIBLE_STORIES = 10;
 
+// As peças da campanha anterior ainda chegam pelo Instagram após a virada do site.
+// Ignore apenas essas mídias para preservar as demais publicações e o próximo avatar.
+const RETIRED_STORY_IDS = new Set(["18111736991626778", "18205241101381876"]);
+const RETIRED_AVATAR = "933270321_18587911351077982_7069987215466443182_n.jpg";
+
 function StoriesSkeleton({ flexBasis, gap }: { flexBasis: string; gap: number }) {
   return (
     <div className="flex overflow-hidden" style={{ gap }}>
@@ -31,7 +36,9 @@ export function NetcarStoriesSection() {
     dragFree: false,
     slidesToScroll: 1,
   });
-  const visibleStories = (data?.stories ?? []).slice(-MAX_VISIBLE_STORIES);
+  const visibleStories = (data?.stories ?? [])
+    .filter((story) => !RETIRED_STORY_IDS.has(story.id))
+    .slice(-MAX_VISIBLE_STORIES);
   const storyCount = visibleStories.length || 4;
   const carouselLayout = useStoryCarouselLayout(emblaApi, storyCount);
   const [viewerOpen, setViewerOpen] = useState(false);
@@ -106,7 +113,7 @@ export function NetcarStoriesSection() {
     );
   }
 
-  if (isError || !data?.success || data.stories.length === 0) {
+  if (isError || !data?.success || visibleStories.length === 0) {
     return (
       <div className="text-center py-8">
         <p className="text-[#6B7280] mb-4">Stories indisponíveis no momento.</p>
@@ -124,7 +131,9 @@ export function NetcarStoriesSection() {
 
   const { profile } = data;
   const stories = visibleStories;
-  const avatar = profile.avatarUrl || logoNetcar;
+  const avatar = profile.avatarUrl?.includes(RETIRED_AVATAR)
+    ? "/apple-touch-icon.png"
+    : profile.avatarUrl || logoNetcar;
 
   return (
     <div>

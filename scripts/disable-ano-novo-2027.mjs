@@ -5,9 +5,9 @@ import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const configPath = resolve(root, "public/campaigns/natal-2026.json");
+const configPath = resolve(root, "public/campaigns/ano-novo-2027.json");
 const current = JSON.parse(readFileSync(configPath, "utf8"));
 const updated = { ...current, enabled: false };
 
 writeFileSync(configPath, `${JSON.stringify(updated, null, 2)}\n`, "utf8");
-console.log("Campanha Natal 2026 desativada em public/campaigns/natal-2026.json (enabled: false).");
+console.log("Campanha Ano Novo 2027 desativada em public/campaigns/ano-novo-2027.json (enabled: false).");

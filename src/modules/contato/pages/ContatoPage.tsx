@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { NewYearHoursNote, useNewYearCampaign } from "@/features/ano-novo-2027";
 import { Phone, Mail, MapPin, Send, MessageCircle, Clock } from "lucide-react";
 import { useDefaultMetaTags } from "@/hooks/useDefaultMetaTags";
 import {
@@ -18,6 +19,7 @@ import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizac
 import { IanBot } from "@/design-system/components/layout/IanBot";
 
 export function ContatoPage() {
+  const { storesClosed } = useNewYearCampaign();
   useDefaultMetaTags(
     "Contato · 2 Lojas em Esteio/RS",
     "WhatsApp (51) 99729-3118. Av. Presidente Vargas 740 e 1106, Esteio/RS. Netcar Multimarcas.",
@@ -92,7 +94,9 @@ export function ContatoPage() {
             Fale com a Netcar
           </h1>
           <p className="text-muted-foreground text-lg max-w-md mx-auto">
-            Use o WhatsApp, ligue para uma das lojas ou envie sua mensagem.
+            {storesClosed
+              ? "Deixe sua mensagem pelo WhatsApp. As duas lojas reabrem em 04/01 às 9h."
+              : "Use o WhatsApp, ligue para uma das lojas ou envie sua mensagem."}
           </p>
         </div>
 
@@ -109,14 +113,16 @@ export function ContatoPage() {
             <MessageCircle className="w-5 h-5 text-secondary" />
             WhatsApp
           </a>
-          <a
-            href={phoneHref(loja1Phone)}
-            data-phone-source="contact_quick_action"
-            className="inline-flex items-center gap-3 bg-bg text-fg px-8 py-4 rounded-full font-semibold hover:bg-surface transition-colors shadow-lg"
-          >
-            <Phone className="w-5 h-5 text-primary" />
-            {formatPhone(loja1Phone)}
-          </a>
+          {!storesClosed && (
+            <a
+              href={phoneHref(loja1Phone)}
+              data-phone-source="contact_quick_action"
+              className="inline-flex items-center gap-3 bg-bg text-fg px-8 py-4 rounded-full font-semibold hover:bg-surface transition-colors shadow-lg"
+            >
+              <Phone className="w-5 h-5 text-primary" />
+              {formatPhone(loja1Phone)}
+            </a>
+          )}
           <a
             href="mailto:contato@netcarmultimarcas.com.br"
             className="inline-flex items-center gap-3 bg-bg text-fg px-8 py-4 rounded-full font-semibold hover:bg-surface transition-colors shadow-lg"
@@ -346,6 +352,7 @@ export function ContatoPage() {
               </div>
 
               <div className="space-y-3 text-sm">
+                <NewYearHoursNote />
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Seg a Sex</span>
                   <span className="font-semibold text-primary">
