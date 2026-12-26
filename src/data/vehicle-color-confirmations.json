@@ -3533,6 +3533,138 @@
           ]
         }
       }
+    },
+    {
+      "id": "color-20261225-20227",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20227",
+        "brand": "HYUNDAI",
+        "model": "CRETA NLINE TURBO",
+        "manufactureYear": 2023,
+        "modelYear": 2024,
+        "engine": "1.0",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "BRANCA",
+        "physicalIdentityKey": "c8c918cb36ac1972764503eeac04ca4dfcf38cc8ab2b7c284f6086029df9a3a3"
+      },
+      "officialName": "Branco Atlas com teto preto",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261225-20227",
+        "verifiedAt": "2026-12-25",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "HYUNDAI",
+          "model": "CRETA NLINE TURBO",
+          "modelYear": 2024,
+          "engine": "1.0",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Onix",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Branco Atlas com teto preto",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Brisk com teto preto",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Silk com teto preto",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Azul Sapphire",
+              "genericColor": "AZUL"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.hyundai.com.br/content/dam/hmb/cars/creta/n-line/Catalogo_digital_CRETA_N_Line_2024.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
+    },
+    {
+      "id": "color-20261225-20230",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20230",
+        "brand": "FORD",
+        "model": "ECOSPORT FREESTYLE",
+        "manufactureYear": 2019,
+        "modelYear": 2020,
+        "engine": "1.5",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "VERMELHA",
+        "physicalIdentityKey": "e24c86f3fc638fd798835a5e2bf8a6d1af410848127f5390676d9a7a864122d9"
+      },
+      "officialName": "Vermelho Arpoador",
+      "evidence": {
+        "kind": "catalog-unique-match",
+        "publicReference": "factory-colors-20261225-20230",
+        "verifiedAt": "2026-12-25",
+        "verifiedBy": "catalog-review",
+        "catalog": {
+          "brand": "FORD",
+          "model": "ECOSPORT FREESTYLE",
+          "modelYear": 2020,
+          "engine": "1.5",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Preto Ebony",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Vermelho Arpoador",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Azul Belize",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Branco Ártico",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Prata Dublin",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Marrom Trancoso",
+              "genericColor": "MARROM"
+            },
+            {
+              "officialName": "Cinza Moscou",
+              "genericColor": "CINZA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.ford.com.br/content/dam/Ford/website-assets/latam/br/nameplate/2020/ecosport/pdf/fbr-ecosport-2020-ficha-tecnica.pdf"
+          ]
+        }
+      },
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      }
     }
   ]
 }
