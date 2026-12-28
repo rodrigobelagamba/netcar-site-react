@@ -2491,6 +2491,55 @@
         "engine": "1.3",
         "transmission": "AUTOMATICO"
       }
+    },
+    {
+      "recordId": "reviewed-v2-20261228-20190-powertrain",
+      "status": "approved",
+      "reviewedAt": "2026-12-28",
+      "vehicle": {
+        "vehicleId": "20190",
+        "brand": "CHERY",
+        "modelVersion": "TIGGO 7 PRO TURBO",
+        "manufactureYear": 2022,
+        "modelYear": 2023
+      },
+      "unitBinding": {
+        "unitKey": "plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0",
+        "engine": "1.6",
+        "transmission": "AUTOMATICO"
+      },
+      "optionalId": 108,
+      "optionalConfirmed": true,
+      "conditionsConfirmed": true,
+      "scope": "powertrain",
+      "termYears": 5,
+      "usage": "private",
+      "reviewedMileageKm": 44640,
+      "mileage": {
+        "kind": "unlimited"
+      },
+      "powertrainReview": {
+        "coverageSubtype": "engine-and-transmission",
+        "usageAttestationId": "netcar-private-stock-20261010",
+        "displayLabel": "Motor e câmbio"
+      },
+      "sources": [
+        {
+          "sourceId": "chery-tiggo7pro-2022-2023-20190-powertrain",
+          "url": "https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf#page=297",
+          "locator": "Portal oficial brasileiro: o PDF de Manuais 2022/2023 tem identidade impressa CAOA Chery - TIGGO 7 PRO. PDF 297 / impressa 10-3: 36 meses gerais desde a primeira entrega + 24 complementares para motor e transmissão, sem reinício na revenda. PDF 298 / impressa 10-4, item 20: 60 meses sem limite de km, exceto uso comercial; condições e exclusões preservadas. PDF 280 / impressa 8-4: modelo Tiggo 7 PRO, motor SQRF4J16 e transmissão DCT.",
+          "revision": "Manual do Proprietário CAOA Chery TIGGO 7 PRO, copyright 2022; SHA256 5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8; grupo oficial Manuais 2022/2023 conferido em 28/12/2026.",
+          "verification": {
+            "status": "verified",
+            "documentCode": "5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8",
+            "modelYear": 2023,
+            "reviewId": "factory-warranty-tiggo7pro-20190-2026-12-28",
+            "reviewedAt": "2026-12-28"
+          },
+          "label": "Manual do Proprietário CAOA Chery TIGGO 7 PRO"
+        }
+      ],
+      "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261228-20190-powertrain\",\"reviewedAt\":\"2026-12-28\",\"vehicle\":{\"vehicleId\":\"20190\",\"manufactureYear\":2022,\"modelYear\":2023,\"brand\":\"CHERY\",\"modelVersion\":\"TIGGO 7 PRO TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"powertrain\",\"powertrainReview\":{\"coverageSubtype\":\"engine-and-transmission\",\"usageAttestationId\":\"netcar-private-stock-20261010\",\"displayLabel\":\"Motor e câmbio\"},\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":44640,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"chery-tiggo7pro-2022-2023-20190-powertrain\",\"url\":\"https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf#page=297\",\"locator\":\"Portal oficial brasileiro: o PDF de Manuais 2022/2023 tem identidade impressa CAOA Chery - TIGGO 7 PRO. PDF 297 / impressa 10-3: 36 meses gerais desde a primeira entrega + 24 complementares para motor e transmissão, sem reinício na revenda. PDF 298 / impressa 10-4, item 20: 60 meses sem limite de km, exceto uso comercial; condições e exclusões preservadas. PDF 280 / impressa 8-4: modelo Tiggo 7 PRO, motor SQRF4J16 e transmissão DCT.\",\"revision\":\"Manual do Proprietário CAOA Chery TIGGO 7 PRO, copyright 2022; SHA256 5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8; grupo oficial Manuais 2022/2023 conferido em 28/12/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8\",\"modelYear\":2023,\"reviewId\":\"factory-warranty-tiggo7pro-20190-2026-12-28\",\"reviewedAt\":\"2026-12-28\"},\"label\":\"Manual do Proprietário CAOA Chery TIGGO 7 PRO\"}]}"
     }
   ],
   "requireUnitBinding": true,

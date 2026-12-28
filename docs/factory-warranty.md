@@ -8,6 +8,18 @@ mantêm os prazos e bloqueios anteriores. O histórico, a aprovação da unidade
 o cadastro e a projeção CarClick permanecem independentes da exibição.
 Não solicitar data de entrega apenas para exibir um carimbo de 2026.
 
+> Revisão individual de 28/12/2026: Tiggo 7 PRO Turbo 20190, fabricação
+> 2022/modelo 2023, motor 1.6 automático, aprovado somente para motor e
+> câmbio por cinco anos, sem limite de quilometragem para uso particular. A
+> fonte é o manual oficial do grupo Manuais 2022/2023 com identidade impressa
+> TIGGO 7 PRO, copyright 2022, já observado em 28/10/2026 e reconferido em
+> 28/12/2026. Não foram transferidos o manual Max Drive 2024/2025 nem as
+> respostas CAOA do Max Drive 2023/2024. O responsável confirmou a vigência
+> e autorizou o carimbo desta unidade em 28/12/2026 às 17:39. A quilometragem
+> revisada é 44.640 km. O selo usa a estimativa 2027* (FAB 2022 + 5) e mantém
+> o bloqueio no ano final sem vencimento confirmado.
+> [Confirmação e limites da unidade](audits/factory-warranty-tiggo7pro-20190-2026-12-28.json).
+
 > Revisão individual de 21/12/2026: Renegade Longitude T270 Turbo 20222,
 > fabricação 2023/modelo 2024, motor 1.3 automático, aprovado para garantia
 > geral de cinco anos e quilometragem ilimitada para uso particular. O registro

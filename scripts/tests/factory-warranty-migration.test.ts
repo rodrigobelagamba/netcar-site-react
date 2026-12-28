@@ -46,6 +46,7 @@ const creta20155Audit = read("../../docs/audits/factory-warranty-creta-20155-202
 const hb20Platinum20165Audit = read("../../docs/audits/factory-warranty-hb20-20165-2026-12-11.json");
 const kwid20115Audit = read("../../docs/audits/factory-warranty-kwid-20115-2026-12-12.json");
 const renegade20222Audit = read("../../docs/audits/factory-warranty-renegade-20222-2026-12-21.json");
+const tiggo7Pro20190Audit = read("../../docs/audits/factory-warranty-tiggo7pro-20190-2026-12-28.json");
 const fastback20210Audit = read("../../docs/audits/factory-warranty-fastback-20210-2026-12-11.json");
 const tiggo20176Audit = read("../../docs/audits/factory-warranty-tiggo5x-pro-20176-2026-11-30.json");
 const havalPhevAudit = read("../../docs/audits/factory-warranty-haval-20149-2026-11-19.json");
@@ -380,6 +381,7 @@ const observed = (id: string) => {
     ?? (id === "20165" ? hb20Platinum20165Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20115" ? kwid20115Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20222" ? renegade20222Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
+    ?? (id === "20190" ? tiggo7Pro20190Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20210" ? fastback20210Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20162" ? kicks20162Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
     ?? (id === "20155" ? creta20155Audit.publicVehicle as WarrantyCatalogVehicle : undefined)
@@ -1584,6 +1586,45 @@ test("Renegade Longitude 20222 follows the approved 20075 rule with its own unit
     { id: "another-renegade" }, { unitKey: keyFor("different") }, { modelo: "RENEGADE T270 TURBO" },
     { motor: "1.8" }, { cambio: "MANUAL" }, { year: 2025 }, { anoFabricacao: 2024 },
     { km: 35252 }, { diferenciais: [] }, { price: 0 },
+  ]) {
+    assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
+  }
+});
+
+test("Tiggo 7 PRO 20190 is approved only for engine and transmission through 2027", () => {
+  const vehicle = observed("20190");
+  const at = "2026-12-28";
+  const record = currentRecord("20190");
+  assert.deepEqual(record, tiggo7Pro20190Audit.approvedRecord);
+  assert.equal(record.approvedFingerprint, factoryWarrantyReviewFingerprint(record));
+  assert.equal(record.scope, "powertrain");
+  assert.equal(record.termYears, 5);
+  assert.equal(record.usage, "private");
+  assert.equal(record.commonPolicy, undefined);
+  assert.deepEqual(record.mileage, { kind: "unlimited" });
+  assert.equal(record.reviewedMileageKm, 44640);
+  assert.equal(record.vehicle.modelVersion, "TIGGO 7 PRO TURBO");
+  assert.equal(record.vehicle.manufactureYear, 2022);
+  assert.equal(record.vehicle.modelYear, 2023);
+  assert.equal(record.unitBinding?.engine, "1.6");
+  assert.equal(record.unitBinding?.transmission, "AUTOMATICO");
+  assert.deepEqual(record.sources.map((source) => source.sourceId), ["chery-tiggo7pro-2022-2023-20190-powertrain"]);
+  assert.equal(record.sources[0].verification.reviewId, "factory-warranty-tiggo7pro-20190-2026-12-28");
+  assert.equal(record.sources[0].verification.modelYear, 2023);
+  assert.equal(reconcileFactoryWarrantyVehicle(vehicle, current, at).status, "eligible");
+  assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, at)?.estimatedEndYear, 2027);
+  assert.equal(record.powertrainReview?.displayLabel, "Motor e câmbio");
+  assert.ok(resolveFactoryPowertrainWarranty({ ...vehicle, km: 150000 }, current, at));
+  assert.equal(resolveFactoryPowertrainWarranty(vehicle, current, "2027-01-01"), undefined);
+  assert.equal(resolveFactoryWarranty(vehicle, current, at), undefined);
+  assert.equal(resolveFactoryTractionBatteryWarranty(vehicle, current, at), undefined);
+  assert.equal(current.automation!.rules.some((rule) => rule.templateRecordId === record.recordId), false);
+  const prior = current.records.filter((entry) => entry !== record);
+  assert.equal(prior.length, 41);
+  for (const changes of [
+    { id: "another-tiggo" }, { unitKey: keyFor("different") }, { modelo: "TIGGO 7 PRO MAX DRIVE TURBO" },
+    { motor: "1.5" }, { cambio: "MANUAL" }, { year: 2024 }, { anoFabricacao: 2023 },
+    { km: 44639 }, { diferenciais: [] }, { price: 0 },
   ]) {
     assert.notEqual(reconcileFactoryWarrantyVehicle({ ...vehicle, ...changes }, current, at).status, "eligible");
   }

@@ -142,5 +142,11 @@
     "canonicalModel": "RENEGADE LONGITUDE T270 TURBO",
     "rawModel": "RENEGADE LONGITUDE T270",
     "unitKey": "plate-sha256:73507b7e23725b9b250314994094662dcaa26ede31edbbfc7c424063999b7dbc"
+  },
+  {
+    "vehicleId": "20190",
+    "canonicalModel": "TIGGO 7 PRO TURBO",
+    "rawModel": "TIGGO 7 PRO",
+    "unitKey": "plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0"
   }
 ]

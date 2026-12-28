@@ -1,0 +1,247 @@
+{
+  "schemaVersion": 1,
+  "reviewId": "factory-warranty-tiggo7pro-20190-2026-12-28",
+  "reviewedAt": "2026-12-28",
+  "sourceCommit": "80e859bf36a2f16d62763a27909f067471263845",
+  "researchStatus": "complete-official-model-year-evidence",
+  "vehicle": {
+    "id": "20190",
+    "brand": "CHERY",
+    "model": "TIGGO 7 PRO TURBO",
+    "manufactureYear": 2022,
+    "modelYear": 2023,
+    "engine": "1.6",
+    "transmission": "AUTOMATICO",
+    "mileageKm": 44640,
+    "factoryWarrantyFlagPresent": true,
+    "catalogObservedAt": "2026-12-28T20:45:00.000Z"
+  },
+  "officialEvidence": [
+    {
+      "kind": "manufacturer-manual-index",
+      "url": "https://caoachery.com.br/manuais",
+      "accessedAt": "2026-12-28T20:50:00Z",
+      "method": "Rendered official portal; window.MANUALS_DATA listed Tiggo 7 Pro with Manuais 2026/2027 and 2021/2022 only, and Tiggo 7 Pro Max Drive with Manuais 2022/2023 linking the owner manual below. The Tiggo 7 Pro card itself has no 2022/2023 group.",
+      "model": "Tiggo 7 PRO",
+      "editionLabel": "Manuais 2022/2023",
+      "documentLinkLabel": "Manual do Proprietário",
+      "documentUrl": "https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf",
+      "portalCardCurrentlyListingYearGroup": "Tiggo 7 Pro Max Drive",
+      "authority": "The live official year group is Manuais 2022/2023. The PDF identity is CAOA Chery TIGGO 7 PRO, copyright 2022, vehicle model Tiggo 7 PRO, engine SQRF4J16 1.598 cm³ and DCT. Unit 20190 is catalogued as TIGGO 7 PRO TURBO, not MAX DRIVE. Max Drive 2023/2024 replies and Max Drive 2024/2025 manual B09999T7303 were not used."
+    },
+    {
+      "kind": "manufacturer-owner-manual",
+      "url": "https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf",
+      "accessedAt": "2026-12-28T20:50:00Z",
+      "documentTitle": "CAOA Chery - TIGGO 7 PRO",
+      "publicationCode": "5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8",
+      "printedRevision": "2022 CAOA Chery. Impresso no Brasil.",
+      "market": "Brasil",
+      "pdfPages": 324,
+      "byteLength": 14625591,
+      "sha256": "5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8",
+      "priorVersionedObservation": "docs/audits/factory-warranty-tiggo7-20100-pending-2026-10-28.json recorded the same URL, SHA256, year group 2022/2023 and printed identity TIGGO 7 PRO, and correctly refused to apply that file to Max Drive MY2024 unit 20100.",
+      "identityPages": [
+        1,
+        3,
+        280,
+        283
+      ],
+      "warrantyPages": [
+        {
+          "pdfPage": 297,
+          "printedPage": "10-3",
+          "section": "Período de Validade da Garantia",
+          "findings": [
+            "General contractual coverage is 36 months without a mileage limit, including the initial statutory period, subject to the manual’s specific limitations and exclusions.",
+            "Coverage starts on delivery of the zero-kilometer vehicle to its first owner. Rights transfer to subsequent owners only until the original term ends.",
+            "Combustion engine and transmission receive a further 24 months without a mileage limit.",
+            "Commercial use is limited to 36 months or 100,000 km, whichever occurs first."
+          ]
+        },
+        {
+          "pdfPage": 298,
+          "printedPage": "10-4",
+          "section": "Período de Garantia para Peças Especiais, item 20",
+          "findings": [
+            "The table independently states 60 months without a mileage limit for engine and transmission, excluding commercial vehicles.",
+            "Other components and wear items have separate durations and/or mileage limits; this is not five-year general coverage."
+          ]
+        },
+        {
+          "pdfPage": 280,
+          "printedPage": "8-4",
+          "section": "Especificações do Veículo",
+          "findings": [
+            "Vehicle model printed as Tiggo 7 PRO.",
+            "Engine SQRF4J16 turbo, direct injection, transmission DCT 730 DHB."
+          ]
+        }
+      ],
+      "verification": "Downloaded the live official PDF, matched SHA256 to the 28/10/2026 observation, extracted text and visually inspected pages 1, 297 and 298.",
+      "metadataNote": "The PDF has no B09999 publication number on the last page. Document identity uses the SHA256 already versioned on 28/10/2026 and reconfirmed on 28/12/2026. Applicability comes from the official Manuais 2022/2023 link, printed TIGGO 7 PRO identity, copyright 2022 and matching 1.6 turbo/DCT specification."
+    }
+  ],
+  "rejectedSources": [
+    {
+      "source": "Manual B09999T7303, Tiggo 7 Pro Max Drive 2024/2025, used by unit 20066",
+      "reason": "Different model name and model year. Not transferred to TIGGO 7 PRO TURBO 2022/2023."
+    },
+    {
+      "source": "CAOA replies CAOA-20260302 and CAOA-20251114 for Tiggo 7 Pro Max Drive 2023/2024, used by unit 20100",
+      "reason": "Those replies identify Max Drive 2023/2024. Not transferred to this unit."
+    },
+    {
+      "source": "Manual B09999T7300, Tiggo 7 Pro Manuais 2021/2022",
+      "reason": "Official Tiggo 7 Pro year group is 2021/2022, not MY2023. Adjacent year not used."
+    }
+  ],
+  "coverageConclusion": {
+    "scope": "powertrain",
+    "coverageType": "engine-and-transmission",
+    "coverageLabel": "Motor e câmbio",
+    "termMonths": 60,
+    "termYears": 5,
+    "compositionMonths": {
+      "base": 36,
+      "complementary": 24
+    },
+    "mileagePolicy": "unlimited",
+    "mileageLimitKm": null,
+    "usage": "private",
+    "startEvent": "first-new-vehicle-delivery-to-first-owner",
+    "resaleRestartsTerm": false,
+    "transferableUntilOriginalTermEnd": true,
+    "maintenanceConditionsRemainApplicable": true,
+    "maintenanceRecordsIndependentlyVerified": false,
+    "generalCoverageTermMonths": 36,
+    "generalCoverageNotExtendedToFiveYears": true,
+    "batteryCoverageNotApplied": true
+  },
+  "ownerAttestations": [
+    {
+      "fact": "Netcar only purchases private-use vehicles.",
+      "source": "Existing global responsible-owner operational confirmation, reiterated 2026-10-10 and preserved in AGENTS.md and the warranty monitoring instructions.",
+      "scope": "All Netcar stock",
+      "type": "operational-attestation",
+      "manufacturerEvidence": false,
+      "newQuestionRequired": false
+    },
+    {
+      "fact": "The factory powertrain warranty of unit 20190 remains in force for 5 years of engine and transmission, and the stamp is authorized.",
+      "source": "Responsible owner approval on 2026-12-28 at 17:39 America/Sao_Paulo: garantia vigente, 5 anos motor e câmbio, aplicar o carimbo de garantia de fábrica.",
+      "scope": "Unit 20190 only",
+      "type": "operational-attestation",
+      "manufacturerEvidence": false,
+      "confirmedAt": "2026-12-28T17:39:00-03:00",
+      "publicationAuthorized": true
+    }
+  ],
+  "timing": {
+    "firstDeliveryDate": null,
+    "actualWarrantyEndDate": null,
+    "actualDatesKnown": false,
+    "conservativeBasis": "manufactureYear + termYears; use existing resolver and final-year guard",
+    "manufactureYear": 2022,
+    "termYears": 5,
+    "estimatedFinalYear": 2027,
+    "currentReviewYear": 2026,
+    "withinConservativePeriodBeforeFinalYear": true,
+    "publicLabelMustRetainEstimateMarker": true,
+    "finalYearGuard": "In 2027, do not infer continued coverage from year-only data. Require the actual dates or the existing exact-unit valid-to-year confirmation required by the resolver.",
+    "resaleDateNotUsed": true,
+    "generalCoverageConservativeFinalYear": 2025
+  },
+  "xmlIdentity": {
+    "feed": "https://www.netcarmultimarcas.com.br/feeds/carclick.xml",
+    "xmlModel": "TIGGO 7 PRO",
+    "apiModel": "TIGGO 7 PRO TURBO",
+    "physicalIdentityHashMatched": true,
+    "warrantyFlag": 1,
+    "basis": "Same ID 20190, brand, years, engine, transmission, mileage, price and catalog plate hash. The name correspondence applies only to this unit and is recorded in the Carclick alias."
+  },
+  "unitKeyProcedure": {
+    "catalogUnitKey": "plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0",
+    "basis": "Public API omits chassis, so factoryWarrantyUnitKey hashes the plate. Catalog factoryWarrantyVehicle.unitKey matches the expected plate hash. Raw plate and chassis are not stored here."
+  },
+  "publicVehicle": {
+    "id": "20190",
+    "modelo": "TIGGO 7 PRO TURBO",
+    "marca": "CHERY",
+    "year": 2023,
+    "anoFabricacao": 2022,
+    "motor": "1.6",
+    "cambio": "AUTOMATICO",
+    "km": 44640,
+    "price": 117900,
+    "unitKey": "plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0",
+    "diferenciais": [
+      {
+        "tag": "garantia_fabrica",
+        "descricao": ""
+      }
+    ]
+  },
+  "approvedRecord": {
+    "recordId": "reviewed-v2-20261228-20190-powertrain",
+    "status": "approved",
+    "reviewedAt": "2026-12-28",
+    "approvedFingerprint": "{\"recordId\":\"reviewed-v2-20261228-20190-powertrain\",\"reviewedAt\":\"2026-12-28\",\"vehicle\":{\"vehicleId\":\"20190\",\"manufactureYear\":2022,\"modelYear\":2023,\"brand\":\"CHERY\",\"modelVersion\":\"TIGGO 7 PRO TURBO\"},\"unitBinding\":{\"unitKey\":\"plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0\",\"engine\":\"1.6\",\"transmission\":\"AUTOMATICO\"},\"optionalId\":108,\"optionalConfirmed\":true,\"conditionsConfirmed\":true,\"scope\":\"powertrain\",\"powertrainReview\":{\"coverageSubtype\":\"engine-and-transmission\",\"usageAttestationId\":\"netcar-private-stock-20261010\",\"displayLabel\":\"Motor e câmbio\"},\"termYears\":5,\"usage\":\"private\",\"commonPolicy\":null,\"reviewedMileageKm\":44640,\"mileage\":{\"kind\":\"unlimited\"},\"confirmedExpiryDate\":null,\"sources\":[{\"sourceId\":\"chery-tiggo7pro-2022-2023-20190-powertrain\",\"url\":\"https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf#page=297\",\"locator\":\"Portal oficial brasileiro: o PDF de Manuais 2022/2023 tem identidade impressa CAOA Chery - TIGGO 7 PRO. PDF 297 / impressa 10-3: 36 meses gerais desde a primeira entrega + 24 complementares para motor e transmissão, sem reinício na revenda. PDF 298 / impressa 10-4, item 20: 60 meses sem limite de km, exceto uso comercial; condições e exclusões preservadas. PDF 280 / impressa 8-4: modelo Tiggo 7 PRO, motor SQRF4J16 e transmissão DCT.\",\"revision\":\"Manual do Proprietário CAOA Chery TIGGO 7 PRO, copyright 2022; SHA256 5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8; grupo oficial Manuais 2022/2023 conferido em 28/12/2026.\",\"verification\":{\"status\":\"verified\",\"documentCode\":\"5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8\",\"modelYear\":2023,\"reviewId\":\"factory-warranty-tiggo7pro-20190-2026-12-28\",\"reviewedAt\":\"2026-12-28\"},\"label\":\"Manual do Proprietário CAOA Chery TIGGO 7 PRO\"}]}",
+    "vehicle": {
+      "vehicleId": "20190",
+      "brand": "CHERY",
+      "modelVersion": "TIGGO 7 PRO TURBO",
+      "manufactureYear": 2022,
+      "modelYear": 2023
+    },
+    "unitBinding": {
+      "unitKey": "plate-sha256:0a9556293053e8e85162a5327d78c299f9a19e3ee90201239c2865666dbc7df0",
+      "engine": "1.6",
+      "transmission": "AUTOMATICO"
+    },
+    "optionalId": 108,
+    "optionalConfirmed": true,
+    "conditionsConfirmed": true,
+    "scope": "powertrain",
+    "termYears": 5,
+    "usage": "private",
+    "reviewedMileageKm": 44640,
+    "mileage": {
+      "kind": "unlimited"
+    },
+    "powertrainReview": {
+      "coverageSubtype": "engine-and-transmission",
+      "usageAttestationId": "netcar-private-stock-20261010",
+      "displayLabel": "Motor e câmbio"
+    },
+    "sources": [
+      {
+        "sourceId": "chery-tiggo7pro-2022-2023-20190-powertrain",
+        "url": "https://cloudfront.alpes.one/public/6aa/d96/4cb/6aad964cb3f57451539406.pdf#page=297",
+        "locator": "Portal oficial brasileiro: o PDF de Manuais 2022/2023 tem identidade impressa CAOA Chery - TIGGO 7 PRO. PDF 297 / impressa 10-3: 36 meses gerais desde a primeira entrega + 24 complementares para motor e transmissão, sem reinício na revenda. PDF 298 / impressa 10-4, item 20: 60 meses sem limite de km, exceto uso comercial; condições e exclusões preservadas. PDF 280 / impressa 8-4: modelo Tiggo 7 PRO, motor SQRF4J16 e transmissão DCT.",
+        "revision": "Manual do Proprietário CAOA Chery TIGGO 7 PRO, copyright 2022; SHA256 5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8; grupo oficial Manuais 2022/2023 conferido em 28/12/2026.",
+        "verification": {
+          "status": "verified",
+          "documentCode": "5e2cce0920fb29dab34f9c4c7aaf6cb0c10f7d28bddb04eefce92cd6842b8db8",
+          "modelYear": 2023,
+          "reviewId": "factory-warranty-tiggo7pro-20190-2026-12-28",
+          "reviewedAt": "2026-12-28"
+        },
+        "label": "Manual do Proprietário CAOA Chery TIGGO 7 PRO"
+      }
+    ]
+  },
+  "preservation": {
+    "noRawInventoryStored": true,
+    "noPlateOrChassisStored": true,
+    "noAdministrativeDataStored": true,
+    "noEquipmentOrPriceChanges": true,
+    "noDatesInvented": true,
+    "noCoverageTransferredFromMaxDrive20066": true,
+    "noCoverageTransferredFromMaxDrive20100": true,
+    "noAdjacentYear2021_2022ManualUsed": true,
+    "previousRecordCount": 41,
+    "previousRecordsSha256": "23c1f3734bcacf25a1ed99825e7e5b3638dff70eacd9f7bc8ec1cdf74c0143d5",
+    "automationRulesSha256": "0e6a5a194c47660ec72bf4f47bffe8359ce2a2052eb0bd84cbc7e2aa142b78be"
+  }
+}
