@@ -15,11 +15,33 @@ import {
 
 const NewYearContext = createContext(getNewYearState(false, 0));
 
+declare global {
+  interface Window {
+    // Injetado pelo index.php a partir de /campaigns/ano-novo-2027.json.
+    __NETCAR_ANO_NOVO_ENABLED__?: boolean;
+  }
+}
+
+// Estado inicial do interruptor: usa o valor que o servidor já colocou no HTML,
+// para o banner sair na primeira renderização. Sem esse valor (dev, HTML
+// estático), assume ligado; a janela de datas continua valendo e o JSON
+// corrige depois, se responder.
+function readInitialEnabled(): boolean {
+  if (typeof window === "undefined") return true;
+  const injected = window.__NETCAR_ANO_NOVO_ENABLED__;
+  return typeof injected === "boolean" ? injected : true;
+}
+
 export function NewYearProvider({ children }: { children: ReactNode }) {
-  const [state, setState] = useState(() => getNewYearState(false, Date.now()));
+  // O banner precisa existir já na primeira renderização. Se só entrasse depois
+  // do fetch de /campaigns/ano-novo-2027.json, empurraria #conteudo-principal
+  // para baixo após a primeira pintura (CLS ~0,28 no mobile).
+  const [state, setState] = useState(() =>
+    getNewYearState(readInitialEnabled(), Date.now()),
+  );
 
   useEffect(() => {
-    let enabled = false;
+    let enabled = readInitialEnabled();
     let timer: number | undefined;
     let request: AbortController | undefined;
 
@@ -55,12 +77,13 @@ export function NewYearProvider({ children }: { children: ReactNode }) {
           cache: "no-store",
           signal,
         });
-        const config = response.ok ? await response.json() : null;
+        if (!response.ok) return;
+        const config = await response.json();
         if (signal.aborted) return;
         enabled = isNewYearEnabled(config);
       } catch {
-        if (signal.aborted) return;
-        enabled = false;
+        // Falha de rede ou JSON inválido: mantém o último estado conhecido.
+        return;
       }
       update(Date.now());
     };

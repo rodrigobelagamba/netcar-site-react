@@ -1014,6 +1014,22 @@ if ($stockBootstrapScript !== null) {
     $html = str_replace('</body>', "  {$stockBootstrapScript}\n  </body>", $html);
 }
 
+// Interruptor da campanha Ano Novo 2027 já no HTML: o React desenha (ou não) o
+// banner de horários na primeira renderização, sem esperar o fetch do JSON.
+// Sem isso o banner entrava depois da primeira pintura e empurrava o conteúdo
+// (CLS mobile ~0,28 nas páginas de cidade). Arquivo ausente ou inválido: não
+// injeta nada e o React mantém o padrão.
+$newYearConfigFile = __DIR__ . '/campaigns/ano-novo-2027.json';
+if (is_readable($newYearConfigFile)) {
+    $newYearConfig = json_decode((string) @file_get_contents($newYearConfigFile), true);
+    if (is_array($newYearConfig) && isset($newYearConfig['enabled']) && is_bool($newYearConfig['enabled'])) {
+        $newYearFlagScript = '<script>window.__NETCAR_ANO_NOVO_ENABLED__='
+            . ($newYearConfig['enabled'] ? 'true' : 'false')
+            . ';</script>';
+        $html = str_replace('</head>', "  {$newYearFlagScript}\n  </head>", $html);
+    }
+}
+
 header('Content-Type: text/html; charset=UTF-8');
 // O HTML é público e não personalizado. Permite cache de borda curto e
 // revalidação, reduzindo TTFB sem congelar estoque ou metadados.
