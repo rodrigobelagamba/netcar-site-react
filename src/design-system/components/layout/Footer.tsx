@@ -136,14 +136,19 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-[220px_1fr_140px_120px] gap-x-10 gap-y-8 mb-6">
           {/* Coluna 1: Contato & Nethelp */}
           <div className="flex flex-col space-y-6 items-start">
-            <img
-              src={logoNetcar}
-              width={149}
-              height={38}
-              alt="Netcar"
-              className="h-8 w-auto object-contain"
-              loading="lazy"
-            />
+            <div>
+              <img
+                src={logoNetcar}
+                width={149}
+                height={38}
+                alt="Netcar"
+                className="h-8 w-auto object-contain"
+                loading="lazy"
+              />
+              <p className="mt-2 text-sm font-semibold tracking-tight text-[#00616A]">
+                Confiança que roda com você
+              </p>
+            </div>
 
             {whatsapp?.numero && (
               <div>
