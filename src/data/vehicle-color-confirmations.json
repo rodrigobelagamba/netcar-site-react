@@ -3665,6 +3665,84 @@
         "approved": true,
         "publicReference": "netcar-colors-continuous-20261116"
       }
+    },
+    {
+      "id": "color-20261229-20229",
+      "status": "confirmed",
+      "vehicle": {
+        "id": "20229",
+        "brand": "NISSAN",
+        "model": "KICKS EXCLUSIVE",
+        "manufactureYear": 2021,
+        "modelYear": 2022,
+        "engine": "1.6",
+        "transmission": "AUTOMATICO",
+        "fuel": "Flex",
+        "genericColor": "AZUL",
+        "physicalIdentityKey": "4150303327f8285a77154678ae420ee67f36c8a1abe39ff5d1bc00f8cd1a8c63"
+      },
+      "officialName": "Azul Elétrico com teto Preto Premium",
+      "publication": {
+        "approved": true,
+        "publicReference": "netcar-colors-continuous-20261116"
+      },
+      "evidence": {
+        "kind": "owner-confirmation",
+        "publicReference": "owner-confirmacao-unidade-20261229-azul-eletrico-teto-preto-premium",
+        "verifiedAt": "2026-12-29",
+        "verifiedBy": "owner",
+        "catalog": {
+          "brand": "NISSAN",
+          "model": "KICKS EXCLUSIVE",
+          "modelYear": 2022,
+          "engine": "1.6",
+          "transmission": "AUTOMATICO",
+          "fuel": "Flex",
+          "market": "BR",
+          "complete": true,
+          "palette": [
+            {
+              "officialName": "Azul Elétrico",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Azul Elétrico com teto Preto Premium",
+              "genericColor": "AZUL"
+            },
+            {
+              "officialName": "Branco Diamond",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Branco Diamond com teto Preto Premium",
+              "genericColor": "BRANCA"
+            },
+            {
+              "officialName": "Preto Premium",
+              "genericColor": "PRETA"
+            },
+            {
+              "officialName": "Prata Classic",
+              "genericColor": "PRATA"
+            },
+            {
+              "officialName": "Cinza Grafite",
+              "genericColor": "CINZA"
+            },
+            {
+              "officialName": "Vermelho Malbec",
+              "genericColor": "VERMELHA"
+            },
+            {
+              "officialName": "Vermelho Malbec com teto Preto Premium",
+              "genericColor": "VERMELHA"
+            }
+          ],
+          "sourceUrls": [
+            "https://www.nissan-cdn.net/content/dam/Nissan/br/site/veiculos/kicks-my22_5/documentos/FichaTecnica_KicksMY22.pdf"
+          ]
+        }
+      }
     }
   ]
 }
