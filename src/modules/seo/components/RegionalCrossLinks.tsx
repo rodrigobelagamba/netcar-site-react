@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { nearbyPriorityCityPages, regionalInventoryPages } from "@/data/seo";
+import { nearbyPriorityCityPages, regionalInventoryPages } from "@/data/seo/navigation";
 import regionalFocus from "@/data/seo/regional-focus.json";
 
 const introInventorySlugs = new Set(regionalFocus.inventorySlugs.slice(0, 4));

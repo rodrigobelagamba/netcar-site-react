@@ -59,9 +59,11 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
     },
     "@/lib/regionalOffers.mjs": { regionalOffer },
     "@/data/seo": {
-      landingPages: pages,
       getCityPage: (slug: string) =>
         cityPages.find((city) => city.slug === slug),
+    },
+    "@/data/seo/navigation": {
+      landingPages: pages,
       regionalInventoryPages: pages,
       nearbyPriorityCityPages: [],
     },
@@ -75,7 +77,9 @@ function renderCity(citySlug: string, pages = regionalInventoryPages) {
       PortoAlegreStockPreview: () => <section data-test-stock="true" data-porto-alegre />,
     },
     "@/modules/seo/components/RegionalStockPreview": {
-      RegionalStockPreview: () => <section data-test-stock="true" />,
+      RegionalStockPreview: ({ tradeCity }: { tradeCity?: string }) => (
+        <section data-test-stock="true" data-trade-city={tradeCity} />
+      ),
     },
   };
   dependencies["@/components/TradeChangeMention"] = loadComponent("src/components/TradeChangeMention.tsx", dependencies);
@@ -118,6 +122,10 @@ test("city pages move four existing budget/category shortcuts before stock witho
     assert.ok(html.includes(regionalTradeChange.text), city.slug);
     const stockPosition = html.indexOf('data-test-stock="true"');
     assert.equal(html.includes("data-porto-alegre"), city.slug === "porto-alegre");
+    assert.equal(
+      html.includes('data-trade-city="Sapucaia do Sul"'),
+      city.slug === "sapucaia-do-sul",
+    );
     assert.ok(stockPosition > 0, `${city.slug}: stock preview missing`);
     assert.ok(
       html.indexOf(`Atalhos por preço e categoria para ${city.name}`) <
@@ -204,10 +212,13 @@ test("crawler HTML keeps the same shortcut groups and places the compact group b
   }
   assert.doesNotMatch(intro, /<h2|<p>/);
   const introPosition = source.indexOf(
-    '${regionalInventoryHtml(city.name, "intro")}',
+    'const shortcuts = regionalInventoryHtml(city.name, "intro")',
   );
   const stockPosition = source.indexOf('<section id="estoque-regional">');
   assert.ok(introPosition > 0 && introPosition < stockPosition);
+  for (const branch of ['${highlightStock ? shortcuts : ""}', '${highlightStock ? "" : shortcuts}']) {
+    assert.ok(source.indexOf(branch) > introPosition && source.indexOf(branch) < stockPosition);
+  }
   assert.ok(
     source.indexOf("${regionalInventoryHtml(city.name)}") > stockPosition,
   );

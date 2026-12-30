@@ -14,7 +14,7 @@
  * Uso: node scripts/generate-landings.js
  */
 
-import { writeFileSync } from "fs";
+import { readFileSync, writeFileSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { LANDING_PROFILE_TOKENS } from "../src/lib/landingStockCopy.mjs";
@@ -717,6 +717,16 @@ async function main() {
 
   assignRelatedSlugs(landings);
 
+  // Rotas, rodapé e fichas precisam de links e filtros, não dos textos
+  // e FAQs de todas as cidades e de todos os modelos na primeira visita.
+  const cities = JSON.parse(readFileSync(join(dirname(OUT), "cities.json"), "utf-8"));
+  const navigation = {
+    cities: cities.map(({ slug, name, distanceKm, priorityMarket }) =>
+      ({ slug, name, distanceKm, priorityMarket })),
+    landings: landings.map(({ slug, name, type, filters, count, indexable, footerPriority }) =>
+      ({ slug, name, type, filters, count, indexable, footerPriority })),
+  };
+  writeFileSync(join(dirname(OUT), "navigation.json"), JSON.stringify(navigation) + "\n");
   writeFileSync(OUT, JSON.stringify(landings, null, 2) + "\n", "utf-8");
   console.log(
     `Landings geradas: ${landings.length} (${marcas.length} marcas, ${cats.length} categorias, ${MODEL_HUBS.length} modelos, ${landings.filter((landing) => landing.type === "faixa").length} faixas, 1 híbridos) de ${vehicles.length} veículos`,

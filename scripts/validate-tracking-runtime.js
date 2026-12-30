@@ -42,6 +42,8 @@ const context = {
   document: {
     referrer: "https://chatgpt.com/",
     readyState: "loading",
+    addEventListener(name, callback) { listeners.set(name, callback); },
+    removeEventListener(name) { listeners.delete(name); },
     getElementsByTagName: () => [firstScript],
     createElement: () => ({ async: false, src: "", onerror: undefined }),
     querySelector: () => null,
@@ -210,6 +212,54 @@ assert(
   insertedScripts.length === fallbackScriptCount,
   "fallback do GA4 carregou mais de uma vez",
 );
+
+// Primeira intenção comercial antes do load, inclusive quando o app fica
+// oculto para abrir o WhatsApp antes do próximo quadro.
+for (const exit of ["paint", "hidden", "pagehide", "timeout", "revoked"]) {
+  insertedScripts.length = 0;
+  listeners.clear();
+  let frame;
+  storage.set("nc_privacy_consent_v1", "accepted");
+  const page = {
+    ...context,
+    document: { ...context.document, hidden: false },
+    dataLayer: [],
+    fbq: undefined,
+    __netcarAnalyticsLoaded: false,
+    __netcarMetaLoaded: false,
+    requestAnimationFrame(callback) { frame = callback; },
+  };
+  page.window = page;
+  runInNewContext(bootstrap, page);
+  listeners.get("pointerdown")();
+  assert(!listeners.has("click"), "um segundo gesto pode reiniciar as tags");
+  listeners.get("load")();
+  assert(timeoutDelay === 350, "o load substituiu o limite do primeiro gesto");
+  assert(page.__netcarMetaLoaded && page.fbq.queue.some(([op]) => op === "init"),
+    "fila com consentimento precisa aceitar o primeiro contato");
+  page.fbq("track", "Contact");
+  page.dataLayer.push({ event: "whatsapp_click" });
+  assert(insertedScripts.length === 0, "biblioteca inserida durante o gesto");
+  const limit = timeoutCallback;
+  if (exit === "revoked") page.netcarSetPrivacyConsent("essential");
+  if (exit === "pagehide") listeners.get("pagehide")();
+  else if (exit === "hidden") {
+    page.document.hidden = true;
+    listeners.get("visibilitychange")();
+  } else if (exit === "timeout") limit();
+  else {
+    frame();
+    assert(timeoutDelay === 0 && insertedScripts.length === 0, "as tags devem aguardar a pintura");
+    timeoutCallback();
+  }
+  assert(insertedScripts.length === (exit === "revoked" ? 1 : 2), "disparo incorreto: " + exit);
+  frame();
+  limit();
+  assert(insertedScripts.filter(s => s.src.includes("/gtm.js")).length === 1, "GTM duplicado");
+  assert(page.dataLayer.filter(e => e.event === "gtm.js").length === 1, "gtm.start duplicado");
+  assert(page.fbq.queue.filter(([, event]) => event === "Contact").length === 1, "contato duplicado");
+  assert(!listeners.has("pagehide") && !listeners.has("visibilitychange"), "listeners pendentes");
+}
 
 console.log(
   "Tags validadas em runtime: consentimento bloqueia Meta até o aceite, GTM carrega uma vez e GA4 direto fica como fallback.",

@@ -1,9 +1,11 @@
 import type { CitySeoPage, LandingSeoPage } from "../data/seo/types";
 
-export function regionalOffer(city: CitySeoPage, pages: LandingSeoPage[], existingLinks?: string[]): {
+type RegionalLink = Pick<LandingSeoPage, "slug" | "type" | "name" | "filters" | "count" | "indexable">;
+
+export function regionalOffer(city: CitySeoPage, pages: RegionalLink[], existingLinks?: string[]): {
   models: string[];
   names: Record<string, string>;
-  links: LandingSeoPage[];
+  links: RegionalLink[];
   album: {
     title: string;
     href: string;

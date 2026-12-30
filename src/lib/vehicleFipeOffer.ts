@@ -1,4 +1,3 @@
-import reference from "@/data/fipeReference.json";
 import { factoryWarrantyToday, type WarrantyCatalogVehicle } from "./factoryWarranty";
 import { factoryWarrantyVehicleFor } from "./factoryWarrantyStamp";
 
@@ -39,8 +38,6 @@ export interface VehicleFipeOffer {
 
 export const FIPE_STAMP_LABEL = "Abaixo da FIPE";
 
-export const bundledFipeReference = reference as FipeReferenceRegistry;
-
 const MONTH_RE = /^\d{4}-(?:0[1-9]|1[0-2])$/;
 
 /** Valida o registro publicado; um download malformado equivale a registro ausente. */
@@ -60,8 +57,8 @@ export function parseFipeReferenceRegistry(input: unknown): FipeReferenceRegistr
  * atual (America/Sao_Paulo). Carro vendido (preço <= 0) ou sem FIPE nunca recebe.
  */
 export function resolveVehicleFipeOffer(
-  vehicle?: FipeOfferVehicle | null,
-  registry: FipeReferenceRegistry | undefined = bundledFipeReference,
+  vehicle: FipeOfferVehicle | null | undefined,
+  registry: FipeReferenceRegistry | undefined,
   now = Date.now(),
 ): VehicleFipeOffer | undefined {
   if (!vehicle || !registry || !Number.isFinite(now)) return undefined;

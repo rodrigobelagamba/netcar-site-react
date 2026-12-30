@@ -14,13 +14,11 @@ import {
 } from "@/lib/whatsappMessages";
 import { SchemaOrg } from "@/components/seo/SchemaOrg";
 import { PageLoader } from "@/components/layout/PageLoader";
-import citiesJson from "@/data/seo/cities.json";
-import type { CitySeoPage } from "@/data/seo/types";
+import { cityPages as contextualCityPages } from "@/data/seo/navigation";
 import { NotFoundRedirect } from "@/components/NotFoundRedirect";
 import { PrivacyConsent } from "@/components/PrivacyConsent";
 import { NewYearBanner } from "@/features/ano-novo-2027";
 
-const contextualCityPages = citiesJson as CitySeoPage[];
 const getContextualCityPage = (slug: string) =>
   contextualCityPages.find((city) => city.slug === slug);
 

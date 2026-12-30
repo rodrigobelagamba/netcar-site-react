@@ -1,4 +1,4 @@
-import registry from "@/data/factoryWarrantyMatrix.json";
+import { enabled } from "@/data/factoryWarrantyMatrix.json";
 import {
   resolveFactoryWarranty,
   resolveFactoryPowertrainWarranty,
@@ -12,10 +12,9 @@ import {
 } from "./factoryWarrantyPreview";
 import { reconcileFactoryWarrantyVehicle } from "./factoryWarrantyReconciliation";
 
-// Only explicitly reviewed, compatible units can display a warranty.
-export const factoryWarrantyMatrix = registry as FactoryWarrantyMatrix;
-export const isFactoryWarrantyLayoutEnabled =
-  isFactoryWarrantyPreviewEnabled || factoryWarrantyMatrix.enabled;
+// Só a flag visual vem do build. O hook exige o registro publicado e recente
+// para todas as coberturas, sem duplicá-lo no JavaScript de cada visitante.
+export const isFactoryWarrantyLayoutEnabled = isFactoryWarrantyPreviewEnabled || enabled;
 
 type WarrantyStampVehicle = WarrantyCatalogVehicle & {
   factoryWarrantyVehicle?: WarrantyCatalogVehicle | null;
@@ -58,7 +57,7 @@ export function factoryWarrantyVehicleFor(vehicle: WarrantyStampVehicle) {
   return original;
 }
 
-export function factoryWarrantyStampFor(vehicle: WarrantyStampVehicle, matrix = factoryWarrantyMatrix, today?: string) {
+export function factoryWarrantyStampFor(vehicle: WarrantyStampVehicle, matrix: FactoryWarrantyMatrix, today?: string) {
   const original = factoryWarrantyVehicleFor(vehicle);
   if (!original) return undefined;
   const preview = factoryWarrantyPreviewFor(original, matrix);
@@ -69,7 +68,7 @@ export function factoryWarrantyStampFor(vehicle: WarrantyStampVehicle, matrix = 
 }
 
 /** Prazo revisado de motor/câmbio; não substitui a garantia básica do veículo. */
-export function factoryPowertrainStampFor(vehicle: WarrantyStampVehicle, matrix = factoryWarrantyMatrix, today?: string) {
+export function factoryPowertrainStampFor(vehicle: WarrantyStampVehicle, matrix: FactoryWarrantyMatrix, today?: string) {
   const original = factoryWarrantyVehicleFor(vehicle);
   if (!original) return undefined;
   const reconciled = reconcileFactoryWarrantyVehicle(original, matrix, today);
@@ -78,7 +77,7 @@ export function factoryPowertrainStampFor(vehicle: WarrantyStampVehicle, matrix 
 }
 
 /** A cobertura restrita nunca substitui o resultado/rótulo da garantia geral. */
-export function factoryTractionBatteryStampFor(vehicle: WarrantyStampVehicle, matrix = factoryWarrantyMatrix, today?: string) {
+export function factoryTractionBatteryStampFor(vehicle: WarrantyStampVehicle, matrix: FactoryWarrantyMatrix, today?: string) {
   const original = factoryWarrantyVehicleFor(vehicle);
   if (!original) return undefined;
   const reconciled = reconcileFactoryWarrantyVehicle(original, matrix, today);

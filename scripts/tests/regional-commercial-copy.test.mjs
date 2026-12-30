@@ -7,16 +7,17 @@ const cities = JSON.parse(
 );
 
 const focusCities = [
-  { slug: "canoas", intent: "Seminovos", name: "Canoas" },
-  { slug: "sapucaia-do-sul", intent: "Revenda de carros usados", name: "Sapucaia do Sul" },
-  { slug: "sao-leopoldo", intent: "Seminovos", name: "São Leopoldo" },
+  { slug: "canoas", intent: "Revenda de carros e seminovos perto de", name: "Canoas" },
+  { slug: "sapucaia-do-sul", intent: "Revenda de carros usados para", name: "Sapucaia do Sul" },
+  { slug: "sao-leopoldo", intent: "Revenda de carros e seminovos para", name: "São Leopoldo" },
+  { slug: "porto-alegre", intent: "Revenda de carros e seminovos para", name: "Porto Alegre" },
 ];
 
 test("regional titles match the observed buying intent without claiming a local branch", () => {
   for (const { slug, intent, name } of focusCities) {
     const city = cities.find((item) => item.slug === slug);
     assert.ok(city, `Existing city route missing: ${slug}`);
-    const heading = slug === "sapucaia-do-sul" ? `${intent} para ${name}` : `${intent} perto de ${name}`;
+    const heading = `${intent} ${name}`;
     assert.ok(city.title.startsWith(heading));
     assert.equal(city.h1, heading);
     assert.match(city.title, / \| Netcar$/);
@@ -42,6 +43,14 @@ test("Sapucaia helps plan an integrated-store visit instead of promising a fixed
   assert.match(visit.a, /endereço de Esteio/);
   assert.match(city.intro, /estoque das duas lojas/);
   assert.match(city.intro, /usado na troca/);
+  assert.match(city.paragraphs.join(" "), /Dar meu usado na troca.*modelo e o ano.*proposta depende de vistoria/);
+});
+
+test("Porto Alegre explains how to check two cars in Esteio without promising a reservation", () => {
+  const city = cities.find((item) => item.slug === "porto-alegre");
+  assert.match(city.description, /até dois seminovos.*WhatsApp.*disponibilidade/);
+  assert.match(city.intro, /até dois carros/);
+  assert.ok(city.faq.some(({ a }) => /Selecionar para visita.*não reserva/.test(a)));
 });
 
 test("focused regional pages retain city-specific routes and the original buying/selling separation", () => {
@@ -49,6 +58,7 @@ test("focused regional pages retain city-specific routes and the original buying
     canoas: "Marechal Rondon",
     "sapucaia-do-sul": "Capão da Cruz",
     "sao-leopoldo": "Feitoria",
+    "porto-alegre": "Centro Histórico",
   };
   for (const { slug, name } of focusCities) {
     const city = cities.find((item) => item.slug === slug);

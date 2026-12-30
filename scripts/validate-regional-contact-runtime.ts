@@ -78,9 +78,11 @@ function createHarness(path: string, apiData: ApiData, routePath = pagePath) {
       useVehiclesQuery: () => ({ data: [] }),
     },
     "@/design-system/components/patterns/VehicleCard": {
-      VehicleCard: "vehicle-card",
+      VehicleCardStatic: "vehicle-card",
     },
     "@/lib/regionalOffers.mjs": { regionalStock },
+    "@/lib/stockPriceSelection.mjs": { verifiedStock: () => [] },
+    "./RegionalVehicleContact": { RegionalVehicleTrade: "regional-trade" },
     "@/lib/homeStock": { isAvailableHomeStockVehicle: () => true },
     "@/lib/showroomStock": {
       sortShowroomVehicles: (vehicles: unknown[]) => vehicles,

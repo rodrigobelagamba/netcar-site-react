@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
-import { priorityCityPages } from "@/data/seo";
+import { priorityCityPages } from "@/data/seo/navigation";
 
 /**
  * Links da home para as páginas-cidade prioritárias. A home é a página com

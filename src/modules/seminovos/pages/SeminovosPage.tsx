@@ -4,13 +4,12 @@ import {
   useEffect,
   useLayoutEffect,
   useRef,
-  Fragment,
 } from "react";
 import { Link, useSearch, useNavigate } from "@tanstack/react-router";
 import { useVehiclesQuery } from "@/catalog/queries/useVehiclesQuery";
 import { useAllStockDataQuery } from "@/catalog/queries/useStockQuery";
 import { useWhatsAppQuery } from "@/catalog/queries/useSiteQuery";
-import { VehicleCardStatic } from "@/design-system/components/patterns/VehicleCard";
+import { StockVehicleGrid } from "../components/StockVehicleGrid";
 import { AutocompleteSelect } from "@/design-system/components/ui/AutocompleteSelect";
 import { ChevronDown, Filter, MessageCircle, ShieldCheck, X } from "lucide-react";
 import { useMetaTags } from "@/hooks/useMetaTags";
@@ -28,7 +27,7 @@ import {
 } from "@/lib/whatsappMessages";
 import { trackStockFilterApply } from "@/lib/analytics";
 import { resolvedVehicleCategory } from "@/lib/vehicleCategory";
-import { landingPages } from "@/data/seo";
+import { landingPages } from "@/data/seo/navigation";
 import {
   sortShowroomVehicles,
   type ShowroomSortOption,
@@ -640,19 +639,19 @@ export function SeminovosPage() {
 
   // Suggestions must respect applied filters, without filtering out incomplete
   // free-text fragments before they can be completed.
-  const structuredVehicles = useMemo(() => {
+  const filtered = useMemo(() => {
     if (!vehicles) return [];
 
-    let filtered = [...vehicles];
+    let matches = vehicles;
 
-    if (search.disponiveis === "1") filtered = filtered.filter(isAvailableVehicle);
+    if (search.disponiveis === "1") matches = matches.filter(isAvailableVehicle);
     if (isAutomaticFamilyFilter(search.cambio)) {
-      filtered = filtered.filter((vehicle) => isAutomaticTransmission(vehicle.cambio));
+      matches = matches.filter((vehicle) => isAutomaticTransmission(vehicle.cambio));
     }
     // Filtro por categoria (fallback caso a API não filtre corretamente)
     if (search.categoria) {
       const categoriaUpper = search.categoria.toUpperCase();
-      filtered = filtered.filter((vehicle) => {
+      matches = matches.filter((vehicle) => {
         const vehicleCategoria = resolvedVehicleCategory(vehicle);
         return vehicleCategoria === categoriaUpper;
       });
@@ -663,7 +662,7 @@ export function SeminovosPage() {
         .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toUpperCase();
-      filtered = filtered.filter(
+      matches = matches.filter(
         (vehicle) =>
           String(vehicle.combustivel || "")
             .normalize("NFD")
@@ -672,17 +671,23 @@ export function SeminovosPage() {
       );
     }
 
-    return filtered;
+    return matches;
   }, [vehicles, search.categoria, search.cambio, search.combustivel, search.disponiveis]);
 
-  const filteredAndSortedVehicles = useMemo(() => {
-    const filtered = search.busca
-      ? structuredVehicles.filter((vehicle) =>
+  // A busca livre só elimina itens. Reaproveite a ordem entre termos sem
+  // mudar a ordem original usada para sugerir marcas e modelos.
+  const sortedVehicles = useMemo(
+    () => sortShowroomVehicles(filtered, sortBy),
+    [filtered, sortBy],
+  );
+  const filteredAndSortedVehicles = useMemo(
+    () => search.busca
+      ? sortedVehicles.filter((vehicle) =>
           matchesVehicleSearch(vehicle, parsedStockSearch),
         )
-      : structuredVehicles;
-    return sortShowroomVehicles(filtered, sortBy);
-  }, [structuredVehicles, sortBy, search.busca, parsedStockSearch]);
+      : sortedVehicles,
+    [sortedVehicles, search.busca, parsedStockSearch],
+  );
 
   // Registra a quantidade somente quando a URL e a consulta já refletem os
   // filtros recém-aplicados, evitando enviar a contagem do resultado anterior.
@@ -777,11 +782,6 @@ export function SeminovosPage() {
     };
   }, [vehicles, appliedFiltersCount, search.busca]);
 
-  // Insere a ajuda depois de duas linhas completas, sem abrir lacunas no grid.
-  const midGridBreak = stockLayout.compact ? 6 : stockLayout.columns * 2;
-  const showMidGridBanner =
-    displayVehicles.length > midGridBreak + stockLayout.columns;
-
   // Anos para o dropdown (do mais recente para o mais antigo)
   const sortedYears = useMemo(() => {
     if (!years || years.length === 0) return [];
@@ -813,7 +813,7 @@ export function SeminovosPage() {
 
   // Contagem ao vivo para o botão do painel de filtros quando o estoque completo está disponível.
   const draftPreviewCount = useMemo(() => {
-    if (appliedFiltersCount > 0 || !vehicles || vehicles.length === 0) return null;
+    if (!areFiltersVisible || appliedFiltersCount > 0 || !vehicles?.length) return null;
     const minP = parseNumericPriceInput(precoMin);
     const maxP = parseNumericPriceInput(precoMax);
     const minY = anoMin ? Number(anoMin) : null;
@@ -843,6 +843,7 @@ export function SeminovosPage() {
       return true;
     }).length;
   }, [
+    areFiltersVisible,
     appliedFiltersCount,
     vehicles,
     marca,
@@ -1057,7 +1058,7 @@ export function SeminovosPage() {
             value={search.busca || ""}
             resetKey={stockFilterSignature(search)}
             onChange={handleStockSearch}
-            vehicles={structuredVehicles}
+            vehicles={filtered}
           />
           <div className="flex items-center justify-between gap-2 sm:shrink-0">
             <button
@@ -1162,6 +1163,7 @@ export function SeminovosPage() {
             }
           }}
         >
+          {areFiltersVisible && (
           <div className="max-h-[85vh] overflow-y-auto rounded-t-2xl border border-[#00283C]/10 bg-bg p-5 shadow-2xl sm:max-h-none sm:overflow-visible sm:rounded-2xl sm:shadow-sm">
             <div className="mb-4 flex items-center justify-between gap-3">
               <h2 className="text-sm font-bold text-fg">Filtros avançados</h2>
@@ -1343,6 +1345,7 @@ export function SeminovosPage() {
               </button>
             </div>
           </div>
+          )}
         </div>
 
         <div className="mb-2">
@@ -1519,56 +1522,15 @@ export function SeminovosPage() {
                 </div>
               )}
 
-              <div
-                className="grid grid-cols-2 items-stretch gap-2 md:gap-6 lg:grid-cols-3 lg:gap-8 xl:grid-cols-4 xl:gap-8 2xl:grid-cols-5"
-                style={{ overflow: "visible" }}
-              >
-                {displayVehicles.map((vehicle, index) => (
-                  <Fragment key={vehicle.id}>
-                    <VehicleCardStatic
-                      id={vehicle.id}
-                      warrantyVehicle={vehicle}
-                      name={vehicle.modelo || vehicle.name}
-                      price={vehicle.price || 0}
-                      valor_formatado={vehicle.valor_formatado}
-                      preco_com_troca={vehicle.preco_com_troca}
-                      preco_com_troca_formatado={
-                        vehicle.preco_com_troca_formatado
-                      }
-                      year={vehicle.year || new Date().getFullYear()}
-                      anoFabricacao={vehicle.anoFabricacao}
-                      km={vehicle.km || 0}
-                      images={vehicle.images || vehicle.fotos || []}
-                      imagens_site={vehicle.imagens_site}
-                      marca={vehicle.marca}
-                      modelo={vehicle.modelo}
-                      combustivel={vehicle.combustivel}
-                      cambio={vehicle.cambio}
-                      potencia={vehicle.potencia}
-                      pdf={vehicle.pdf}
-                      pdf_url={vehicle.pdf_url}
-                      diferenciais={vehicle.diferenciais}
-                      delay={index}
-                      fastAnimation={index >= midGridBreak}
-                      showWhatsAppInterest
-                      whatsAppSource="seminovos_grid"
-                      whatsAppNumber={whatsAppNumber}
-                      compact={stockLayout.compact}
-                      preserveShowroomPosition
-                    />
-                    {showMidGridBanner && index + 1 === midGridBreak && (
-                      <div className="col-span-full my-2 md:my-0">
-                        <SeminovosWhatsAppHelpPanel
-                          stockHelpHref={seminovosWhatsAppHref}
-                          hasFilters={hasFilterParams}
-                          filterSummary={filterSummaryText}
-                          variant="inline"
-                        />
-                      </div>
-                    )}
-                  </Fragment>
-                ))}
-              </div>
+              <StockVehicleGrid
+                vehicles={displayVehicles}
+                compact={stockLayout.compact}
+                columns={stockLayout.columns}
+                whatsAppNumber={whatsAppNumber}
+                stockHelpHref={seminovosWhatsAppHref}
+                hasFilters={hasFilterParams}
+                filterSummary={filterSummaryText}
+              />
             </>
           )}
         </div>

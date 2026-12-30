@@ -4,7 +4,11 @@ import { Link } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import { useVehiclesQuery } from "@/catalog/queries/useVehiclesQuery";
-import { VehicleCard } from "@/design-system/components/patterns/VehicleCard";
+import { useWhatsAppQuery } from "@/catalog/queries/useSiteQuery";
+import { DEFAULT_SALES_WHATSAPP } from "@/lib/whatsappMessages";
+import { verifiedStock } from "@/lib/stockPriceSelection.mjs";
+import { RegionalVehicleTrade } from "./RegionalVehicleContact";
+import { VehicleCardStatic } from "@/design-system/components/patterns/VehicleCard";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
 import { isAvailableHomeStockVehicle } from "@/lib/homeStock";
 import { sortShowroomVehicles } from "@/lib/showroomStock";
@@ -18,6 +22,7 @@ type RegionalStockPreviewProps = {
   stockSearch?: StockSearch;
   moreLabel?: string;
   localModels?: string[];
+  tradeCity?: string;
   filter?: (vehicle: Vehicle) => boolean;
 };
 
@@ -30,31 +35,35 @@ export function RegionalStockPreview({
   moreLabel = "Ver mais carros",
   filter,
   localModels,
+  tradeCity,
 }: RegionalStockPreviewProps) {
-  const {
-    data: vehicles,
-    isLoading,
-    isError,
-    isFetching,
-    refetch,
-  } = useVehiclesQuery({ fetchAll: true }, { refreshImmediately: true });
-  const list = useMemo(
-    () => {
-      const ordered = sortShowroomVehicles(
-        (isError ? [] : (vehicles ?? [])).filter(
-          (vehicle) =>
-            isAvailableHomeStockVehicle(vehicle) &&
-            (!filter || filter(vehicle)),
-        ),
-        "recomendados",
-      );
-      return (localModels ? regionalStock(ordered, localModels) : ordered).slice(0, limit);
-    },
-    [vehicles, isError, limit, filter, localModels],
+  const stock = useVehiclesQuery(
+    { fetchAll: true },
+    { refreshImmediately: true },
   );
+  const { isLoading, isError, isFetching, refetch } = stock;
+  const vehicles = tradeCity ? verifiedStock(stock) : stock.data;
+  const { data: whatsapp } = useWhatsAppQuery();
+  const phone = whatsapp?.numero?.trim() || DEFAULT_SALES_WHATSAPP;
+  const list = useMemo(() => {
+    const ordered = sortShowroomVehicles(
+      (isError ? [] : (vehicles ?? [])).filter(
+        (vehicle) =>
+          isAvailableHomeStockVehicle(vehicle) && (!filter || filter(vehicle)),
+      ),
+      "recomendados",
+    );
+    return (localModels ? regionalStock(ordered, localModels) : ordered).slice(
+      0,
+      limit,
+    );
+  }, [vehicles, isError, limit, filter, localModels]);
   const hasStockData = Array.isArray(vehicles);
   const waitingForStock =
-    !isError && (isLoading || (isFetching && list.length === 0));
+    !isError &&
+    (isLoading ||
+      (isFetching && list.length === 0) ||
+      (Boolean(tradeCity) && !hasStockData));
 
   const moreCarsBtn = (
     <div className="mt-10 flex justify-center">
@@ -113,31 +122,46 @@ export function RegionalStockPreview({
         {list.length > 0 && (
           <>
             <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-              {list.map((vehicle, index) => (
-                <VehicleCard
-                  key={vehicle.id}
-                  id={vehicle.id}
-                  warrantyVehicle={vehicle}
-                  name={vehicle.modelo || vehicle.name}
-                  price={vehicle.price || 0}
-                  valor_formatado={vehicle.valor_formatado}
-                  year={vehicle.year || new Date().getFullYear()}
-                  anoFabricacao={vehicle.anoFabricacao}
-                  km={vehicle.km || 0}
-                  images={vehicle.images || vehicle.fotos || []}
-                  imagens_site={vehicle.imagens_site}
-                  marca={vehicle.marca}
-                  modelo={vehicle.modelo}
-                  placa={vehicle.placa}
-                  potencia={vehicle.potencia}
-                  pdf={vehicle.pdf}
-                  pdf_url={vehicle.pdf_url}
-                  diferenciais={vehicle.diferenciais}
-                  showWhatsAppInterest
-                  whatsAppSource="regional_stock"
-                  delay={index}
-                />
-              ))}
+              {list.map((vehicle, index) => {
+                const card = (
+                  <VehicleCardStatic
+                    key={vehicle.id}
+                    id={vehicle.id}
+                    warrantyVehicle={vehicle}
+                    name={vehicle.modelo || vehicle.name}
+                    price={vehicle.price || 0}
+                    valor_formatado={vehicle.valor_formatado}
+                    year={vehicle.year || new Date().getFullYear()}
+                    anoFabricacao={vehicle.anoFabricacao}
+                    km={vehicle.km || 0}
+                    images={vehicle.images || vehicle.fotos || []}
+                    imagens_site={vehicle.imagens_site}
+                    marca={vehicle.marca}
+                    modelo={vehicle.modelo}
+                    placa={vehicle.placa}
+                    potencia={vehicle.potencia}
+                    pdf={vehicle.pdf}
+                    pdf_url={vehicle.pdf_url}
+                    diferenciais={vehicle.diferenciais}
+                    showWhatsAppInterest
+                    showDetailsLink={Boolean(tradeCity)}
+                    whatsAppNumber={phone}
+                    whatsAppSource="regional_stock"
+                    delay={index}
+                  />
+                );
+                if (!tradeCity) return card;
+                return (
+                  <div key={vehicle.id} className="flex min-w-0 flex-col">
+                    <div className="flex-1">{card}</div>
+                    <RegionalVehicleTrade
+                      vehicle={vehicle}
+                      city={tradeCity}
+                      phone={phone}
+                    />
+                  </div>
+                );
+              })}
             </div>
           </>
         )}

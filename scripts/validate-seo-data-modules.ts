@@ -10,7 +10,10 @@ import {
   getBlogPost,
   contentPages,
   getContentPage,
+  cityPages,
+  landingPages,
 } from "../src/data/seo/index";
+import * as navigation from "../src/data/seo/navigation";
 import * as blogModule from "../src/data/seo/blog";
 import * as contentModule from "../src/data/seo/content";
 import type { BlogPost, ContentSeoPage } from "../src/data/seo/types";
@@ -23,6 +26,18 @@ function readData<T>(name: string): T {
     ),
   ) as T;
 }
+
+// Qualquer link, ordem ou filtro perdido na projeção leve muda a navegação.
+assert.deepEqual(navigation.cityPages, cityPages.map(
+  ({ slug, name, distanceKm, priorityMarket }) => ({
+    slug, name, distanceKm,
+    ...(priorityMarket === undefined ? {} : { priorityMarket }),
+  }),
+));
+assert.deepEqual(navigation.landingPages, landingPages.map(
+  ({ slug, name, type, filters, count, indexable, footerPriority }) =>
+    ({ slug, name, type, filters, count, indexable, footerPriority }),
+));
 
 const manualPosts = readData<BlogPost[]>("blog-posts");
 const autoPosts = readData<BlogPost[]>("blog-auto");

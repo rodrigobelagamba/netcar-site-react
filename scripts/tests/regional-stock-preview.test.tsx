@@ -9,6 +9,8 @@ import ts from "typescript";
 import type { Vehicle } from "../../src/catalog/endpoints/vehicles";
 import { isAvailableHomeStockVehicle } from "../../src/lib/homeStock";
 import { sortShowroomVehicles } from "../../src/lib/showroomStock";
+import * as whatsappMessages from "../../src/lib/whatsappMessages";
+import { vehicleWhatsAppRef } from "../../src/lib/vehicleWhatsAppRef";
 import { emptySeminovosSearch } from "../../src/lib/seminovos-search";
 
 import { loadLandingFilters } from "./helpers/landing-filters.mjs";
@@ -49,10 +51,26 @@ function renderPreview(
 ) {
   const calls: unknown[][] = [];
   let retryCount = 0;
+  let ids: string[] = [];
+  const opened: { url: string; params: Record<string, string> }[] = [];
+  const actions: string[] = [];
   const dependencies: Record<string, unknown> = {
-    react: { ...React, useMemo: (calculate: () => unknown) => calculate() },
+    react: {
+      ...React,
+      useMemo: (calculate: () => unknown) => calculate(),
+      useState: () => [ids, (next: string[]) => { ids = next; }],
+    },
+    "@/lib/whatsappMessages": whatsappMessages,
+    "@/lib/vehicleWhatsAppRef": { vehicleWhatsAppRef },
+    "@/catalog/queries/useSiteQuery": {
+      useWhatsAppQuery: () => ({ data: { numero: "(51) 99999-0000" } }),
+    },
+    "@/lib/analytics": {
+      trackRegionalCtaClick: (action: string) => actions.push(action),
+      openWhatsApp: (url: string, params: Record<string, string>) => opened.push({ url, params }),
+    },
     "react/jsx-runtime": jsxRuntime,
-    "lucide-react": { ArrowRight: "svg" },
+    "lucide-react": { ArrowRight: "svg", MessageCircle: "svg" },
     "@tanstack/react-router": {
       Link: ({ children, to, search, ...rest }: any) => (
         <a href={to} data-test-search={JSON.stringify(search)} {...rest}>
@@ -77,7 +95,7 @@ function renderPreview(
       },
     },
     "@/design-system/components/patterns/VehicleCard": {
-      VehicleCard: ({ id, price, year, km, whatsAppSource, showWhatsAppInterest }: any) => (
+      VehicleCardStatic: ({ id, price, year, km, whatsAppSource, showWhatsAppInterest }: any) => (
         <article
           data-vehicle-id={id}
           data-price={price}
@@ -90,46 +108,57 @@ function renderPreview(
     },
     "@/lib/seminovos-search": { emptySeminovosSearch },
     "@/lib/homeStock": { isAvailableHomeStockVehicle },
-    "@/data/seo": { matchesLandingFilters },
+    "@/data/seo/filters": { matchesLandingFilters },
     "@/lib/regionalOffers.mjs": { regionalStock },
     "@/lib/portoAlegreStock.mjs": { selectPortoAlegreStock },
     "@/lib/stockPriceSelection.mjs": { priceSelectionSearch, verifiedStock },
     "@/lib/showroomStock": { sortShowroomVehicles },
   };
-  const source = readFileSync(
-    new URL(
-      `../../src/modules/seo/components/${component}.tsx`,
-      import.meta.url,
-    ),
-    "utf8",
-  );
-  const { outputText } = ts.transpileModule(source, {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-      jsx: ts.JsxEmit.ReactJSX,
-    },
-  });
-  const exports: Record<string, any> = {};
-  runInNewContext(outputText, {
-    exports,
-    require: (name: string) => {
-      assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
-      return dependencies[name];
-    },
-  });
-  const element = exports[component](props);
+  function load(name: string) {
+    const source = readFileSync(
+      new URL(`../../src/modules/seo/components/${name}.tsx`, import.meta.url),
+      "utf8",
+    );
+    const { outputText } = ts.transpileModule(source, {
+      compilerOptions: {
+        module: ts.ModuleKind.CommonJS,
+        target: ts.ScriptTarget.ES2020,
+        jsx: ts.JsxEmit.ReactJSX,
+      },
+    });
+    const exports: Record<string, any> = {};
+    runInNewContext(outputText, {
+      exports,
+      FormData: class {
+        constructor(private fields: Record<string, string>) {}
+        get(key: string) { return this.fields[key]; }
+      },
+      require: (name: string) => {
+        assert.ok(name in dependencies, `Unexpected dependency: ${name}`);
+        return dependencies[name];
+      },
+    });
+    return exports;
+  }
+  const contacts = load("RegionalVehicleContact");
+  dependencies["./RegionalVehicleContact"] = contacts;
+  const render = load(component)[component];
+  const element = render(props);
   return {
     html: renderToStaticMarkup(element),
     element,
     calls,
+    contacts,
+    opened,
+    actions,
+    rerender: () => render(props),
     get retryCount() {
       return retryCount;
     },
   };
 }
 
-function findElement(node: React.ReactNode, type: string): any {
+function findElement(node: React.ReactNode, type: React.ElementType): any {
   if (!React.isValidElement<Record<string, any>>(node)) return undefined;
   if (node.type === type) return node;
   for (const child of React.Children.toArray(node.props.children)) {
@@ -265,6 +294,86 @@ test("Porto Alegre separates fresh, unavailable and partial inventory from unver
   assert.equal(failed.retryCount, 1);
 });
 
+test("Sapucaia carries the chosen car, optional trade details and masked plate only into WhatsApp", () => {
+  const car = { ...vehicle("71", "ARGO"), placa: "ABC1D23" };
+  const state = { data: [car, vehicle("72", "VENDIDO", 0)] };
+  const props = { tradeCity: "Sapucaia do Sul" };
+  const preview = renderPreview(state, props);
+  assert.equal(preview.html.match(/Dar meu usado na troca/g)?.length, 1);
+  assert.doesNotMatch(renderPreview(state).html, /Dar meu usado na troca/);
+  assert.doesNotMatch(renderPreview({ ...state, dataUpdatedAt: 0 }, props).html, /Dar meu usado na troca/);
+  const trade = findElement(preview.element, preview.contacts.RegionalVehicleTrade);
+  const form = findElement(trade.type(trade.props), "form");
+  assert.equal(preview.opened.length, 0);
+  for (const fields of [{ modelo: " Onix LT ", ano: "2021" }, {}]) {
+    form.props.onSubmit({ preventDefault() {}, currentTarget: fields });
+  }
+  assert.deepEqual(preview.actions, ["stock_trade_whatsapp", "stock_trade_whatsapp"]);
+  assert.equal(preview.opened.length, 2);
+  for (const [i, opening] of preview.opened.entries()) {
+    const url = new URL(opening.url);
+    assert.equal(url.pathname, "/5551999990000");
+    const body = url.searchParams.get("text")!;
+    assert.ok(body.startsWith(whatsappMessages.SITE_WHATSAPP_PREFIX));
+    assert.match(body, /TEST ARGO 2024\nPlaca: ABC-XX23/);
+    assert.match(body, /Página consultada: Sapucaia do Sul/);
+    assert.doesNotMatch(body, /ABC1D23|VENDIDO|moro em/);
+    assert.equal(body.includes("Meu usado: Onix LT 2021"), i === 0);
+    assert.deepEqual({ ...opening.params }, {
+      source: "regional_stock", intent: "trade_in", vehicleId: "71", vehicleName: "TEST ARGO 2024",
+    });
+  }
+});
+
+test("Porto Alegre limits the visit to two distinct cars and resolves the current selection on refresh", () => {
+  const first = { ...vehicle("1", "ARGO", 45000), placa: "ABC1D23" };
+  const second = { ...vehicle("2", "KICKS", 75000), cambio: "CVT", placa: "XYZ4T56" };
+  const third = { ...vehicle("3", "CRETA", 82000), categoria: "SUV" };
+  const state: QueryState = { data: [first, second, third] };
+  const preview = renderPreview(state, {}, "PortoAlegreStockPreview");
+  const current = () => renderToStaticMarkup(preview.rerender());
+  const press = (node: React.ReactNode, model: string): boolean => {
+    if (!React.isValidElement<Record<string, any>>(node)) return false;
+    if (node.type === "button" && node.props["aria-label"]?.includes(model)) {
+      node.props.onClick();
+      return true;
+    }
+    return React.Children.toArray(node.props.children).some((item) => press(item, model));
+  };
+  const contact = () => {
+    const element = findElement(preview.rerender(), preview.contacts.PortoAlegreVisit);
+    const link = findElement(element.type(element.props), "a").props;
+    assert.equal(link["data-wa-source"], "regional_stock");
+    assert.equal(link["data-wa-intent"], "schedule_visit");
+    assert.equal(link.onClick, undefined);
+    const url = new URL(link.href);
+    assert.equal(url.pathname, "/5551999990000");
+    const body = url.searchParams.get("text")!;
+    assert.ok(body.startsWith(whatsappMessages.SITE_WHATSAPP_PREFIX));
+    assert.match(body, /Porto Alegre.*disponibilidade.*visita em Esteio/);
+    assert.doesNotMatch(body, /ABC1D23|XYZ4T56|moro em/);
+    return { link, body };
+  };
+  assert.doesNotMatch(preview.html, /stock_visit/);
+  assert.ok(press(preview.element, "ARGO"));
+  assert.match(contact().body, /TEST ARGO 2024\nPlaca: ABC-XX23/);
+  assert.equal(contact().link["data-regional-action"], "stock_visit_single");
+  assert.ok(press(preview.rerender(), "KICKS"));
+  assert.equal(press(preview.rerender(), "CRETA"), false);
+  assert.equal(contact().link["data-regional-action"], "stock_visit_pair");
+  assert.match(contact().body, /ARGO.*ABC-XX23.*KICKS.*XYZ-XX56/s);
+  assert.equal(current().match(/id="visita-selecionada"/g)?.length, 1);
+  assert.ok(press(preview.rerender(), "KICKS"));
+  assert.doesNotMatch(contact().body, /KICKS/);
+  assert.ok(press(preview.rerender(), "CRETA"));
+  state.data = [{ ...first, price: 0 }, { ...third, modelo: "CRETA ATUAL" }];
+  assert.equal(contact().link["data-wa-vehicle-id"], "3");
+  assert.match(contact().body, /CRETA ATUAL/);
+  assert.doesNotMatch(contact().body, /ARGO|KICKS/);
+  state.isError = true;
+  assert.doesNotMatch(current(), /stock_visit|Selecionar para visita/);
+});
+
 test("regional focus preserves existing markets and resolves every unique city slug", () => {
   const focus = JSON.parse(
     readFileSync(
@@ -298,7 +407,7 @@ test("regional focus preserves existing markets and resolves every unique city s
     "utf8",
   );
   const runtime = readFileSync(
-    new URL("../../src/data/seo/index.ts", import.meta.url),
+    new URL("../../src/data/seo/navigation.ts", import.meta.url),
     "utf8",
   );
   assert.match(

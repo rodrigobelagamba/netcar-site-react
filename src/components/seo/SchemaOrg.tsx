@@ -1,9 +1,6 @@
 import { useEffect } from "react";
-import citiesJson from "@/data/seo/cities.json";
-import type { CitySeoPage } from "@/data/seo/types";
+import { cityPages } from "@/data/seo/navigation";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
-
-const cityPages = citiesJson as CitySeoPage[];
 
 const openingHours = [
   {

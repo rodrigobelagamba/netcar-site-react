@@ -169,15 +169,18 @@ const normalize = (value: string) =>
     .replace(/\s+/g, " ")
     .toUpperCase();
 /** Coverage dates follow the dealership's civil day, including year rollover. */
+// Cada card consulta esta data em vários gates. Reuse o formatador sem
+// congelar o dia na virada do mês ou na reativação de uma aba.
+const warrantyDateFormat = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "America/Sao_Paulo",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
 export function factoryWarrantyToday(date = new Date()): string {
   const parts = Object.fromEntries(
-    new Intl.DateTimeFormat("en-CA", {
-      timeZone: "America/Sao_Paulo",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    })
-      .formatToParts(date)
+    warrantyDateFormat.formatToParts(date)
       .map((part) => [part.type, part.value]),
   );
   return `${parts.year}-${parts.month}-${parts.day}`;

@@ -9,7 +9,7 @@ import {
   useScheduleQuery,
 } from "@/catalog";
 import { formatWhatsAppNumber, buildLojaMapsUrl } from "@/lib/formatters";
-import { priorityCityPages, priorityLandingPages } from "@/data/seo";
+import { priorityCityPages, priorityLandingPages } from "@/data/seo/navigation";
 import { emptySeminovosSearch } from "@/lib/seminovos-search";
 import logoNetcar from "@/assets/images/logo-netcar.png";
 import { NewYearHoursNote } from "@/features/ano-novo-2027";

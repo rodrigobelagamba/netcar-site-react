@@ -99,7 +99,8 @@ import { buildVehicleEditorialSummary } from "../lib/vehicleEditorialSummary";
 import { buildVehicleHeroGallery, type HeroGallerySlide } from "../lib/vehicleHeroGallery";
 import { ProvenanceSealBadge } from "../components/ProvenanceSealBadge";
 import { SHOW_CAMPAIGN_STAMP } from "@/config/features";
-import { landingPages, matchesLandingFilters } from "@/data/seo";
+import { matchesLandingFilters } from "@/data/seo/filters";
+import { landingPages } from "@/data/seo/navigation";
 import {
   buildVehicleHighlights,
   getVehicleHeroEquipmentLabels,
@@ -113,6 +114,7 @@ import {
   hasVehicleIcheck,
 } from "@/lib/vehicleMerchandising";
 import { VehicleHeroSpecs } from "../components/VehicleHeroSpecs";
+import { VehicleWhatsAppShortcuts } from "../components/VehicleWhatsAppShortcuts";
 import { VehicleVideoLink } from "../components/VehicleVideoLink";
 import { CustomerDeliveriesCallout } from "../components/CustomerDeliveriesCallout";
 import { selectVehicleInstagramVideo } from "../lib/vehicleInstagramVideos";
@@ -641,11 +643,11 @@ function ContactButton({
     if (activeTab === "financiar") {
       const entradaText =
         downPayment > 0
-          ? `entrada de ${formatShortBRL(downPayment)}`
+          ? `com entrada de ${formatShortBRL(downPayment)}`
           : "sem entrada";
       return withVehicleRef(
         siteWhatsAppMessage(
-          `quero consultar o valor real da parcela nos bancos parceiros para o ${label}, com ${entradaText} em ${months}x.`,
+          `quero consultar a parcela do ${label} em ${months}x, ${entradaText}.`,
         ),
         waRef,
       );
@@ -760,7 +762,7 @@ function ContactButton({
 
   const ctaLabel =
     activeTab === "financiar"
-      ? "Consultar parcela nos bancos no WhatsApp"
+      ? "Consultar parcela no WhatsApp"
       : activeTab === "troca"
         ? "Avaliar meu usado no WhatsApp"
         : visitOption === "video"
@@ -792,7 +794,7 @@ function ContactButton({
               role="tab"
               aria-selected={isSelected}
               onClick={() => setActiveTab(id)}
-              className={`flex min-h-8 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[11px] font-bold leading-tight whitespace-nowrap transition-colors ${
+              className={`flex min-h-11 sm:min-h-8 items-center justify-center gap-1 rounded-full px-1.5 py-1 text-[11px] font-bold leading-tight whitespace-nowrap transition-colors ${
                 isSelected
                   ? "bg-[#00283C] text-white"
                   : "text-[#365565] hover:bg-slate-100 hover:text-[#00283C]"
@@ -821,7 +823,8 @@ function ContactButton({
                       key={preset.value}
                       type="button"
                       onClick={() => setDownPayment(preset.value)}
-                      className={`rounded-full border px-2 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${
+                      aria-pressed={active}
+                      className={`min-h-11 sm:min-h-0 rounded-full border px-2 py-1 text-[11px] font-bold whitespace-nowrap transition-colors ${
                         active
                           ? "border-[#087A37] bg-[#EAF7F0] text-[#075E54]"
                           : "border-slate-200 bg-white/90 text-[#365565] hover:border-[#23747C]/50"
@@ -846,7 +849,8 @@ function ContactButton({
                       key={term}
                       type="button"
                       onClick={() => setMonths(term)}
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
+                      aria-pressed={active}
+                      className={`min-h-11 min-w-11 sm:min-h-0 sm:min-w-0 rounded-full border px-2.5 py-0.5 text-[11px] font-bold transition-colors ${
                         active
                           ? "border-[#087A37] bg-[#EAF7F0] text-[#075E54]"
                           : "border-slate-200 bg-white/90 text-[#365565] hover:border-[#23747C]/50"
@@ -915,7 +919,8 @@ function ContactButton({
                     key={option}
                     type="button"
                     onClick={() => setSelectedVisit(option)}
-                    className={`rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
+                    aria-pressed={active}
+                    className={`min-h-11 sm:min-h-0 rounded-full border px-3 py-1 text-[11px] font-bold transition-colors ${
                       active
                         ? "border-[#087A37] bg-[#EAF7F0] text-[#075E54]"
                         : "border-slate-200 bg-white/90 text-[#365565] hover:border-[#23747C]/50"
@@ -2121,14 +2126,16 @@ export function DetalhesPage() {
   }, [slug]);
 
   const {
-    data: vehicle,
+    data: queriedVehicle,
     isPlaceholderData,
     error,
     isPending,
   } = useVehicleQuery(slug);
+  // Uma revalidação pode devolver 404 e ainda conservar os dados antigos no cache.
+  const vehicle = isVehicleGone(error) ? undefined : queriedVehicle;
   const { warrantyStamp, tractionBatteryStamp, powertrainStamp } =
-    useFactoryWarrantyStamps(isPlaceholderData || isVehicleGone(error) ? undefined : vehicle);
-  const fipeOffer = useVehicleFipeOffer(isPlaceholderData || isVehicleGone(error) ? undefined : vehicle);
+    useFactoryWarrantyStamps(isPlaceholderData ? undefined : vehicle);
+  const fipeOffer = useVehicleFipeOffer(isPlaceholderData ? undefined : vehicle);
   const { data: icheck } = useIcheckMetadata(
     isPlaceholderData ? undefined : vehicle,
   );
@@ -2228,7 +2235,7 @@ export function DetalhesPage() {
     summary: string;
     whatsappUrl?: string;
   }>({ summary: "" });
-  const { data: heroWhatsApp } = useWhatsAppQuery();
+  const { data: heroWhatsApp, isPending: whatsappPending } = useWhatsAppQuery();
   const heroRef = useRef<HTMLElement>(null);
   const heroMediaRef = useRef<HTMLDivElement>(null);
   const primaryCtaRef = useRef<HTMLDivElement>(null);
@@ -3089,8 +3096,27 @@ export function DetalhesPage() {
             <div className="order-1 sm:order-none flex w-full flex-col items-start gap-1.5">
               {!isSold && (
                 <div className="flex w-full flex-col items-start gap-2">
-                  {/* Destaque de escassez real + entrega imediata no mobile/tablet (no desktop aparece sob a foto do carro) */}
-                  <div className="mb-1 flex w-full flex-col items-start gap-1.5 lg:hidden">
+                  <div className={isNewYearActive ? "new-year-price-row" : "flex w-full flex-col items-start gap-1.5"}>
+                    <VehiclePrice
+                      price={price}
+                      previousPrice={previousPrice}
+                      showComparison={showPriceComparison}
+                    />
+                    <GoogleRatingBadge variant="inline" />
+                  </div>
+
+                  <VehicleWhatsAppShortcuts
+                    key={vehicle.id}
+                    vehicleId={vehicle.id}
+                    vehicleLabel={vehicleLabel}
+                    price={vehicle.price}
+                    phone={heroWhatsApp?.numero}
+                    pending={whatsappPending || isPlaceholderData}
+                    waRef={waRef}
+                  />
+
+                  {/* No celular, preço e perguntas rápidas ficam antes dos destaques. */}
+                  <div className="mb-1 flex w-full flex-col items-start gap-1.5 sm:order-first lg:hidden">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
                       <span className="inline-flex items-center gap-1 rounded-full bg-[#00283C] px-3 py-1 text-[11px] font-black uppercase tracking-[0.07em] text-white">
                         <Sparkles className="h-3 w-3 shrink-0 text-[#5CD29D]" aria-hidden="true" />
@@ -3128,15 +3154,6 @@ export function DetalhesPage() {
                     ))}
                   </div>
 
-                  <div className={isNewYearActive ? "new-year-price-row" : "flex w-full flex-col items-start gap-1.5"}>
-                    <VehiclePrice
-                      price={price}
-                      previousPrice={previousPrice}
-                      showComparison={showPriceComparison}
-                    />
-                    <GoogleRatingBadge variant="inline" />
-                  </div>
-
                   {!isNewYearActive && mobileProvenance}
                 </div>
               )}
@@ -3149,6 +3166,7 @@ export function DetalhesPage() {
                 />
                 {isNewYearActive && !isSold && mobileProvenance}
                 <ContactButton
+                  key={vehicle.id}
                   modeloCompleto={modeloCompleto}
                   vehicleId={vehicle?.id}
                   vehiclePrice={vehicle?.price}

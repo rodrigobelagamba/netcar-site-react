@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 type RegionalSeoHeroProps = {
   eyebrow?: string;
+  compactMobile?: boolean;
   title: string;
   intro?: string;
   accent?: "primary" | "secondary";
@@ -15,6 +16,7 @@ type RegionalSeoHeroProps = {
  */
 export function RegionalSeoHero({
   eyebrow,
+  compactMobile = false,
   title,
   intro,
   accent = "primary",
@@ -26,7 +28,7 @@ export function RegionalSeoHero({
 
   return (
     <section
-      className={`relative overflow-hidden py-14 md:py-20 ${className}`}
+      className={`relative overflow-hidden ${compactMobile ? "py-5" : "py-14"} md:py-20 ${className}`}
       data-regional-hero
     >
       <div
@@ -50,7 +52,7 @@ export function RegionalSeoHero({
         <div className="max-w-3xl">
           {eyebrow && (
             <span
-              className="mb-4 inline-flex items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest"
+              className={`mb-4 ${compactMobile ? "hidden md:inline-flex" : "inline-flex"} items-center rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-widest`}
               style={{
                 color: accent === "secondary" ? "#0f766e" : "#0033ff",
                 background:
@@ -62,15 +64,15 @@ export function RegionalSeoHero({
               {eyebrow}
             </span>
           )}
-          <h1 className="mb-5 text-3xl font-bold tracking-tight text-[#00283C] md:text-5xl md:leading-[1.1]">
+          <h1 className={`${compactMobile ? "mb-3 text-2xl md:mb-5" : "mb-5 text-3xl"} font-bold tracking-tight text-[#00283C] md:text-5xl md:leading-[1.1]`}>
             {title}
           </h1>
           {intro && (
-            <p className="max-w-2xl text-lg leading-relaxed text-gray-600">
+            <p className={`max-w-2xl ${compactMobile ? "text-base leading-6 md:text-lg md:leading-relaxed" : "text-lg leading-relaxed"} text-gray-600`}>
               {intro}
             </p>
           )}
-          {badges && <div className="mt-6 flex flex-wrap gap-3">{badges}</div>}
+          {badges && <div className={`${compactMobile ? "mt-4 md:mt-6" : "mt-6"} flex flex-wrap gap-3`}>{badges}</div>}
           {children}
         </div>
       </div>

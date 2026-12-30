@@ -20,7 +20,7 @@
     "seo:validate-data-modules": "tsx scripts/validate-seo-data-modules.ts",
     "seo:validate-demand-runtime": "tsx scripts/validate-demand-runtime.ts",
     "stock:validate-showroom": "tsx scripts/validate-showroom-runtime.ts",
-    "stock:test-search": "node --test scripts/tests/stock-search-refresh.test.mjs scripts/tests/stock-visible-search.test.mjs scripts/tests/stock-filter-notice.test.mjs scripts/tests/vehicle-smart-search.test.mjs scripts/tests/vehicle-brand.test.mjs scripts/tests/vehicle-brand-origin.test.mjs scripts/tests/vehicle-search-assist.test.mjs scripts/tests/vehicle-search-context.test.mjs scripts/tests/home-smart-search.test.mjs scripts/tests/header-smart-search.test.mjs",
+    "stock:test-search": "node --test scripts/tests/stock-vehicle-grid.test.mjs scripts/tests/stock-search-refresh.test.mjs scripts/tests/stock-visible-search.test.mjs scripts/tests/stock-filter-notice.test.mjs scripts/tests/vehicle-smart-search.test.mjs scripts/tests/vehicle-brand.test.mjs scripts/tests/vehicle-brand-origin.test.mjs scripts/tests/vehicle-search-assist.test.mjs scripts/tests/vehicle-search-context.test.mjs scripts/tests/home-smart-search.test.mjs scripts/tests/header-smart-search.test.mjs",
     "stock:test-equipment": "tsx --test scripts/tests/vehicle-equipment*.test.ts scripts/tests/equipment-seo.test.ts",
     "stock:audit-equipment": "tsx scripts/audit-vehicle-equipment.ts",
     "stock:review-equipment": "node --import tsx scripts/review-vehicle-equipment.ts",
@@ -68,7 +68,7 @@
     "photos:generate": "node scripts/generate-vehicle-photo-variants.mjs",
     "seo:audit-hubs": "node scripts/audit-stock-hub-coverage.mjs",
     "feeds:carclick-warranty": "tsx scripts/generate-carclick-warranty.ts",
-    "stock:test-pages": "node --test scripts/tests/showcase-stock-routing.test.mjs scripts/tests/landing-stock-routing.test.mjs && cross-env NODE_ENV=test node --import tsx --test scripts/tests/blog-live-stock.test.tsx scripts/tests/regional-stock-preview.test.tsx scripts/tests/automaticos-live-stock.test.tsx"
+    "stock:test-pages": "node --test scripts/tests/regional-commercial-copy.test.mjs scripts/tests/showcase-stock-routing.test.mjs scripts/tests/landing-stock-routing.test.mjs && cross-env NODE_ENV=test node --import tsx --test scripts/tests/detail-whatsapp-shortcuts.test.tsx scripts/tests/blog-live-stock.test.tsx scripts/tests/regional-stock-preview.test.tsx scripts/tests/automaticos-live-stock.test.tsx"
   },
   "dependencies": {
     "@noble/hashes": "^1.8.0",

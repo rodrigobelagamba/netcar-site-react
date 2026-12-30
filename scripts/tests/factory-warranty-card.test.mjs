@@ -176,7 +176,7 @@ before(async () => {
     factoryTractionBatteryStampFor,
     factoryPowertrainStampFor,
   } = await server.ssrLoadModule(
-    "/src/lib/factoryWarrantyStamp.ts",
+    "/scripts/tests/fixtures/warranty-stamps.ts",
   ));
   ({ FactoryWarrantyBadge, FactoryWarrantyNote } = await server.ssrLoadModule(
     "/src/design-system/components/patterns/FactoryWarrantyBadge.tsx",

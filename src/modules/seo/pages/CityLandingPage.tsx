@@ -4,7 +4,8 @@ import { CalendarCheck, Car, Clock, MapPin, Search } from "lucide-react";
 import { useEffect, useRef } from "react";
 import { regionalOffer } from "@/lib/regionalOffers.mjs";
 import { RegionalTradeContact } from "@/modules/seo/components/RegionalTradeContact";
-import { getCityPage, landingPages, regionalInventoryPages } from "@/data/seo";
+import { getCityPage } from "@/data/seo";
+import { landingPages, regionalInventoryPages } from "@/data/seo/navigation";
 import { useMetaTags } from "@/hooks/useMetaTags";
 import { LazyLocalizacao } from "@/design-system/components/layout/LazyLocalizacao";
 import { IanBot } from "@/design-system/components/layout/IanBot";
@@ -63,39 +64,64 @@ export function CityLandingPage() {
     return <NotFoundRedirect />;
   }
 
-  const offer = regionalOffer(city, landingPages, regionalInventoryPages.map(({ slug }) => slug));
+  const offer = regionalOffer(
+    city,
+    landingPages,
+    regionalInventoryPages.map(({ slug }) => slug),
+  );
+  const isSapucaia = city.slug === "sapucaia-do-sul";
+  const highlightStock = isSapucaia || city.slug === "porto-alegre";
+  const shortcuts = (
+    <RegionalInventoryNav cityName={city.name} position="intro" />
+  );
   return (
     <main className="flex-1 overflow-x-hidden max-w-full bg-white pt-16 sm:pt-0">
       <RegionalBreadcrumbs cityName={city.name} variant="buy" />
       <RegionalSeoHero
+        compactMobile={highlightStock}
         eyebrow={city.regionName ?? "Atendimento regional"}
         title={city.h1}
         intro={city.intro}
         badges={
           <>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm text-gray-600 shadow-sm ring-1 ring-black/5">
-              <MapPin className="h-4 w-4 text-primary" />~{city.distanceKm} km
-              de {city.name}
-            </span>
-            <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm text-gray-600 shadow-sm ring-1 ring-black/5">
-              <Clock className="h-4 w-4 text-primary" />
-              Cerca de {city.travelTime} de carro
-            </span>
+            {highlightStock && (
+              <span className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 md:hidden">
+                <MapPin className="h-4 w-4 text-primary" aria-hidden />
+                ~{city.distanceKm} km · Cerca de {city.travelTime} de carro
+              </span>
+            )}
+            <div className={highlightStock ? "hidden flex-wrap gap-3 md:flex" : "contents"}>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm text-gray-600 shadow-sm ring-1 ring-black/5">
+                <MapPin className="h-4 w-4 text-primary" />~{city.distanceKm} km
+                de {city.name}
+              </span>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-sm text-gray-600 shadow-sm ring-1 ring-black/5">
+                <Clock className="h-4 w-4 text-primary" />
+                Cerca de {city.travelTime} de carro
+              </span>
+            </div>
           </>
         }
       >
-        <RegionalInventoryNav cityName={city.name} position="intro" />
+        {!highlightStock && shortcuts}
         <RegionalActionCtas
           className="mt-6"
           waText={`vi a página da Netcar para ${city.name} e estou procurando um seminovo.`}
           sellCitySlug={city.slug}
-          primary="whatsapp"
+          primary={highlightStock ? "stock" : "whatsapp"}
           waLabel="Falar no WhatsApp"
           stockAnchor="estoque-regional"
           stockLabel="Ver carros e preços"
-          stockSubtitle="Estoque das duas lojas em Esteio"
+          stockSubtitle={
+            isSapucaia
+              ? "Escolha o carro e avalie a troca"
+              : highlightStock
+                ? "Escolha até dois carros para conhecer"
+                : "Estoque das duas lojas em Esteio"
+          }
           waSubtitle="Confirme se o carro está disponível"
         />
+        {highlightStock && shortcuts}
         <RegionalTradeChange />
         <GoogleReviewsHighlight className="mt-5" />
       </RegionalSeoHero>
@@ -105,6 +131,7 @@ export function CityLandingPage() {
       ) : (
         <RegionalStockPreview
           id="estoque-regional"
+          tradeCity={isSapucaia ? city.name : undefined}
           title={`Seminovos para quem vem de ${city.name}`}
           limit={8}
           moreLabel="Ver todo o estoque"

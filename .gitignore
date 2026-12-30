@@ -67,6 +67,7 @@ public/feeds/*
 !public/feeds/google-merchant-feed.php
 !public/feeds/google-vehicle-ads.php
 src/data/seo/landings.json
+src/data/seo/navigation.json
 
 # Social sync — credenciais e tokens (KingHost)
 docs/social/social-config.php

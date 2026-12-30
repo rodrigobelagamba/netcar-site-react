@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { Search, X } from "lucide-react";
 import type { Vehicle } from "@/catalog/endpoints/vehicles";
 import { getVehicleSearchAssist } from "@/lib/vehicleSearchAssist";
@@ -69,24 +76,33 @@ export function StockSearchField({
 
   useEffect(() => cancelPendingChange, [cancelPendingChange]);
 
+  // O campo acompanha cada tecla imediatamente. As sugestões podem ser
+  // recalculadas depois e nunca devem aplicar o termo anterior.
+  const assistValue = useDeferredValue(draftValue);
   const assist = useMemo(
-    () => getVehicleSearchAssist(draftValue, vehicles),
-    [draftValue, vehicles],
+    () => getVehicleSearchAssist(assistValue, vehicles),
+    [assistValue, vehicles],
   );
+  const updatingAssist = draftValue !== assistValue;
   const hasValue = Boolean(draftValue.trim());
-  const suggestions = hasValue ? assist.suggestions.slice(0, 4) : [];
+  const suggestions =
+    hasValue && !updatingAssist ? assist.suggestions.slice(0, 4) : [];
   const showSuggestions = focused && suggestions.length > 0;
   const selectedIndex = suggestions.findIndex(
     (item) =>
       selectedQuery?.value === draftValue && item.query === selectedQuery.query,
   );
-  const understanding = [
-    assist.uncertain || assist.invalid ? "Vamos refinar:" : "Entendi assim:",
-    assist.labels.join(" · "),
-    assist.guidance,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  const understanding = updatingAssist
+    ? ""
+    : [
+        assist.uncertain || assist.invalid
+          ? "Vamos refinar:"
+          : "Entendi assim:",
+        assist.labels.join(" · "),
+        assist.guidance,
+      ]
+        .filter(Boolean)
+        .join(" ");
 
   useEffect(() => {
     if (showSuggestions && selectedIndex >= 0) {
@@ -222,6 +238,7 @@ export function StockSearchField({
       {hasValue && (
         <div
           data-search-assist-line
+          aria-busy={updatingAssist}
           className="flex h-9 min-w-0 items-center gap-1 overflow-hidden border-t border-[#008C95]/10 bg-white/75 px-3 text-xs text-[#627780]"
         >
           <p

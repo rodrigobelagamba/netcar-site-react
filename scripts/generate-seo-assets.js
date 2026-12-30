@@ -1411,6 +1411,10 @@ function regionalCustomerProofHtml(city) {
 for (const city of cities) {
   const canonical = `${SITE}/seminovos-${city.slug}`;
   const offer = regionalOffer(city, landings, regionalInventorySlugs);
+  const highlightStock = city.slug === "sapucaia-do-sul" || city.slug === "porto-alegre";
+  const shortcuts = regionalInventoryHtml(city.name, "intro");
+  const viewStock = '<a href="#estoque-regional" data-regional-action="view_stock">Ver carros e preços</a>';
+  const contact = `<a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar no WhatsApp</a>`;
   const modelLinks = offer.links.map(({ slug, name }) => `<a href="${SITE}/comprar-${escapeHtml(slug)}">${escapeHtml(name)}</a>`).join(" · ");
   const tradeUrl = `https://wa.me/${WHATSAPP_IAN}?text=${encodeURIComponent(siteWhatsAppMessage(offer.tradeText))}`;
   const faqHtml = city.faq
@@ -1424,12 +1428,13 @@ for (const city of cities) {
     <article>
       <h1>${escapeHtml(city.h1)}</h1>
       <p>${escapeHtml(city.intro)}</p>
-      ${regionalInventoryHtml(city.name, "intro")}
+      ${highlightStock ? "" : shortcuts}
       <p data-regional-ctas>
-        <a href="${cityWhatsAppLink(city.name)}" data-wa-source="landing" data-wa-intent="regional_help" data-regional-action="whatsapp">Falar no WhatsApp</a>
+        ${highlightStock ? viewStock : contact}
         ·
-        <a href="#estoque-regional" data-regional-action="view_stock">Ver carros e preços</a>
+        ${highlightStock ? contact : viewStock}
       </p>
+      ${highlightStock ? shortcuts : ""}
       ${regionalTradeChangeHtml()}
       <section id="estoque-regional">
         ${city.slug === "porto-alegre" ? portoAlegreStockHtml() : stockShowcase({

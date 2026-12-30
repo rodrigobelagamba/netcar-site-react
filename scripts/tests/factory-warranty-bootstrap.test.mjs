@@ -82,7 +82,7 @@ before(async () => {
     },
   });
   ({ factoryWarrantyStampFor, factoryPowertrainStampFor, factoryWarrantyMatrix } = await server.ssrLoadModule(
-    "/src/lib/factoryWarrantyStamp.ts",
+    "/scripts/tests/fixtures/warranty-stamps.ts",
   ));
   ({ factoryWarrantyReviewFingerprint } = await server.ssrLoadModule(
     "/src/lib/factoryWarranty.ts",
