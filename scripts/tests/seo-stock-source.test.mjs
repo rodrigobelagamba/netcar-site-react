@@ -401,6 +401,7 @@ function generatorFixture() {
   const project = fileURLToPath(new URL("../../", import.meta.url));
   for (const relative of [
     "scripts/generate-landings.js",
+    "src/data/seo/cities.json",
     "scripts/lib/model-buyer-guides.mjs",
     "scripts/lib/brand-buyer-guides.mjs",
     "scripts/lib/stock-model-hubs.mjs",
@@ -505,9 +506,14 @@ test("accepted frozen snapshot rebuilds deterministically without changing its o
   const first = runLandings(rootDir, { NETCAR_REUSE_SEO_BUILD_STOCK: "1" });
   assert.equal(first.status, 0, first.stderr);
   const generated = readFileSync(output, "utf8");
+  const navFile = join(rootDir, "src", "data", "seo", "navigation.json");
+  const navigation = readFileSync(navFile, "utf8");
+  assert.ok(JSON.parse(navigation).cities.length > 0);
+  assert.equal(JSON.parse(navigation).landings.length, JSON.parse(generated).length);
   assert.ok(JSON.parse(generated).length > 0);
   const second = runLandings(rootDir, { NETCAR_REUSE_SEO_BUILD_STOCK: "1" });
   assert.equal(second.status, 0, second.stderr);
   assert.equal(readFileSync(output, "utf8"), generated);
+  assert.equal(readFileSync(navFile, "utf8"), navigation);
   assert.equal(readFileSync(snapshotFile, "utf8"), snapshot);
 });
